@@ -64,8 +64,8 @@
     <script>const THEBE_JS_URL = "https://unpkg.com/thebe@0.8.2/lib/index.js"; const thebe_selector = ".thebe,.cell"; const thebe_selector_input = "pre"; const thebe_selector_output = ".output, .cell_output"</script>
     <script>DOCUMENTATION_OPTIONS.pagename = 'theory_guide/mass';</script>
     <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
-    <script src="../_static/collapsible_headers.js?v=13c9d35c"></script>
     <script src="../_static/version_switcher.js?v=ec96bb6f"></script>
+    <script src="../_static/collapsible_headers.js?v=13c9d35c"></script>
     <link rel="icon" href="../_static/aviary_logo.png"/>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
@@ -613,7 +613,8 @@
 <div class="highlight-ipython3 notranslate"><div class="highlight"><pre><span></span><span class="c1"># Testing Cell</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">aviary.api</span><span class="w"> </span><span class="kn">import</span> <span class="n">Aircraft</span><span class="p">,</span> <span class="n">Mission</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">aviary.subsystems.mass.gasp_based.fuel</span><span class="w"> </span><span class="kn">import</span> <span class="n">BWBFuselageMass</span><span class="p">,</span> <span class="n">FuselageMass</span><span class="p">,</span> <span class="n">TankCapacity</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">aviary.subsystems.mass.gasp_based.fuel</span><span class="w"> </span><span class="kn">import</span> <span class="n">TankCapacity</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">aviary.subsystems.mass.gasp_based.fuselage</span><span class="w"> </span><span class="kn">import</span> <span class="n">BWBFuselageMass</span><span class="p">,</span> <span class="n">FuselageMass</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">aviary.utils.doctape</span><span class="w"> </span><span class="kn">import</span> <span class="n">get_variable_name</span><span class="p">,</span> <span class="n">glue_variable</span>
 
 <span class="n">glue_variable</span><span class="p">(</span><span class="n">get_variable_name</span><span class="p">(</span><span class="n">BWBFuselageMass</span><span class="p">),</span> <span class="n">md_code</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
