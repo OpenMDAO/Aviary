@@ -162,7 +162,7 @@ from aviary.mission.energy_state.phases.detailed_takeoff_phases import (
     TakeoffTrajectory as DetailedTakeoffTrajectoryBuilder,
 )
 
-from aviary.mission.energy_state.phases.balanced_field_trajectory import BalancedFieldPhaseBuilder
+from aviary.mission.energy_state.phases.balanced_field_phases import BalancedFieldPhaseBuilder
 from aviary.mission.balanced_field_traj_builder import BalancedFieldTrajectoryBuilder
 
 ##############

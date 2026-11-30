@@ -15,8 +15,9 @@ import dymos as dm
 import openmdao.api as om
 
 from aviary.mission.energy_state.ode.takeoff_ode import TakeoffODE
-from aviary.mission.energy_state.phases.balanced_field_trajectory import BalancedFieldPhaseBuilder
+from aviary.mission.energy_state.phases.balanced_field_phases import BalancedFieldPhaseBuilder
 from aviary.utils.aviary_values import AviaryValues
+from aviary.variable_info.enums import TerminalCondition
 from aviary.variable_info.variable_meta_data import _MetaData
 from aviary.variable_info.variables import Aircraft, Dynamic, Mission
 from aviary.variable_info.functions import setup_trajectory_params
@@ -233,7 +234,7 @@ class BalancedFieldTrajectoryBuilder(ABC):
         #
         # TODO: would like to be able to do this -  user_options=balanced_field_user_options | {'terminal_condition': 'VEF'}
         user_options = common_user_options.deepcopy()
-        user_options.set_val('terminal_condition', 'VEF')
+        user_options.set_val('terminal_condition', TerminalCondition.VEF)
         initial_guesses = common_initial_guesses.deepcopy()
         initial_guesses.set_val('dV1', 3.0, 'kn')
         initial_guesses.set_val('dVEF', 1.0, 'kn')
@@ -252,7 +253,7 @@ class BalancedFieldTrajectoryBuilder(ABC):
         # TODO: dymos PicardShooting shouldn't require initial guesses if connecting an initial state value
         #       In that case just assume the state value holds through the phase as an initial guess.
         user_options = common_user_options.deepcopy()
-        user_options.set_val('terminal_condition', 'V1')
+        user_options.set_val('terminal_condition', TerminalCondition.V1)
         initial_guesses = common_initial_guesses.deepcopy()
         initial_guesses.set_val('time', [30.0, 31.0], 's')
         initial_guesses.set_val('distance', [4100.0, 4500.0], 'ft')
@@ -277,7 +278,7 @@ class BalancedFieldTrajectoryBuilder(ABC):
         # TODO: dymos PicardShooting shouldn't require initial guesses if connecting an initial state value
         #       In that case just assume the state value holds through the phase as an initial guess.
         user_options = common_user_options.deepcopy()
-        user_options.set_val('terminal_condition', 'STOP')
+        user_options.set_val('terminal_condition', TerminalCondition.STOP)
         user_options.set_val('friction_key', Mission.Takeoff.BRAKING_FRICTION_COEFFICIENT)
         initial_guesses = common_initial_guesses.deepcopy()
         initial_guesses.set_val('time', [31.0, 10.0], 's')
@@ -300,7 +301,7 @@ class BalancedFieldTrajectoryBuilder(ABC):
         # Fourth Phase: Decision Speed to Rotation Speed
         #
         user_options = common_user_options.deepcopy()
-        user_options.set_val('terminal_condition', 'VR')
+        user_options.set_val('terminal_condition', TerminalCondition.VR)
         initial_guesses = common_initial_guesses.deepcopy()
         initial_guesses.set_val('time', [36.0, 1.0], 's')
         initial_guesses.set_val('distance', [4500.0, 5000.0], 'ft')
@@ -322,7 +323,7 @@ class BalancedFieldTrajectoryBuilder(ABC):
         # Fifth Phase: Rotate to liftoff
         #
         user_options = common_user_options.deepcopy()
-        user_options.set_val('terminal_condition', 'LIFTOFF')
+        user_options.set_val('terminal_condition', TerminalCondition.LIFTOFF)
         user_options.set_val('pitch_control', 'ALPHA_RATE_FIXED')
         initial_guesses = common_initial_guesses.deepcopy()
         initial_guesses.set_val('time', [37.0, 7.0], 's')
@@ -346,7 +347,7 @@ class BalancedFieldTrajectoryBuilder(ABC):
         # Sixth Phase: Liftoff to Climb Gradient
         #
         user_options = common_user_options.deepcopy()
-        user_options.set_val('terminal_condition', 'CLIMB_GRADIENT')
+        user_options.set_val('terminal_condition', TerminalCondition.CLIMB_GRADIENT)
         user_options.set_val('pitch_control', 'ALPHA_RATE_FIXED')
         user_options.set_val('climbing', True)
         initial_guesses = common_initial_guesses.deepcopy()
@@ -373,7 +374,7 @@ class BalancedFieldTrajectoryBuilder(ABC):
         # Seventh Phase: Climb Gradient to Obstacle
         #
         user_options = common_user_options.deepcopy()
-        user_options.set_val('terminal_condition', 'OBSTACLE')
+        user_options.set_val('terminal_condition',  TerminalCondition.OBSTACLE)
         user_options.set_val('pitch_control', 'GAMMA_FIXED')
         user_options.set_val('climbing', True)
         initial_guesses = common_initial_guesses.deepcopy()
@@ -459,7 +460,7 @@ class BalancedFieldTrajectoryBuilder(ABC):
         # Add a newton solver to the balanced field trajectory
 
         self._traj.nonlinear_solver = om.NewtonSolver(
-            solve_subsystems=True, maxiter=100, iprint=2, atol=1.0e-6, rtol=1.0e-6
+            solve_subsystems=True, maxiter=100, iprint=2, atol=1.0e-10, rtol=1.0e-10
         )
         self._traj.nonlinear_solver.linesearch = om.BoundsEnforceLS()
         self._traj.linear_solver = om.DirectSolver()

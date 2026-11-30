@@ -259,6 +259,30 @@ class SpeedType(Enum):
         return self.value
 
 
+class TerminalCondition(Enum):
+    """
+    Terminal condition for balanced field phases solved with a shooting method.
+
+    VEF means phase ends at engine failure.
+    V1 means phase ends at abort decision.
+    VR means phase ends at the start of rotation.
+    LIFTOFF means phase ends at liftoff.
+    CLIMB_GRADIENT means phase ends when climb gradient is achieved
+    MAX_ALPHA means phase ends when angle of attack hits its upper bound
+    OBSTACLE means phase ends when the obstacle distance is reached
+    STOP means phase ends when velocity reaches 0.
+    """
+
+    VEF = 'VEF'
+    V1 = 'V1'
+    VR = 'VR'
+    LIFTOFF = 'LIFTOFF'
+    CLIMB_GRADIENT = 'CLIMB_GRADIENT'
+    MAX_ALPHA = 'MAX_ALPHA'
+    OBSTACLE = 'OBSTACLE'
+    STOP = 'STOP'
+
+
 class ThrottleAllocation(Enum):
     """
     Specifies how to handle the throttles for multiple engines.

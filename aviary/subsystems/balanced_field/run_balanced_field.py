@@ -2,16 +2,15 @@
 Balanced Field problem as an external subsystem in post-mission.
 """
 from copy import deepcopy
-
 import numpy as np
 
 import openmdao.api as om
 
-from aviary.examples.external_subsystems.balanced_field.balanced_field_builder import (
-    BalancedFieldBuilder
-)
 from aviary.core.aviary_problem import AviaryProblem
 from aviary.models.aircraft.advanced_single_aisle.phase_info import phase_info
+from aviary.subsystems.balanced_field.balanced_field_builder import (
+    BalancedFieldBuilder
+)
 from aviary.variable_info.variables import Aircraft, Mission
 
 local_phase_info = deepcopy(phase_info)
@@ -35,7 +34,7 @@ prob.load_external_subsystems([BalancedFieldBuilder()])
 
 
 # A few values that aren't in the csv file.
-prob.aviary_inputs.set_val(Mission.Takeoff.FUEL, 577.0, units='lbm')
+# prob.aviary_inputs.set_val(Mission.Takeoff.FUEL, 577.0, units='lbm')
 prob.aviary_inputs.set_val(Mission.Takeoff.LIFT_OVER_DRAG, 17.35, units='unitless')
 prob.aviary_inputs.set_val(Aircraft.Propulsion.TOTAL_SCALED_SLS_THRUST, 24555.5 * 2, units='lbf')
 

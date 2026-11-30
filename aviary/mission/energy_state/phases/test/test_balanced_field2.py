@@ -80,7 +80,9 @@ class TestBalancedField(unittest.TestCase):
             'core_subsystems',
             av.CorePreMission(
                 aviary_options=aviary_options,
-                subsystems=default_premission_subsystems,
+                subsystems=default_premission_subsystems.values(),
+                subsystem_options={},
+                process_overrides=False,
             ),
             promotes_inputs=['*'],
             promotes_outputs=['*'],
@@ -90,9 +92,12 @@ class TestBalancedField(unittest.TestCase):
         traj = takeoff_trajectory_builder.build_trajectory(aviary_options=aviary_options, model=test_problem.model)
 
         varnames = [
-            av.Aircraft.Wing.AREA,
-            av.Aircraft.Wing.ASPECT_RATIO,
-            av.Aircraft.Wing.SPAN,
+            Aircraft.Design.GROSS_MASS,
+            Aircraft.Fuel.DENSITY,
+            Aircraft.Wing.AREA,
+            Aircraft.Wing.ASPECT_RATIO,
+            Aircraft.Wing.SPAN,
+            Mission.Takeoff.LIFT_COEFFICIENT_MAX,
         ]
         av.set_aviary_input_defaults(test_problem.model, varnames, aviary_options)
 

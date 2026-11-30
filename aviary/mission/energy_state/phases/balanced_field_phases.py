@@ -11,45 +11,11 @@ from aviary.mission.initial_guess_builders import (
 from aviary.mission.phase_builder import PhaseBuilder
 from aviary.utils.aviary_options_dict import AviaryOptionsDictionary
 from aviary.utils.aviary_values import AviaryValues
+from aviary.variable_info.enums import TerminalCondition
 from aviary.variable_info.variables import Aircraft, Dynamic, Mission
 
 
 # VR_RATIO = 1.18
-
-
-def _init_initial_guess_meta_data(cls: PhaseBuilder):
-    """Create default initial guess meta data preset with common items."""
-    cls._initial_guesses_meta_data_ = {}
-
-    cls._add_initial_guess_meta_data(
-        InitialGuessIntegrationVariable(),
-        desc='initial guess for initial time and duration specified as a tuple',
-    )
-
-    cls._add_initial_guess_meta_data(
-        InitialGuessState('distance'), desc='initial guess for horizontal distance traveled'
-    )
-
-    cls._add_initial_guess_meta_data(InitialGuessState('velocity'), desc='initial guess for speed')
-
-    cls._add_initial_guess_meta_data(InitialGuessState('mass'), desc='initial guess for mass')
-    cls._add_initial_guess_meta_data(
-        InitialGuessState(Dynamic.Mission.ALTITUDE), desc='initial guess for altitude'
-    )
-
-    cls._add_initial_guess_meta_data(
-        InitialGuessControl('throttle'), desc='initial guess for throttle'
-    )
-
-    cls._add_initial_guess_meta_data(InitialGuessParameter(Dynamic.Vehicle.ANGLE_OF_ATTACK))
-
-    cls._add_initial_guess_meta_data(InitialGuessParameter(Dynamic.Vehicle.ANGLE_OF_ATTACK_RATE))
-
-    cls._add_initial_guess_meta_data(InitialGuessParameter(Dynamic.Mission.FLIGHT_PATH_ANGLE))
-    cls._add_initial_guess_meta_data(InitialGuessParameter('dV1'))
-    cls._add_initial_guess_meta_data(InitialGuessParameter('dVEF'))
-
-    return cls
 
 
 class BalancedFieldPhaseOptions(AviaryOptionsDictionary):
@@ -75,16 +41,7 @@ class BalancedFieldPhaseOptions(AviaryOptionsDictionary):
 
         self.declare(
             name='terminal_condition',
-            values=[
-                'VEF',
-                'V1',
-                'VR',
-                'LIFTOFF',
-                'CLIMB_GRADIENT',
-                'MAX_ALPHA',
-                'OBSTACLE',
-                'STOP',
-            ],
+            values=tuple(TerminalCondition),
             allow_none=True,
             default=None,
             desc='The condition which governs the end of the phase.',
@@ -129,7 +86,6 @@ class BalancedFieldPhaseOptions(AviaryOptionsDictionary):
         )
 
 
-@_init_initial_guess_meta_data
 class BalancedFieldPhaseBuilder(PhaseBuilder):
     """
     Define a phase builder for detailed takeoff phases.
@@ -180,8 +136,9 @@ class BalancedFieldPhaseBuilder(PhaseBuilder):
     make_default_transcription
     """
 
-    __slots__ = ()
+    __slots__ = ('meta_data', 'subsystems')
 
+    _initial_guesses_meta_data_ = {}
     default_name = 'detailed_takeoff'
     default_ode_class = TakeoffODE
     default_options_class = BalancedFieldPhaseOptions
@@ -319,7 +276,7 @@ class BalancedFieldPhaseBuilder(PhaseBuilder):
 
         # Define velocity to go based on definition of terminal speed, if applicable.
         terminal_condition = user_options['terminal_condition']
-        if terminal_condition == 'V1':
+        if terminal_condition is TerminalCondition.V1:
             # Propagate until speed is the decision speed.
             # In balanced field applications, dV1 will be
             # set such that a rejected takeoff and a
@@ -341,7 +298,7 @@ class BalancedFieldPhaseBuilder(PhaseBuilder):
                 desc='Decision speed delta below rotation speed.',
             )
             phase.add_boundary_balance(param='t_duration', name='v_to_go', tgt_val=0.0, loc='final')
-        elif terminal_condition == 'VR':
+        elif terminal_condition is TerminalCondition.VR:
             # Propagate until speed is the rotation speed.
             phase.add_calc_expr(
                 'v_to_go = velocity - (VR_ratio * v_stall)',
@@ -359,7 +316,7 @@ class BalancedFieldPhaseBuilder(PhaseBuilder):
                 upper=1000,
                 ref=10.0,
             )
-        elif terminal_condition == 'VEF':
+        elif terminal_condition is TerminalCondition.VEF:
             # Propagate until engine failure.
             # Note we expect dVEF to be negative here.
             # In balanced field applications, dVEF will be set
@@ -389,7 +346,7 @@ class BalancedFieldPhaseBuilder(PhaseBuilder):
                 units='kn',
                 desc='Decision speed delta below rotation speed.',
             )
-        elif terminal_condition == 'MAX_ALPHA':
+        elif terminal_condition is TerminalCondition.MAX_ALPHA:
             # Propagate until velocity is the desired literal value.
             phase.add_boundary_balance(
                 param='t_duration',
@@ -400,7 +357,7 @@ class BalancedFieldPhaseBuilder(PhaseBuilder):
                 eq_units='deg',
                 loc='final',
             )
-        elif terminal_condition == 'LIFTOFF':
+        elif terminal_condition is TerminalCondition.LIFTOFF:
             # Propagate until velocity is the desired literal value.
             phase.add_boundary_balance(
                 param='t_duration',
@@ -411,7 +368,7 @@ class BalancedFieldPhaseBuilder(PhaseBuilder):
                 eq_units='MN',
                 loc='final',
             )
-        elif terminal_condition == 'CLIMB_GRADIENT':
+        elif terminal_condition is TerminalCondition.CLIMB_GRADIENT:
             phase.add_calc_expr(
                 'climb_gradient = tan(flight_path_angle)',
                 climb_gradient={'units': 'unitless'},
@@ -426,7 +383,7 @@ class BalancedFieldPhaseBuilder(PhaseBuilder):
                 eq_units='unitless',
                 loc='final',
             )
-        elif terminal_condition == 'OBSTACLE':
+        elif terminal_condition is TerminalCondition.OBSTACLE:
             phase.add_boundary_balance(
                 param='t_duration',
                 name=Dynamic.Mission.ALTITUDE,
@@ -436,7 +393,7 @@ class BalancedFieldPhaseBuilder(PhaseBuilder):
                 eq_units='ft',
                 loc='final',
             )
-        elif terminal_condition == 'STOP':
+        elif terminal_condition is TerminalCondition.STOP:
             phase.add_boundary_balance(
                 param='t_duration',
                 name=Dynamic.Mission.VELOCITY,
@@ -483,3 +440,32 @@ class BalancedFieldPhaseBuilder(PhaseBuilder):
             'pitch_control': self.user_options['pitch_control'],
             'friction_key': self.user_options['friction_key'],
         }
+
+
+BalancedFieldPhaseBuilder._add_initial_guess_meta_data(
+    InitialGuessIntegrationVariable(),
+    desc='initial guess for initial time and duration specified as a tuple',
+)
+
+BalancedFieldPhaseBuilder._add_initial_guess_meta_data(
+    InitialGuessState('distance'), desc='initial guess for horizontal distance traveled'
+)
+
+BalancedFieldPhaseBuilder._add_initial_guess_meta_data(InitialGuessState('velocity'), desc='initial guess for speed')
+
+BalancedFieldPhaseBuilder._add_initial_guess_meta_data(InitialGuessState('mass'), desc='initial guess for mass')
+BalancedFieldPhaseBuilder._add_initial_guess_meta_data(
+    InitialGuessState(Dynamic.Mission.ALTITUDE), desc='initial guess for altitude'
+)
+
+BalancedFieldPhaseBuilder._add_initial_guess_meta_data(
+    InitialGuessControl('throttle'), desc='initial guess for throttle'
+)
+
+BalancedFieldPhaseBuilder._add_initial_guess_meta_data(InitialGuessParameter(Dynamic.Vehicle.ANGLE_OF_ATTACK))
+
+BalancedFieldPhaseBuilder._add_initial_guess_meta_data(InitialGuessParameter(Dynamic.Vehicle.ANGLE_OF_ATTACK_RATE))
+
+BalancedFieldPhaseBuilder._add_initial_guess_meta_data(InitialGuessParameter(Dynamic.Mission.FLIGHT_PATH_ANGLE))
+BalancedFieldPhaseBuilder._add_initial_guess_meta_data(InitialGuessParameter('dV1'))
+BalancedFieldPhaseBuilder._add_initial_guess_meta_data(InitialGuessParameter('dVEF'))

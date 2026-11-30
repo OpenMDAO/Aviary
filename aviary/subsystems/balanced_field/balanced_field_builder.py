@@ -2,7 +2,7 @@ import openmdao.api as om
 
 import aviary.api as av
 from aviary.api import Mission
-from aviary.examples.external_subsystems.balanced_field.balanced_field_submodel import (
+from aviary.subsystems.balanced_field.balanced_field_submodel import (
     create_balance_field_subprob,
 )
 from aviary.subsystems.subsystem_builder import SubsystemBuilder
