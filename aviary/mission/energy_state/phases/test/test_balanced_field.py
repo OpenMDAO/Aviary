@@ -62,7 +62,7 @@ class TestTakeoffToEngineFailureTest(unittest.TestCase):
         # BRAKE RELEASE TO DECISION SPEED
         takeoff_brake_release_user_options = av.AviaryValues()
 
-        takeoff_brake_release_user_options.set_val('max_duration', val=60.0, units='s')
+        takeoff_brake_release_user_options.set_val('time_duration_max', val=60.0, units='s')
         takeoff_brake_release_user_options.set_val('time_duration_ref', val=60.0, units='s')
         takeoff_brake_release_user_options.set_val('distance_max', val=7500.0, units='ft')
         takeoff_brake_release_user_options.set_val('max_velocity', val=167.85, units='kn')
@@ -99,7 +99,7 @@ class TestTakeoffToEngineFailureTest(unittest.TestCase):
 
         takeoff_v1_to_vr_user_options = av.AviaryValues()
 
-        takeoff_v1_to_vr_user_options.set_val('max_duration', val=90.0, units='s')
+        takeoff_v1_to_vr_user_options.set_val('time_duration_max', val=90.0, units='s')
         takeoff_v1_to_vr_user_options.set_val('time_duration_ref', val=60.0, units='s')
         takeoff_v1_to_vr_user_options.set_val('distance_max', val=15000.0, units='ft')
         takeoff_v1_to_vr_user_options.set_val('max_velocity', val=167.85, units='kn')
@@ -136,7 +136,7 @@ class TestTakeoffToEngineFailureTest(unittest.TestCase):
 
         vr_to_liftoff_user_options = av.AviaryValues()
 
-        vr_to_liftoff_user_options.set_val('max_duration', val=90.0, units='s')
+        vr_to_liftoff_user_options.set_val('time_duration_max', val=90.0, units='s')
         vr_to_liftoff_user_options.set_val('time_duration_ref', val=60.0, units='s')
         vr_to_liftoff_user_options.set_val('distance_max', val=15000.0, units='ft')
         vr_to_liftoff_user_options.set_val('max_velocity', val=167.85, units='kn')
@@ -175,7 +175,7 @@ class TestTakeoffToEngineFailureTest(unittest.TestCase):
 
         liftoff_to_climb_gradient_user_options = av.AviaryValues()
 
-        liftoff_to_climb_gradient_user_options.set_val('max_duration', val=90.0, units='s')
+        liftoff_to_climb_gradient_user_options.set_val('time_duration_max', val=90.0, units='s')
         liftoff_to_climb_gradient_user_options.set_val('time_duration_ref', val=60.0, units='s')
         liftoff_to_climb_gradient_user_options.set_val('distance_max', val=15000.0, units='ft')
         liftoff_to_climb_gradient_user_options.set_val('max_velocity', val=167.85, units='kn')
@@ -216,7 +216,7 @@ class TestTakeoffToEngineFailureTest(unittest.TestCase):
 
         climb_gradient_to_obstacle_user_options = av.AviaryValues()
 
-        climb_gradient_to_obstacle_user_options.set_val('max_duration', val=90.0, units='s')
+        climb_gradient_to_obstacle_user_options.set_val('time_duration_max', val=90.0, units='s')
         climb_gradient_to_obstacle_user_options.set_val('time_duration_ref', val=60.0, units='s')
         climb_gradient_to_obstacle_user_options.set_val('distance_max', val=15000.0, units='ft')
         climb_gradient_to_obstacle_user_options.set_val('max_velocity', val=200., units='kn')

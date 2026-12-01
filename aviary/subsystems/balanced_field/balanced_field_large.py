@@ -73,15 +73,11 @@ engines = [av.build_engine_deck(aviary_options)]
 preprocess_options(aviary_options, engine_models=engines)
 prop_builder = av.CorePropulsionBuilder(engine_models=engines)
 
-balanced_field_user_options = av.AviaryValues()
-
 from aviary.utils.test_utils.default_subsystems import get_default_subsystems
 from aviary.variable_info.functions import setup_model_options
 
-takeoff_trajectory_builder = av.BalancedFieldTrajectoryBuilder('balanced_field_traj',
-                                                               subsystems=[aero_builder, prop_builder],
-                                                               subsystem_options=takeoff_subsystem_options,
-                                                               user_options=balanced_field_user_options)
+takeoff_trajectory_builder = av.BalancedFieldTrajectoryBuilder(subsystems=[aero_builder, prop_builder],
+                                                               subsystem_options=takeoff_subsystem_options)
 
 test_problem = om.Problem()
 

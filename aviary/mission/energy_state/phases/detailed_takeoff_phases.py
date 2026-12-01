@@ -94,7 +94,7 @@ def _init_initial_guess_meta_data(cls: PhaseBuilder):
 class DetailedTakeoffPhaseOptions(AviaryOptionsDictionary):
     def declare_options(self):
         self.declare(
-            name='max_duration',
+            name='time_duration_max',
             default=1000.0,
             units='s',
             desc='Upper bound on duration for this phase.',
@@ -166,7 +166,7 @@ class DetailedTakeoffPhaseBuilder(PhaseBuilder):
         state/path constraint values and flags
 
         supported options:
-            - max_duration (1000.0, 's')
+            - time_duration_max (1000.0, 's')
             - time_duration_ref (10.0, 's')
             - distance_max (1000.0, 'ft')
             - max_velocity (100.0, 'ft/s')
@@ -231,13 +231,13 @@ class DetailedTakeoffPhaseBuilder(PhaseBuilder):
 
         user_options: AviaryValues = self.user_options
 
-        max_duration, units = user_options['max_duration']
+        time_duration_max, units = user_options['time_duration_max']
         duration_ref = user_options.get_val('time_duration_ref', units)
         climbing = user_options['climbing']
 
         phase.set_time_options(
             fix_initial=True,
-            duration_bounds=(0.001, max_duration),
+            duration_bounds=(0.001, time_duration_max),
             duration_ref=duration_ref,
             units=units,
         )
@@ -484,7 +484,7 @@ class TakeoffBrakeReleaseToDecisionSpeed(PhaseBuilder):
         state/path constraint values and flags
 
         supported options:
-            - max_duration (1000.0, 's')
+            - time_duration_max (1000.0, 's')
             - time_duration_ref (10.0, 's')
             - distance_max (1000.0, 'ft')
             - max_velocity (100.0, 'ft/s')
@@ -549,12 +549,12 @@ class TakeoffBrakeReleaseToDecisionSpeed(PhaseBuilder):
 
         user_options: AviaryValues = self.user_options
 
-        max_duration, units = user_options['max_duration']
+        time_duration_max, units = user_options['time_duration_max']
         duration_ref = user_options.get_val('time_duration_ref', units)
 
         phase.set_time_options(
             fix_initial=True,
-            duration_bounds=(0.1, max_duration),
+            duration_bounds=(0.1, time_duration_max),
             duration_ref=duration_ref,
             units=units,
         )
@@ -711,7 +711,7 @@ class TakeoffBrakeReleaseToEngineFailure(PhaseBuilder):
         state/path constraint values and flags
 
         supported options:
-            - max_duration (1000.0, 's')
+            - time_duration_max (1000.0, 's')
             - time_duration_ref (10.0, 's')
             - distance_max (1000.0, 'ft')
             - max_velocity (100.0, 'ft/s')
@@ -776,12 +776,12 @@ class TakeoffBrakeReleaseToEngineFailure(PhaseBuilder):
 
         user_options: AviaryValues = self.user_options
 
-        max_duration, units = user_options['max_duration']
+        time_duration_max, units = user_options['time_duration_max']
         duration_ref = user_options.get_val('time_duration_ref', units)
 
         phase.set_time_options(
             fix_initial=True,
-            duration_bounds=(0.1, max_duration),
+            duration_bounds=(0.1, time_duration_max),
             duration_ref=duration_ref,
             units=units,
         )
@@ -874,7 +874,7 @@ TakeoffBrakeReleaseToDecisionSpeed._add_initial_guess_meta_data(
 class TakeoffDecisionSpeedToRotateOptions(AviaryOptionsDictionary):
     def declare_options(self):
         self.declare(
-            name='max_duration',
+            name='time_duration_max',
             default=1000.0,
             units='s',
             desc='Upper bound on duration for this phase.',
@@ -915,7 +915,7 @@ class TakeoffDecisionSpeedToRotate(PhaseBuilder):
         state/path constraint values and flags
 
         supported options:
-            - max_duration (1000.0, 's')
+            - time_duration_max (1000.0, 's')
             - time_duration_ref (1.0, 's')
             - time_initial_ref (10.0, 's')
             - distance_max (1000.0, 'ft')
@@ -982,13 +982,13 @@ class TakeoffDecisionSpeedToRotate(PhaseBuilder):
 
         user_options: AviaryValues = self.user_options
 
-        max_duration, units = user_options['max_duration']
+        time_duration_max, units = user_options['time_duration_max']
         duration_ref = user_options.get_val('time_duration_ref', units)
         initial_ref = user_options.get_val('time_initial_ref', units)
 
         phase.set_time_options(
             fix_initial=False,
-            duration_bounds=(0.1, max_duration),
+            duration_bounds=(0.1, time_duration_max),
             initial_bounds=(0.1, initial_ref),
             duration_ref=duration_ref,
             initial_ref=initial_ref,
@@ -1073,7 +1073,7 @@ TakeoffDecisionSpeedToRotate._add_initial_guess_meta_data(
 class TakeoffDecisionSpeedBrakeDelayOptions(AviaryOptionsDictionary):
     def declare_options(self):
         self.declare(
-            name='max_duration',
+            name='time_duration_max',
             default=1000.0,
             units='s',
             desc='Upper bound on duration for this phase.',
@@ -1114,7 +1114,7 @@ class TakeoffDecisionSpeedBrakeDelay(TakeoffDecisionSpeedToRotate):
         state/path constraint values and flags
 
         supported options:
-            - max_duration (1000.0, 's')
+            - time_duration_max (1000.0, 's')
             - time_duration_ref (1.0, 's')
             - time_initial_ref (10.0, 's')
             - distance_max (1000.0, 'ft')
@@ -1190,7 +1190,7 @@ TakeoffDecisionSpeedBrakeDelay._add_initial_guess_meta_data(
 class TakeoffRotateToLiftoffOptions(AviaryOptionsDictionary):
     def declare_options(self):
         self.declare(
-            name='max_duration',
+            name='time_duration_max',
             default=5.0,
             units='s',
             desc='Upper bound on duration for this phase.',
@@ -1237,7 +1237,7 @@ class TakeoffRotateToLiftoff(PhaseBuilder):
         state/path constraint values and flags
 
         supported options:
-            - max_duration (5.0, 's')
+            - time_duration_max (5.0, 's')
             - time_duration_ref (1.0, 's')
             - time_initial_ref (10.0, 's')
             - distance_max (1000.0, 'ft')
@@ -1305,13 +1305,13 @@ class TakeoffRotateToLiftoff(PhaseBuilder):
 
         user_options: AviaryValues = self.user_options
 
-        max_duration, units = user_options['max_duration']
+        time_duration_max, units = user_options['time_duration_max']
         duration_ref = user_options.get_val('time_duration_ref', units)
         initial_ref = user_options.get_val('time_initial_ref', units)
 
         phase.set_time_options(
             fix_initial=False,
-            duration_bounds=(0.1, max_duration),
+            duration_bounds=(0.1, time_duration_max),
             initial_bounds=(0.1, initial_ref),
             duration_ref=duration_ref,
             initial_ref=initial_ref,
@@ -1404,7 +1404,7 @@ TakeoffRotateToLiftoff._add_initial_guess_meta_data(
 class TakeoffLiftoffToObstacleOptions(AviaryOptionsDictionary):
     def declare_options(self):
         self.declare(
-            name='max_duration',
+            name='time_duration_max',
             default=100.0,
             units='s',
             desc='Upper bound on duration for this phase.',
@@ -1478,7 +1478,7 @@ class TakeoffLiftoffToObstacle(PhaseBuilder):
         state/path constraint values and flags
 
         supported options:
-            - max_duration (100.0, 's')
+            - time_duration_max (100.0, 's')
             - time_duration_ref (1.0, 's')
             - time_initial_ref (10.0, 's')
             - distance_max (1000.0, 'ft')
@@ -1552,13 +1552,13 @@ class TakeoffLiftoffToObstacle(PhaseBuilder):
 
         user_options: AviaryValues = self.user_options
 
-        max_duration, units = user_options['max_duration']
+        time_duration_max, units = user_options['time_duration_max']
         duration_ref = user_options.get_val('time_duration_ref', units)
         initial_ref = user_options.get_val('time_initial_ref', units)
 
         phase.set_time_options(
             fix_initial=False,
-            duration_bounds=(0.1, max_duration),
+            duration_bounds=(0.1, time_duration_max),
             initial_bounds=(0.1, initial_ref),
             duration_ref=duration_ref,
             initial_ref=initial_ref,
@@ -1705,7 +1705,7 @@ TakeoffLiftoffToObstacle._add_initial_guess_meta_data(
 class TakeoffObstacleToMicP2Options(AviaryOptionsDictionary):
     def declare_options(self):
         self.declare(
-            name='max_duration',
+            name='time_duration_max',
             default=100.0,
             units='s',
             desc='Upper bound on duration for this phase.',
@@ -1783,7 +1783,7 @@ class TakeoffObstacleToMicP2(PhaseBuilder):
         state/path constraint values and flags
 
         supported options:
-            - max_duration (100.0, 's')
+            - time_duration_max (100.0, 's')
             - time_duration_ref (1.0, 's')
             - time_initial_ref (10.0, 's')
             - distance_max (1000.0, 'ft')
@@ -1858,13 +1858,13 @@ class TakeoffObstacleToMicP2(PhaseBuilder):
 
         user_options: AviaryValues = self.user_options
 
-        max_duration, units = user_options['max_duration']
+        time_duration_max, units = user_options['time_duration_max']
         duration_ref = user_options.get_val('time_duration_ref', units)
         initial_ref = user_options.get_val('time_initial_ref', units)
 
         phase.set_time_options(
             fix_initial=False,
-            duration_bounds=(0.1, max_duration),
+            duration_bounds=(0.1, time_duration_max),
             initial_bounds=(0.1, initial_ref),
             duration_ref=duration_ref,
             initial_ref=initial_ref,
@@ -2003,7 +2003,7 @@ TakeoffObstacleToMicP2._add_initial_guess_meta_data(
 class TakeoffMicP2ToEngineCutbackOptions(AviaryOptionsDictionary):
     def declare_options(self):
         self.declare(
-            name='max_duration',
+            name='time_duration_max',
             default=100.0,
             units='s',
             desc='Upper bound on duration for this phase.',
@@ -2081,7 +2081,7 @@ class TakeoffMicP2ToEngineCutback(PhaseBuilder):
         state/path constraint values and flags
 
         supported options:
-            - max_duration (100.0, 's')
+            - time_duration_max (100.0, 's')
             - time_duration_ref (1.0, 's')
             - time_initial_ref (10.0, 's')
             - distance_max (1000.0, 'ft')
@@ -2156,13 +2156,13 @@ class TakeoffMicP2ToEngineCutback(PhaseBuilder):
 
         user_options: AviaryValues = self.user_options
 
-        max_duration, units = user_options['max_duration']
+        time_duration_max, units = user_options['time_duration_max']
         duration_ref = user_options.get_val('time_duration_ref', units)
         initial_ref = user_options.get_val('time_initial_ref', units)
 
         phase.set_time_options(
             fix_initial=False,
-            duration_bounds=(0.1, max_duration),
+            duration_bounds=(0.1, time_duration_max),
             initial_bounds=(0.1, initial_ref),
             duration_ref=duration_ref,
             initial_ref=initial_ref,
@@ -2563,7 +2563,7 @@ TakeoffEngineCutback._add_initial_guess_meta_data(
 class TakeoffEngineCutbackToMicP1Options(AviaryOptionsDictionary):
     def declare_options(self):
         self.declare(
-            name='max_duration',
+            name='time_duration_max',
             default=100.0,
             units='s',
             desc='Upper bound on duration for this phase.',
@@ -2641,7 +2641,7 @@ class TakeoffEngineCutbackToMicP1(PhaseBuilder):
         state/path constraint values and flags
 
         supported options:
-            - max_duration (100.0, 's')
+            - time_duration_max (100.0, 's')
             - time_duration_ref (1.0, 's')
             - time_initial_ref (10.0, 's')
             - distance_max (1000.0, 'ft')
@@ -2716,13 +2716,13 @@ class TakeoffEngineCutbackToMicP1(PhaseBuilder):
 
         user_options: AviaryValues = self.user_options
 
-        max_duration, units = user_options['max_duration']
+        time_duration_max, units = user_options['time_duration_max']
         duration_ref = user_options.get_val('time_duration_ref', units)
         initial_ref = user_options.get_val('time_initial_ref', units)
 
         phase.set_time_options(
             fix_initial=False,
-            duration_bounds=(0.1, max_duration),
+            duration_bounds=(0.1, time_duration_max),
             initial_bounds=(0.1, initial_ref),
             duration_ref=duration_ref,
             initial_ref=initial_ref,
@@ -2857,7 +2857,7 @@ TakeoffEngineCutbackToMicP1._add_initial_guess_meta_data(
 class TakeoffMicP1ToClimbOptions(AviaryOptionsDictionary):
     def declare_options(self):
         self.declare(
-            name='max_duration',
+            name='time_duration_max',
             default=100.0,
             units='s',
             desc='Upper bound on duration for this phase.',
@@ -2935,7 +2935,7 @@ class TakeoffMicP1ToClimb(PhaseBuilder):
         state/path constraint values and flags
 
         supported options:
-            - max_duration (100.0, 's')
+            - time_duration_max (100.0, 's')
             - time_duration_ref (1.0, 's')
             - time_initial_ref (10.0, 's')
             - distance_max (1000.0, 'ft')
@@ -3010,13 +3010,13 @@ class TakeoffMicP1ToClimb(PhaseBuilder):
 
         user_options: AviaryValues = self.user_options
 
-        max_duration, units = user_options['max_duration']
+        time_duration_max, units = user_options['time_duration_max']
         duration_ref = user_options.get_val('time_duration_ref', units)
         initial_ref = user_options.get_val('time_initial_ref', units)
 
         phase.set_time_options(
             fix_initial=False,
-            duration_bounds=(0.1, max_duration),
+            duration_bounds=(0.1, time_duration_max),
             initial_bounds=(0.1, initial_ref),
             duration_ref=duration_ref,
             initial_ref=initial_ref,
@@ -3151,7 +3151,7 @@ TakeoffMicP1ToClimb._add_initial_guess_meta_data(
 class TakeoffBrakeToAbortOptions(AviaryOptionsDictionary):
     def declare_options(self):
         self.declare(
-            name='max_duration',
+            name='time_duration_max',
             default=100.0,
             units='s',
             desc='Upper bound on duration for this phase.',
@@ -3192,7 +3192,7 @@ class TakeoffBrakeToAbort(PhaseBuilder):
         state/path constraint values and flags
 
         supported options:
-            - max_duration (1000.0, 's')
+            - time_duration_max (1000.0, 's')
             - time_duration_ref (1.0, 's')
             - time_initial_ref (10.0, 's')
             - distance_max (1000.0, 'ft')
@@ -3259,13 +3259,13 @@ class TakeoffBrakeToAbort(PhaseBuilder):
 
         user_options: AviaryValues = self.user_options
 
-        max_duration, units = user_options['max_duration']
+        time_duration_max, units = user_options['time_duration_max']
         duration_ref = user_options.get_val('time_duration_ref', units)
         initial_ref = user_options.get_val('time_initial_ref', units)
 
         phase.set_time_options(
             fix_initial=False,
-            duration_bounds=(0.1, max_duration),
+            duration_bounds=(0.1, time_duration_max),
             initial_bounds=(0.1, initial_ref),
             duration_ref=duration_ref,
             initial_ref=initial_ref,

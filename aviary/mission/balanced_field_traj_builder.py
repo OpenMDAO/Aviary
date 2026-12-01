@@ -14,7 +14,6 @@ import numpy as np
 import dymos as dm
 import openmdao.api as om
 
-from aviary.mission.energy_state.ode.takeoff_ode import TakeoffODE
 from aviary.mission.energy_state.phases.balanced_field_phases import BalancedFieldPhaseBuilder
 from aviary.utils.aviary_values import AviaryValues
 from aviary.variable_info.enums import TerminalCondition
@@ -29,6 +28,148 @@ _require_new_initial_guesses_meta_data_class_attr_ = namedtuple(
     '_require_new_initial_guesses_meta_data_class_attr_', ()
 )
 
+# This is a default "phase_info" for the balanced field problem. This Picard shooting method can
+# be sensitive to some of the initial conditions and boundary conditions, so this give the
+# user a way to modify any of these. The general structure and phase names should not be changed
+# because the given phase names are used when assembling the connections.
+#
+# First phase: Brake release to engine failure
+# Second Phase: Engine Failure to Decision Speed
+# Third Phase: Decision Speed to Rejected Takeoff Stop
+# Fourth Phase: Decision Speed to Rotation Speed
+# Fifth Phase: Rotate to liftoff
+# Sixth Phase: Liftoff to Climb Gradient
+# Seventh Phase: Climb Gradient to Obstacle
+#
+DEFAULT_MISSION_INFO = {
+    'takeoff_brake_release_to_engine_failure' : {
+        'user_options' : {
+            'terminal_condition': TerminalCondition.VEF,
+            'time_duration_ref': (100.0, 's'),
+            'time_duration_max': (60.0, 's'),
+            'distance_max': (10000.0, 'ft'),
+            'max_velocity': (200.0, 'kn'),
+        },
+        'initial_guesses': {
+            'time': ((0.0, 30.0), 's'),
+            'distance': ((0.0, 4100.0), 'ft'),
+            'velocity': ((0.01, 150.0), 'kn'),
+            'throttle': ((1.0, 1.0), 'unitless'),
+            'angle_of_attack': (0.0, 'deg'),
+            'dV1': (3.0, 'kn'),
+            'dVEF': (1.0, 'kn'),
+        },
+    },
+    'takeoff_engine_failure_to_v1' : {
+        'user_options' : {
+            'terminal_condition': TerminalCondition.V1,
+            'time_duration_ref': (100.0, 's'),
+            'time_duration_max': (60.0, 's'),
+            'distance_max': (10000.0, 'ft'),
+            'max_velocity': (200.0, 'kn'),
+        },
+        'initial_guesses': {
+            'time': ((30.0, 31.0), 's'),
+            'distance': ((4100.0, 4500.0), 'ft'),
+            'velocity': ((150.0, 151.0), 'kn'),
+            'throttle': ((0.5, 0.5), 'unitless'),
+            'angle_of_attack': (0.0, 'deg'),
+            'dV1': (3.0, 'kn'),
+        },
+    },
+    'takeoff_v1_to_roll_stop' : {
+        'user_options' : {
+            'terminal_condition': TerminalCondition.STOP,
+            'friction_key': Mission.Takeoff.BRAKING_FRICTION_COEFFICIENT,  # hierarchy name.
+            'time_duration_ref': (100.0, 's'),
+            'time_duration_max': (60.0, 's'),
+            'distance_max': (10000.0, 'ft'),
+            'max_velocity': (200.0, 'kn'),
+        },
+        'initial_guesses': {
+            'time': ((31.0, 10.0), 's'),
+            'distance': ((4500.0, 6500.0), 'ft'),
+            'velocity': ((151.0, 5.0), 'kn'),
+            'throttle': ((0.0, 0.0), 'unitless'),
+            'angle_of_attack': (0.0, 'deg'),
+        },
+    },
+    'takeoff_v1_to_vr' : {
+        'user_options' : {
+            'terminal_condition': TerminalCondition.VR,
+            'time_duration_ref': (100.0, 's'),
+            'time_duration_max': (60.0, 's'),
+            'distance_max': (10000.0, 'ft'),
+            'max_velocity': (200.0, 'kn'),
+        },
+        'initial_guesses': {
+            'time': ((36.0, 1.0), 's'),
+            'distance': ((4500.0, 5000.0), 'ft'),
+            'velocity': ((151.0, 155.0), 'kn'),
+            'throttle': ((0.5, 0.5), 'unitless'),
+            'angle_of_attack': (0.0, 'deg'),
+        },
+    },
+    'takeoff_vr_to_liftoff' : {
+        'user_options' : {
+            'terminal_condition': TerminalCondition.LIFTOFF,
+            'pitch_control': 'ALPHA_RATE_FIXED',
+            'time_duration_ref': (100.0, 's'),
+            'time_duration_max': (60.0, 's'),
+            'distance_max': (10000.0, 'ft'),
+            'max_velocity': (200.0, 'kn'),
+        },
+        'initial_guesses': {
+            'time': ((37.0, 7.0), 's'),
+            'distance': ((5000.0, 5500.0), 'ft'),
+            'velocity': ((155.0, 160.0), 'kn'),
+            'throttle': ((0.5, 0.5), 'unitless'),
+            'angle_of_attack': ((0.0, 14.0), 'deg'),
+            Dynamic.Vehicle.ANGLE_OF_ATTACK_RATE: (2.5, 'deg/s'),
+        },
+    },
+    'takeoff_liftoff_to_climb_gradient' : {
+        'user_options' : {
+            'terminal_condition': TerminalCondition.CLIMB_GRADIENT,
+            'pitch_control': 'ALPHA_RATE_FIXED',
+            'climbing': True,
+            'time_duration_ref': (100.0, 's'),
+            'time_duration_max': (60.0, 's'),
+            'distance_max': (10000.0, 'ft'),
+            'max_velocity': (200.0, 'kn'),
+        },
+        'initial_guesses': {
+            'time': ((37.0, 1.0), 's'),
+            'distance': ((5000.0, 5500.0), 'ft'),
+            'altitude': ((0.0, 0.5), 'ft'),
+            'velocity': ((155.0, 160.0), 'kn'),
+            'throttle': ((0.5, 0.5), 'unitless'),
+            'angle_of_attack': ((10.0, 10.0), 'deg'),
+            Dynamic.Mission.FLIGHT_PATH_ANGLE: ((0.0, 0.5), 'deg'),
+            Dynamic.Vehicle.ANGLE_OF_ATTACK_RATE: (2.0, 'deg/s'),
+        },
+    },
+    'takeoff_climb_gradient_to_obstacle' : {
+        'user_options' : {
+            'terminal_condition': TerminalCondition.OBSTACLE,
+            'pitch_control': 'GAMMA_FIXED',
+            'climbing': True,
+            'time_duration_ref': (100.0, 's'),
+            'time_duration_max': (60.0, 's'),
+            'distance_max': (10000.0, 'ft'),
+            'max_velocity': (200.0, 'kn'),
+        },
+        'initial_guesses': {
+            'time': ((37.0, 5.0), 's'),
+            'distance': ((5000.0, 5500.0), 'ft'),
+            'altitude': ((0.5, 35.0), 'ft'),
+            'velocity': ((155.0, 160.0), 'kn'),
+            'throttle': ((0.5, 0.5), 'unitless'),
+            Dynamic.Mission.FLIGHT_PATH_ANGLE: ((0.1, 0.1), 'deg'),
+        },
+    },
+}
+
 
 class BalancedFieldTrajectoryBuilder(ABC):
     """
@@ -36,24 +177,14 @@ class BalancedFieldTrajectoryBuilder(ABC):
 
     Attributes
     ----------
-    name : str ('_unknown phase_')
-        object label
-
     subsystems : (None)
         list of SubsystemBuilderBase objects that will be added to the phase ODE
 
-    user_options : OptionsDictionary (<empty>)
-        state/path constraint values and flags
+    mission_info : dict (None)
+        a mission_info nested dictionary containing default values for each phase
 
     initial_guesses : AviaryValues (<empty>)
         state/path beginning values to be set on the problem
-
-    ode_class : type (None)
-        advanced: the type of system defining the ODE
-
-    transcription : "Dymos transcription object" (None)
-        advanced: an object providing the transcription technique of the
-        optimal control problem
 
     subsystem_options : dict (None)
         dictionary of parameters to be passed to the subsystem builders
@@ -62,34 +193,16 @@ class BalancedFieldTrajectoryBuilder(ABC):
         class attribute: derived type customization point; the default value
         for name
 
-    default_ode_class : type
-        class attribute: derived type customization point; the default value
-        for ode_class used by build_phase
-
-    default_options_class : type
-        class attribute: derived type customization point; the default class
-        containing the phase options options_dictionary
-
-    num_nodes : int (5)
-        class attribute: derived type customization point; the default value
-        for num_nodes used by build_phase, only for AnalyticPhases
-
     Methods
     -------
     build_phase
-    make_default_transcription
     """
 
     __slots__ = (
         'name',
         'subsystems',
-        'external_subsystems',
         'subsystem_options',
-        'user_options',
-        'initial_guesses',
-        'ode_class',
-        'transcription',
-        'num_nodes',
+        'mission_info',
         'meta_data',
         '_traj',
         '_phases',
@@ -99,69 +212,37 @@ class BalancedFieldTrajectoryBuilder(ABC):
 
     _initial_guesses_meta_data_ = _require_new_initial_guesses_meta_data_class_attr_()
 
-    default_name = '_unknown phase_'
-
-    default_ode_class = TakeoffODE
-    default_options_class = om.OptionsDictionary
-
     default_meta_data = _MetaData
     # endregion : derived type customization points
 
     def __init__(
         self,
-        name=None,
         subsystems=None,
-        external_subsystems=None,
-        user_options=None,
-        initial_guesses=None,
+        mission_info=None,
         subsystem_options=None,
-        num_nodes=10,
         meta_data=None,
-        traj=None,
     ):
-        if name is None:
-            name = self.default_name
-
-        self.name = name
-
         if subsystems is None:
             subsystems = []
-        if external_subsystems is None:
-            external_subsystems = []
-
         self.subsystems = subsystems
-        self.external_subsystems = external_subsystems
 
         if subsystem_options is None:
             subsystem_options = {}
-
         self.subsystem_options = subsystem_options
 
-        self.user_options = self.default_options_class(user_options)
-
-        if initial_guesses is None:
-            initial_guesses = AviaryValues()
-
-        self.initial_guesses = initial_guesses
-
-        self.ode_class = self.default_ode_class
-        self.num_nodes = num_nodes
-
-        if external_subsystems is None:
-            external_subsystems = []
-
-        self.external_subsystems = external_subsystems
+        if mission_info is None:
+            mission_info = DEFAULT_MISSION_INFO
+        self.mission_info = mission_info
 
         if meta_data is None:
             meta_data = self.default_meta_data
-
         self.meta_data = meta_data
 
-        self._traj = traj
+        self._traj = None
         self._phases = {}
 
     def build_trajectory(
-        self, *, aviary_options: AviaryValues, model: om.Group = None, traj: dm.Trajectory = None
+        self, *, aviary_options: AviaryValues, model: om.Group = None,
     ) -> dm.Trajectory:
         """
         Return a new trajectory for detailed takeoff analysis.
@@ -177,14 +258,9 @@ class BalancedFieldTrajectoryBuilder(ABC):
             the model handling trajectory parameter setup; if `None`, trajectory
             parameter setup will not be handled
 
-        traj : dymos.Trajectory (None)
-            the trajectory to update; if `None`, a new trajetory will be updated and
-            returned
-
         Returns
         -------
-        the updated trajectory; if the specified trajectory is `None`, a new trajectory
-        will be updated and returned
+        the new trajectory containing the balanced field phases
 
         Notes
         -----
@@ -192,213 +268,40 @@ class BalancedFieldTrajectoryBuilder(ABC):
         `build_trajectory()` and the call to `apply_initial_guesses()`, or the behavior
         is undefined, no diagnostic required.
         """
-
-        if traj is None:
-            self._traj = traj = dm.Trajectory(parallel_phases=False)
-            model.add_subsystem('traj', self._traj)
+        self._traj = traj = dm.Trajectory(parallel_phases=False)
+        model.add_subsystem('traj', self._traj)
 
         # We're adding a balance comp, so use auto-ordering to put
         # systems in best order.
         self._traj.options['auto_order'] = True
 
-        if aviary_options is None:
-            aviary_options = AviaryValues()
-
-        common_user_options = AviaryValues()
-        common_user_options.set_val('max_duration', val=100.0, units='s')
-        common_user_options.set_val('time_duration_ref', val=60.0, units='s')
-        common_user_options.set_val('distance_max', val=10000.0, units='ft')
-        common_user_options.set_val('max_velocity', val=200.0, units='kn')
-
-        tobl_nl_solver = om.NewtonSolver(
-            solve_subsystems=True, maxiter=100, iprint=2, atol=1.0e-6, rtol=1.0e-6
-        )
-        tobl_nl_solver.linesearch = om.BoundsEnforceLS()
-
-        common_user_options.set_val('nonlinear_solver', val=tobl_nl_solver)
-        common_user_options.set_val('linear_solver', val=om.DirectSolver())
-
-        common_initial_guesses = AviaryValues()
-        common_initial_guesses.set_val('time', [0.0, 30.0], 's')
-        common_initial_guesses.set_val('distance', [0.0, 4100.0], 'ft')
-        common_initial_guesses.set_val('velocity', [0.01, 150.0], 'kn')
-        common_initial_guesses.set_val('throttle', 1.0)
-        common_initial_guesses.set_val('angle_of_attack', 0.0, 'deg')
-
         gross_mass_units = 'lbm'
         gross_mass = aviary_options.get_val(Aircraft.Design.GROSS_MASS, gross_mass_units)
-        common_initial_guesses.set_val('mass', gross_mass, gross_mass_units)
 
-        #
-        # First phase: Brake release to engine failure
-        #
-        # TODO: would like to be able to do this -  user_options=balanced_field_user_options | {'terminal_condition': 'VEF'}
-        user_options = common_user_options.deepcopy()
-        user_options.set_val('terminal_condition', TerminalCondition.VEF)
-        initial_guesses = common_initial_guesses.deepcopy()
-        initial_guesses.set_val('dV1', 3.0, 'kn')
-        initial_guesses.set_val('dVEF', 1.0, 'kn')
-        takeoff_brake_release_to_engine_failure_builder = BalancedFieldPhaseBuilder(
-            'takeoff_brake_release_to_engine_failure',
-            subsystems=self.subsystems,
-            subsystem_options=self.subsystem_options,
-            user_options=user_options,
-            initial_guesses=initial_guesses,
-        )
-        self._add_phase(takeoff_brake_release_to_engine_failure_builder, aviary_options)
+        # Add all phases using the given mission info.
+        for name, phase_info in self.mission_info.items():
+            user_options = phase_info['user_options']
+            initial_guesses = phase_info['initial_guesses']
 
-        #
-        # Second Phase: Engine Failure to Decision Speed
-        #
-        # TODO: dymos PicardShooting shouldn't require initial guesses if connecting an initial state value
-        #       In that case just assume the state value holds through the phase as an initial guess.
-        user_options = common_user_options.deepcopy()
-        user_options.set_val('terminal_condition', TerminalCondition.V1)
-        initial_guesses = common_initial_guesses.deepcopy()
-        initial_guesses.set_val('time', [30.0, 31.0], 's')
-        initial_guesses.set_val('distance', [4100.0, 4500.0], 'ft')
-        initial_guesses.set_val('velocity', [150.0, 151], 'kn')
-        initial_guesses.set_val('throttle', 0.5)  # TODO: Don't do this hack, decrement num engines
-        initial_guesses.set_val('angle_of_attack', 0.0, 'deg')
-        initial_guesses.set_val('dV1', 3.0, 'kn')
+            tobl_nl_solver = om.NewtonSolver(
+                solve_subsystems=True, maxiter=50, iprint=2, atol=1.0e-6, rtol=1.0e-6
+            )
+            tobl_nl_solver.linesearch = om.BoundsEnforceLS()
 
-        takeoff_engine_failure_to_v1_builder = BalancedFieldPhaseBuilder(
-            'takeoff_engine_failure_to_v1',
-            subsystems=self.subsystems,
-            subsystem_options=self.subsystem_options,
-            user_options=user_options,
-            initial_guesses=initial_guesses,
-        )
+            user_options['nonlinear_solver'] = tobl_nl_solver
+            user_options['linear_solver'] = om.DirectSolver()
+            initial_guesses['mass'] = (gross_mass, gross_mass_units)
 
-        self._add_phase(takeoff_engine_failure_to_v1_builder, aviary_options)
+            phase = BalancedFieldPhaseBuilder(
+                name,
+                subsystems=self.subsystems,
+                subsystem_options=self.subsystem_options,
+                user_options=user_options,
+                initial_guesses=AviaryValues(initial_guesses),
+            )
+            self._add_phase(phase, aviary_options)
 
-        #
-        # Third Phase: Decision Speed to Rejected Takeoff Stop
-        #
-        # TODO: dymos PicardShooting shouldn't require initial guesses if connecting an initial state value
-        #       In that case just assume the state value holds through the phase as an initial guess.
-        user_options = common_user_options.deepcopy()
-        user_options.set_val('terminal_condition', TerminalCondition.STOP)
-        user_options.set_val('friction_key', Mission.Takeoff.BRAKING_FRICTION_COEFFICIENT)
-        initial_guesses = common_initial_guesses.deepcopy()
-        initial_guesses.set_val('time', [31.0, 10.0], 's')
-        initial_guesses.set_val('distance', [4500.0, 6500.0], 'ft')
-        initial_guesses.set_val('velocity', [151.0, 5.0], 'kn')
-        initial_guesses.set_val('throttle', 0.0)
-        initial_guesses.set_val('angle_of_attack', 0.0, 'deg')
-
-        takeoff_v1_to_roll_stop = BalancedFieldPhaseBuilder(
-            'takeoff_v1_to_roll_stop',
-            subsystems=self.subsystems,
-            subsystem_options=self.subsystem_options,
-            user_options=user_options,
-            initial_guesses=initial_guesses,
-        )
-
-        self._add_phase(takeoff_v1_to_roll_stop, aviary_options)
-
-        #
-        # Fourth Phase: Decision Speed to Rotation Speed
-        #
-        user_options = common_user_options.deepcopy()
-        user_options.set_val('terminal_condition', TerminalCondition.VR)
-        initial_guesses = common_initial_guesses.deepcopy()
-        initial_guesses.set_val('time', [36.0, 1.0], 's')
-        initial_guesses.set_val('distance', [4500.0, 5000.0], 'ft')
-        initial_guesses.set_val('velocity', [151.0, 155.0], 'kn')
-        initial_guesses.set_val('throttle', 0.5)
-        initial_guesses.set_val('angle_of_attack', 0.0, 'deg')
-
-        takeoff_v1_to_vr = BalancedFieldPhaseBuilder(
-            'takeoff_v1_to_vr',
-            subsystems=self.subsystems,
-            subsystem_options=self.subsystem_options,
-            user_options=user_options,
-            initial_guesses=initial_guesses,
-        )
-
-        self._add_phase(takeoff_v1_to_vr, aviary_options)
-
-        #
-        # Fifth Phase: Rotate to liftoff
-        #
-        user_options = common_user_options.deepcopy()
-        user_options.set_val('terminal_condition', TerminalCondition.LIFTOFF)
-        user_options.set_val('pitch_control', 'ALPHA_RATE_FIXED')
-        initial_guesses = common_initial_guesses.deepcopy()
-        initial_guesses.set_val('time', [37.0, 7.0], 's')
-        initial_guesses.set_val('distance', [5000.0, 5500.0], 'ft')
-        initial_guesses.set_val('velocity', [155.0, 160.0], 'kn')
-        initial_guesses.set_val('throttle', 0.5)
-        initial_guesses.set_val(Dynamic.Vehicle.ANGLE_OF_ATTACK, [0.0, 14.0], 'deg')
-        initial_guesses.set_val(Dynamic.Vehicle.ANGLE_OF_ATTACK_RATE, 2.5, 'deg/s')
-
-        takeoff_vr_to_liftoff = BalancedFieldPhaseBuilder(
-            'takeoff_vr_to_liftoff',
-            subsystems=self.subsystems,
-            subsystem_options=self.subsystem_options,
-            user_options=user_options,
-            initial_guesses=initial_guesses,
-        )
-
-        self._add_phase(takeoff_vr_to_liftoff, aviary_options)
-
-        #
-        # Sixth Phase: Liftoff to Climb Gradient
-        #
-        user_options = common_user_options.deepcopy()
-        user_options.set_val('terminal_condition', TerminalCondition.CLIMB_GRADIENT)
-        user_options.set_val('pitch_control', 'ALPHA_RATE_FIXED')
-        user_options.set_val('climbing', True)
-        initial_guesses = common_initial_guesses.deepcopy()
-        initial_guesses.set_val('time', [37.0, 1.0], 's')
-        initial_guesses.set_val('distance', [5000.0, 5500.0], 'ft')
-        initial_guesses.set_val('velocity', [155.0, 160.0], 'kn')
-        initial_guesses.set_val('throttle', 0.5)
-        initial_guesses.set_val(Dynamic.Vehicle.ANGLE_OF_ATTACK, [10.0, 10.0], 'deg')
-        initial_guesses.set_val(Dynamic.Mission.FLIGHT_PATH_ANGLE, [0.0, 0.5], 'deg')
-        initial_guesses.set_val(Dynamic.Mission.ALTITUDE, [0.0, 0.5], 'ft')
-        initial_guesses.set_val(Dynamic.Vehicle.ANGLE_OF_ATTACK_RATE, 2.0, 'deg/s')
-
-        takeoff_liftoff_to_climb_gradient = BalancedFieldPhaseBuilder(
-            'takeoff_liftoff_to_climb_gradient',
-            subsystems=self.subsystems,
-            subsystem_options=self.subsystem_options,
-            user_options=user_options,
-            initial_guesses=initial_guesses,
-        )
-
-        self._add_phase(takeoff_liftoff_to_climb_gradient, aviary_options)
-
-        #
-        # Seventh Phase: Climb Gradient to Obstacle
-        #
-        user_options = common_user_options.deepcopy()
-        user_options.set_val('terminal_condition',  TerminalCondition.OBSTACLE)
-        user_options.set_val('pitch_control', 'GAMMA_FIXED')
-        user_options.set_val('climbing', True)
-        initial_guesses = common_initial_guesses.deepcopy()
-        initial_guesses.set_val('time', [37.0, 5.0], 's')
-        initial_guesses.set_val('distance', [5000.0, 5500.0], 'ft')
-        initial_guesses.set_val('velocity', [155.0, 160.0], 'kn')
-        initial_guesses.set_val('throttle', 0.5)
-        initial_guesses.set_val(Dynamic.Mission.FLIGHT_PATH_ANGLE, [0.1, 0.1], 'deg')
-        initial_guesses.set_val(Dynamic.Mission.ALTITUDE, [0.5, 35.0], 'ft')
-
-        takeoff_climb_gradient_to_obstacle = BalancedFieldPhaseBuilder(
-            'takeoff_climb_gradient_to_obstacle',
-            subsystems=self.subsystems,
-            subsystem_options=self.subsystem_options,
-            user_options=user_options,
-            initial_guesses=initial_guesses,
-        )
-
-        self._add_phase(takeoff_climb_gradient_to_obstacle, aviary_options)
-
-        #
         # Add a trajectory-level balance to satisfy inter-phase relationships
-        #
-
         bal_comp = self._traj.add_subsystem('balance_comp', om.BalanceComp())
 
         # The first balance sets dVEF such that the elapsed time from engine failure to V1 is one second.
@@ -544,10 +447,6 @@ class BalancedFieldTrajectoryBuilder(ABC):
                 not_applied[phase_builder.name] = tmp
 
         return not_applied
-
-    def _extra_ode_init_kwargs(self):
-        """Return extra kwargs required for initializing the ODE."""
-        return {}
 
     def _add_phase(self, phase_builder: PhaseBuilder, aviary_options: AviaryValues):
         name = phase_builder.name

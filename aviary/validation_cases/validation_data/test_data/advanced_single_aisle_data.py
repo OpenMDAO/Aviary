@@ -494,7 +494,7 @@ takeoff_subsystem_options_spoilers = {
 # region - takeoff brake release
 takeoff_brake_release_user_options = AviaryValues()
 
-takeoff_brake_release_user_options.set_val('max_duration', val=60.0, units='s')
+takeoff_brake_release_user_options.set_val('time_duration_max', val=60.0, units='s')
 takeoff_brake_release_user_options.set_val('time_duration_ref', val=60.0, units='s')
 takeoff_brake_release_user_options.set_val('distance_max', val=7500.0, units='ft')
 takeoff_brake_release_user_options.set_val('max_velocity', val=167.85, units='kn')
@@ -526,7 +526,7 @@ takeoff_trajectory_builder.set_brake_release_to_decision_speed(takeoff_brake_rel
 # region - takeoff decision speed
 takeoff_decision_speed_user_options = AviaryValues()
 
-takeoff_decision_speed_user_options.set_val('max_duration', val=60.0, units='s')
+takeoff_decision_speed_user_options.set_val('time_duration_max', val=60.0, units='s')
 takeoff_decision_speed_user_options.set_val('time_duration_ref', val=60.0, units='s')
 takeoff_decision_speed_user_options.set_val('time_initial_ref', val=35.0, units='s')
 takeoff_decision_speed_user_options.set_val('distance_max', val=7500.0, units='ft')
@@ -555,7 +555,7 @@ takeoff_trajectory_builder.set_decision_speed_to_rotate(takeoff_decision_speed_b
 # region - takeoff rotate
 takeoff_rotate_user_options = AviaryValues()
 
-takeoff_rotate_user_options.set_val('max_duration', val=60.0, units='s')
+takeoff_rotate_user_options.set_val('time_duration_max', val=60.0, units='s')
 takeoff_rotate_user_options.set_val('time_duration_ref', val=60.0, units='s')
 takeoff_rotate_user_options.set_val('time_initial_ref', val=38.0, units='s')
 takeoff_rotate_user_options.set_val('distance_max', val=7500.0, units='ft')
@@ -585,7 +585,7 @@ takeoff_trajectory_builder.set_rotate_to_liftoff(takeoff_rotate_builder)
 # region - takeoff liftoff
 takeoff_liftoff_user_options = AviaryValues()
 
-takeoff_liftoff_user_options.set_val('max_duration', val=12.0, units='s')
+takeoff_liftoff_user_options.set_val('time_duration_max', val=12.0, units='s')
 takeoff_liftoff_user_options.set_val('time_duration_ref', val=12.0, units='s')
 takeoff_liftoff_user_options.set_val('time_initial_ref', val=39.0, units='s')
 takeoff_liftoff_user_options.set_val('distance_max', val=7500.0, units='ft')
@@ -621,7 +621,7 @@ takeoff_trajectory_builder.set_liftoff_to_obstacle(takeoff_liftoff_builder)
 # region - takeoff mic p2
 takeoff_mic_p2_user_options = AviaryValues()
 
-takeoff_mic_p2_user_options.set_val('max_duration', val=25.0, units='s')
+takeoff_mic_p2_user_options.set_val('time_duration_max', val=25.0, units='s')
 takeoff_mic_p2_user_options.set_val('time_duration_ref', val=25.0, units='s')
 takeoff_mic_p2_user_options.set_val('time_initial_ref', val=50.0, units='s')
 takeoff_mic_p2_user_options.set_val('distance_max', val=12000.0, units='ft')
@@ -662,7 +662,7 @@ takeoff_trajectory_builder.set_obstacle_to_mic_p2(takeoff_mic_p2_builder)
 # region - mic p2 to engine cutback
 takeoff_mic_p2_to_engine_cutback_user_options = AviaryValues()
 
-takeoff_mic_p2_to_engine_cutback_user_options.set_val('max_duration', val=30.0, units='s')
+takeoff_mic_p2_to_engine_cutback_user_options.set_val('time_duration_max', val=30.0, units='s')
 takeoff_mic_p2_to_engine_cutback_user_options.set_val('time_duration_ref', val=40.0, units='s')
 takeoff_mic_p2_to_engine_cutback_user_options.set_val('time_initial_ref', val=65.0, units='s')
 
@@ -768,7 +768,7 @@ takeoff_trajectory_builder.set_engine_cutback(takeoff_engine_cutback_builder)
 # region - engine cutback to mic p1
 takeoff_engine_cutback_to_mic_p1_user_options = AviaryValues()
 
-takeoff_engine_cutback_to_mic_p1_user_options.set_val('max_duration', val=11.0, units='s')
+takeoff_engine_cutback_to_mic_p1_user_options.set_val('time_duration_max', val=11.0, units='s')
 takeoff_engine_cutback_to_mic_p1_user_options.set_val('time_duration_ref', val=11.0, units='s')
 takeoff_engine_cutback_to_mic_p1_user_options.set_val('time_initial_ref', val=97.0, units='s')
 
@@ -824,7 +824,7 @@ takeoff_trajectory_builder.set_engine_cutback_to_mic_p1(takeoff_engine_cutback_t
 # region - mic p1 to climb
 takeoff_mic_p1_to_climb_user_options = AviaryValues()
 
-takeoff_mic_p1_to_climb_user_options.set_val('max_duration', val=40.0, units='s')
+takeoff_mic_p1_to_climb_user_options.set_val('time_duration_max', val=40.0, units='s')
 takeoff_mic_p1_to_climb_user_options.set_val('time_duration_ref', val=40.0, units='s')
 takeoff_mic_p1_to_climb_user_options.set_val('time_initial_ref', val=100.0, units='s')
 takeoff_mic_p1_to_climb_user_options.set_val('distance_max', val=30000.0, units='ft')
@@ -936,7 +936,7 @@ balanced_trajectory_builder = TakeoffTrajectory('balanced_takeoff')
 
 balanced_brake_release_user_options = AviaryValues()
 
-balanced_brake_release_user_options.set_val('max_duration', val=60.0, units='s')
+balanced_brake_release_user_options.set_val('time_duration_max', val=60.0, units='s')
 balanced_brake_release_user_options.set_val('time_duration_ref', val=60.0, units='s')
 balanced_brake_release_user_options.set_val('distance_max', val=7500.0, units='ft')
 balanced_brake_release_user_options.set_val('max_velocity', val=167.85, units='kn')
@@ -962,7 +962,7 @@ balanced_trajectory_builder.set_brake_release_to_decision_speed(balanced_brake_r
 
 balanced_decision_speed_user_options = AviaryValues()
 
-balanced_decision_speed_user_options.set_val('max_duration', val=60.0, units='s')
+balanced_decision_speed_user_options.set_val('time_duration_max', val=60.0, units='s')
 balanced_decision_speed_user_options.set_val('time_duration_ref', val=5.0, units='s')
 balanced_decision_speed_user_options.set_val('time_initial_ref', val=35.0, units='s')
 balanced_decision_speed_user_options.set_val('distance_max', val=7500.0, units='ft')
@@ -992,7 +992,7 @@ balanced_trajectory_builder.set_decision_speed_to_rotate(balanced_decision_speed
 
 balanced_rotate_user_options = AviaryValues()
 
-balanced_rotate_user_options.set_val('max_duration', val=20.0, units='s')
+balanced_rotate_user_options.set_val('time_duration_max', val=20.0, units='s')
 balanced_rotate_user_options.set_val('time_duration_ref', val=5.0, units='s')
 balanced_rotate_user_options.set_val('time_initial_ref', val=35.0, units='s')
 balanced_rotate_user_options.set_val('distance_max', val=7500.0, units='ft')
@@ -1020,7 +1020,7 @@ balanced_trajectory_builder.set_rotate_to_liftoff(balanced_rotate_builder)
 
 balanced_liftoff_user_options = AviaryValues()
 
-balanced_liftoff_user_options.set_val('max_duration', val=20.0, units='s')
+balanced_liftoff_user_options.set_val('time_duration_max', val=20.0, units='s')
 balanced_liftoff_user_options.set_val('time_duration_ref', val=20.0, units='s')
 balanced_liftoff_user_options.set_val('time_initial_ref', val=40.0, units='s')
 balanced_liftoff_user_options.set_val('distance_max', val=7500.0, units='ft')
@@ -1081,7 +1081,7 @@ balanced_trajectory_builder.set_decision_speed_to_brake(balanced_delayed_brake_b
 
 balanced_abort_user_options = AviaryValues()
 
-balanced_abort_user_options.set_val('max_duration', val=60.0, units='s')
+balanced_abort_user_options.set_val('time_duration_max', val=60.0, units='s')
 balanced_abort_user_options.set_val('time_initial_ref', val=35.0, units='s')
 balanced_abort_user_options.set_val('time_duration_ref', val=60.0, units='s')
 balanced_abort_user_options.set_val('distance_max', val=7500.0, units='ft')
@@ -1345,7 +1345,7 @@ throttle = 7233.0 / 44000
 # region - landing approach to mic P3
 landing_approach_to_mic_p3_user_options = AviaryValues()
 
-landing_approach_to_mic_p3_user_options.set_val('max_duration', val=50.0, units='s')
+landing_approach_to_mic_p3_user_options.set_val('time_duration_max', val=50.0, units='s')
 landing_approach_to_mic_p3_user_options.set_val('time_duration_ref', val=50.0, units='s')
 landing_approach_to_mic_p3_user_options.set_val('time_initial_ref', val=50.0, units='s')
 landing_approach_to_mic_p3_user_options.set_val('distance_max', val=10000.0, units='ft')
@@ -1394,7 +1394,7 @@ detailed_landing_approach_to_mic_p3 = _split_aviary_values(detailed_landing, sli
 # region - landing mic P3-to-obstacle
 landing_mic_p3_to_obstacle_user_options = AviaryValues()
 
-landing_mic_p3_to_obstacle_user_options.set_val('max_duration', val=50.0, units='s')
+landing_mic_p3_to_obstacle_user_options.set_val('time_duration_max', val=50.0, units='s')
 landing_mic_p3_to_obstacle_user_options.set_val('time_duration_ref', val=50.0, units='s')
 landing_mic_p3_to_obstacle_user_options.set_val('time_initial_ref', val=50.0, units='s')
 landing_mic_p3_to_obstacle_user_options.set_val('distance_max', val=6000.0, units='ft')
@@ -1443,7 +1443,7 @@ detailed_landing_mic_p3_to_obstacle = _split_aviary_values(detailed_landing, sli
 # region - landing obstacle-to-flare
 landing_obstacle_user_options = AviaryValues()
 
-landing_obstacle_user_options.set_val('max_duration', val=5.0, units='s')
+landing_obstacle_user_options.set_val('time_duration_max', val=5.0, units='s')
 landing_obstacle_user_options.set_val('distance_max', val=800.0, units='ft')
 landing_obstacle_user_options.set_val('max_velocity', val=140.0, units='kn')
 landing_obstacle_user_options.set_val('altitude_ref', val=50.0, units='ft')
@@ -1481,7 +1481,7 @@ detailed_landing_obstacle = _split_aviary_values(detailed_landing, slice(ibeg, i
 # region - landing flare-to-touchdown
 landing_flare_user_options = AviaryValues()
 
-landing_flare_user_options.set_val('max_duration', val=7.0, units='s')
+landing_flare_user_options.set_val('time_duration_max', val=7.0, units='s')
 landing_flare_user_options.set_val('time_duration_ref', val=7.0, units='s')
 landing_flare_user_options.set_val('time_initial_ref', val=4.0, units='s')
 landing_flare_user_options.set_val('distance_max', val=1000.0, units='ft')
@@ -1521,7 +1521,7 @@ detailed_landing_flare = _split_aviary_values(detailed_landing, slice(ibeg, iend
 # region touchdown-to-nose-down
 landing_touchdown_user_options = AviaryValues()
 
-landing_touchdown_user_options.set_val('max_duration', val=10.0, units='s')
+landing_touchdown_user_options.set_val('time_duration_max', val=10.0, units='s')
 landing_touchdown_user_options.set_val('time_duration_ref', val=10.0, units='s')
 landing_touchdown_user_options.set_val('time_initial_ref', val=6.0, units='s')
 landing_touchdown_user_options.set_val('distance_max', val=3000.0, units='ft')
@@ -1555,7 +1555,7 @@ detailed_landing_touchdown = _split_aviary_values(detailed_landing, slice(ibeg, 
 # region nose-down-to-fullstop
 landing_fullstop_user_options = AviaryValues()
 
-landing_fullstop_user_options.set_val('max_duration', val=30.0, units='s')
+landing_fullstop_user_options.set_val('time_duration_max', val=30.0, units='s')
 landing_fullstop_user_options.set_val('time_duration_ref', val=30.0, units='s')
 landing_fullstop_user_options.set_val('time_initial_ref', val=14.0, units='s')
 landing_fullstop_user_options.set_val('distance_max', val=4400.0, units='ft')

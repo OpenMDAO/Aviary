@@ -133,7 +133,6 @@ class TakeoffEOM(om.Group):
         climbing = options['climbing']
         friction_key = options['friction_key']
         aviary_options = options['aviary_options']
-        pitch_control = options['pitch_control']
         mu = aviary_options.get_val(friction_key)
 
         inputs = [Dynamic.Mission.FLIGHT_PATH_ANGLE, Dynamic.Mission.VELOCITY]

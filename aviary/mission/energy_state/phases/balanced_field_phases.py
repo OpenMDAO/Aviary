@@ -21,7 +21,7 @@ from aviary.variable_info.variables import Aircraft, Dynamic, Mission
 class BalancedFieldPhaseOptions(AviaryOptionsDictionary):
     def declare_options(self):
         self.declare(
-            name='max_duration',
+            name='time_duration_max',
             default=1000.0,
             units='s',
             desc='Upper bound on duration for this phase.',
@@ -99,7 +99,7 @@ class BalancedFieldPhaseBuilder(PhaseBuilder):
         state/path constraint values and flags
 
         supported options:
-            - max_duration (1000.0, 's')
+            - time_duration_max (1000.0, 's')
             - time_duration_ref (10.0, 's')
             - distance_max (1000.0, 'ft')
             - max_velocity (100.0, 'ft/s')
@@ -165,13 +165,13 @@ class BalancedFieldPhaseBuilder(PhaseBuilder):
 
         user_options: AviaryValues = self.user_options
 
-        max_duration, units = user_options['max_duration']
+        time_duration_max, units = user_options['time_duration_max']
         duration_ref = user_options.get_val('time_duration_ref', units)
         climbing = user_options['climbing']
 
         phase.set_time_options(
             fix_initial=True,
-            duration_bounds=(0.001, max_duration),
+            duration_bounds=(0.001, time_duration_max),
             duration_ref=duration_ref,
             units=units,
         )
