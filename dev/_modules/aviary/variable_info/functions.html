@@ -1062,6 +1062,10 @@
 
     <span class="c1"># See issue #1177. Modify this method for multi mission/model</span>
 
+    <span class="c1"># aircraft:engine:*/aircraft:nacelle:* options are vectorized across engine types, so</span>
+    <span class="c1"># each engine's own propulsion subsystem should only see its own slice. Override the</span>
+    <span class="c1"># global glob above, but only within that engine's own propulsion path, so slicing has</span>
+    <span class="c1"># no effect on options outside of propulsion.</span>
     <span class="k">if</span> <span class="n">engine_models</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
         <span class="c1"># Required in multi-mission cases</span>
         <span class="k">if</span> <span class="n">group</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
@@ -1075,34 +1079,28 @@
 
         <span class="n">engine_models</span> <span class="o">=</span> <span class="n">src</span><span class="o">.</span><span class="n">engine_models</span>
 
+    <span class="n">engine_option_pattern</span> <span class="o">=</span> <span class="p">(</span><span class="s1">'aircraft:engine:'</span><span class="p">,</span> <span class="s1">'aircraft:nacelle:'</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">idx</span><span class="p">,</span> <span class="n">engine_model</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">engine_models</span><span class="p">):</span>
-        <span class="n">eng_name</span> <span class="o">=</span> <span class="n">engine_model</span><span class="o">.</span><span class="n">name</span>
-
-        <span class="c1"># See issue #1175. For future flexibility, need get a list of options per engine (these are</span>
-        <span class="c1"># EngineDeck required options), so custom multiengine works</span>
-        <span class="n">opt_names</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="n">Aircraft</span><span class="o">.</span><span class="n">Engine</span><span class="o">.</span><span class="n">Motor</span><span class="o">.</span><span class="n">DATA_FILE</span><span class="p">,</span>
-            <span class="n">Aircraft</span><span class="o">.</span><span class="n">Engine</span><span class="o">.</span><span class="n">SUBSONIC_FUEL_FLOW_SCALER</span><span class="p">,</span>
-            <span class="n">Aircraft</span><span class="o">.</span><span class="n">Engine</span><span class="o">.</span><span class="n">SUPERSONIC_FUEL_FLOW_SCALER</span><span class="p">,</span>
-            <span class="n">Aircraft</span><span class="o">.</span><span class="n">Engine</span><span class="o">.</span><span class="n">FUEL_FLOW_SCALER_CONSTANT_TERM</span><span class="p">,</span>
-            <span class="n">Aircraft</span><span class="o">.</span><span class="n">Engine</span><span class="o">.</span><span class="n">FUEL_FLOW_SCALER_LINEAR_TERM</span><span class="p">,</span>
-        <span class="p">]</span>
-        <span class="n">opt_names_units</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="n">Aircraft</span><span class="o">.</span><span class="n">Engine</span><span class="o">.</span><span class="n">RPM_DESIGN</span><span class="p">,</span>
-            <span class="n">Aircraft</span><span class="o">.</span><span class="n">Engine</span><span class="o">.</span><span class="n">FIXED_RPM</span><span class="p">,</span>
-            <span class="n">Aircraft</span><span class="o">.</span><span class="n">Engine</span><span class="o">.</span><span class="n">REFERENCE_SLS_THRUST</span><span class="p">,</span>
-            <span class="n">Aircraft</span><span class="o">.</span><span class="n">Engine</span><span class="o">.</span><span class="n">CONSTANT_FUEL_MASS_CONSUMPTION</span><span class="p">,</span>
-        <span class="p">]</span>
         <span class="n">opts</span> <span class="o">=</span> <span class="p">{}</span>
-        <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">opt_names</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">aviary_inputs</span><span class="p">:</span>
-                <span class="n">opts</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">aviary_inputs</span><span class="o">.</span><span class="n">get_item</span><span class="p">(</span><span class="n">key</span><span class="p">)[</span><span class="mi">0</span><span class="p">][</span><span class="n">idx</span><span class="p">]</span>
-        <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">opt_names_units</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">aviary_inputs</span><span class="p">:</span>
-                <span class="n">val</span><span class="p">,</span> <span class="n">units</span> <span class="o">=</span> <span class="n">aviary_inputs</span><span class="o">.</span><span class="n">get_item</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
-                <span class="n">opts</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">val</span><span class="p">[</span><span class="n">idx</span><span class="p">],</span> <span class="n">units</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">meta</span> <span class="ow">in</span> <span class="n">meta_data</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">aviary_inputs</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">meta</span><span class="p">[</span><span class="s1">'option'</span><span class="p">]:</span>
+                <span class="k">continue</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">any</span><span class="p">(</span><span class="n">key</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">x</span><span class="p">)</span> <span class="k">for</span> <span class="n">x</span> <span class="ow">in</span> <span class="n">engine_option_pattern</span><span class="p">):</span>
+                <span class="k">continue</span>
 
-        <span class="n">path</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s1">*propulsion.</span><span class="si">{</span><span class="n">eng_name</span><span class="si">}</span><span class="s1">*'</span>
+            <span class="n">val</span><span class="p">,</span> <span class="n">units</span> <span class="o">=</span> <span class="n">aviary_inputs</span><span class="o">.</span><span class="n">get_item</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+            <span class="c1"># Unwrap numpy scalar types (e.g. int64) to the builtin type the option expects,</span>
+            <span class="c1"># since OptionsDictionary checks types with strict isinstance.</span>
+            <span class="n">sliced_val</span> <span class="o">=</span> <span class="n">val</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span>
+            <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">sliced_val</span><span class="p">,</span> <span class="n">np</span><span class="o">.</span><span class="n">generic</span><span class="p">):</span>
+                <span class="n">sliced_val</span> <span class="o">=</span> <span class="n">sliced_val</span><span class="o">.</span><span class="n">item</span><span class="p">()</span>
+
+            <span class="k">if</span> <span class="n">meta</span><span class="p">[</span><span class="s1">'units'</span><span class="p">]</span> <span class="o">==</span> <span class="s1">'unitless'</span> <span class="ow">or</span> <span class="n">meta</span><span class="p">[</span><span class="s1">'units'</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">opts</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">sliced_val</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">opts</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="n">sliced_val</span><span class="p">,</span> <span class="n">units</span><span class="p">)</span>
+
+        <span class="n">path</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">prefix</span><span class="si">}</span><span class="s1">*propulsion.</span><span class="si">{</span><span class="n">engine_model</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s1">*'</span>
         <span class="n">prob</span><span class="o">.</span><span class="n">model_options</span><span class="p">[</span><span class="n">path</span><span class="p">]</span> <span class="o">=</span> <span class="n">opts</span></div>
 
 </pre></div>
