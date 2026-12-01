@@ -131,9 +131,12 @@ def multi_mission_with_external_subsystem():
     phase_info_mission1['climb']['user_options']['mach_optimize'] = True
     phase_info_mission1['climb']['user_options']['altitude_optimize'] = True
     phase_info_mission1['climb']['user_options']['altitude_ref'] = (35000, 'ft')
+    phase_info_mission1['climb']['user_options']['mass_ref'] = (170000.0, 'lbm')
+    phase_info_mission1['cruise']['user_options']['mass_ref'] = (170000.0, 'lbm')
     phase_info_mission1['descent']['user_options']['mach_optimize'] = True
     phase_info_mission1['descent']['user_options']['altitude_optimize'] = True
     phase_info_mission1['descent']['user_options']['altitude_ref'] = (35000, 'ft')
+    phase_info_mission1['descent']['user_options']['mass_ref'] = (170000.0, 'lbm')
 
     phase_info_mission2 = copy.deepcopy(phase_info_mission1)
 
@@ -188,6 +191,7 @@ def multi_mission_with_external_subsystem():
         'Aircraft1:GROSS_MASS',
         lower=10.0,
         upper=900e3,
+        ref=170000.0,
         units='lbm',
         default_val=100000,
     )
@@ -196,6 +200,7 @@ def multi_mission_with_external_subsystem():
         lower=23.0,
         upper=27.0,
         units='deg',
+        ref=27.0,
         default_val=25,
     )
 
@@ -270,7 +275,7 @@ class MultiMissionTestcase(unittest.TestCase):
 
         # This problem may not be well tuned, but this at least verifies consistency.
         objective = prob.get_val('composite_objective', units=None)
-        objective_expected_value = 70630.76224748
+        objective_expected_value = 41402.98596303
 
         expected_values = {
             'objective': (objective_expected_value, objective),
@@ -278,7 +283,7 @@ class MultiMissionTestcase(unittest.TestCase):
 
         for var_name, (expected, actual) in expected_values.items():
             with self.subTest(var=var_name):
-                assert_near_equal(expected, actual, tolerance=1e-3)
+                assert_near_equal(actual, expected, tolerance=1e-3)
 
 
 if __name__ == '__main__':
