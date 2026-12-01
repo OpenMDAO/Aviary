@@ -104,8 +104,8 @@ class SimpleEngine(om.ExplicitComponent):
         )
 
         # calculate outputs
-        outputs[Dynamic.Vehicle.Propulsion.THRUST] = 10000.0 * combined_throttle
-        outputs[Dynamic.Vehicle.Propulsion.FUEL_MASS_FLOW_RATE] = 10.0 * combined_throttle
+        outputs[Dynamic.Vehicle.Propulsion.THRUST] = 28000.0 * combined_throttle
+        outputs[Dynamic.Vehicle.Propulsion.FUEL_MASS_FLOW_RATE] = 8.0 * combined_throttle
         outputs[Dynamic.Vehicle.Propulsion.TEMPERATURE_T4] = 2800.0
 
 
