@@ -74,7 +74,7 @@ class LandingApproachToMicP3Options(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
         self.declare(
@@ -232,7 +232,7 @@ class LandingApproachToMicP3(PhaseBuilder):
             rate_source=Dynamic.Mission.ALTITUDE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,
@@ -431,7 +431,7 @@ class LandingObstacleToFlareOptions(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
         self.declare(
@@ -551,7 +551,7 @@ class LandingObstacleToFlare(PhaseBuilder):
             rate_source=Dynamic.Mission.ALTITUDE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,
@@ -657,7 +657,7 @@ class LandingFlareToTouchdownOptions(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
         self.declare(
@@ -812,7 +812,7 @@ class LandingFlareToTouchdown(PhaseBuilder):
             rate_source=Dynamic.Mission.ALTITUDE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,
@@ -926,7 +926,7 @@ class LandingTouchdownToNoseDownOptions(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
         self.declare(
@@ -1047,7 +1047,7 @@ class LandingTouchdownToNoseDown(PhaseBuilder):
             rate_source=Dynamic.Mission.DISTANCE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,
@@ -1141,7 +1141,7 @@ class LandingNoseDownToStopOptions(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
 
@@ -1250,7 +1250,7 @@ class LandingNoseDownToStop(PhaseBuilder):
             rate_source=Dynamic.Mission.DISTANCE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,

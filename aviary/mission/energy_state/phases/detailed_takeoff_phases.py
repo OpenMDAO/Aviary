@@ -109,7 +109,7 @@ class DetailedTakeoffPhaseOptions(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
         self.declare(
@@ -255,7 +255,7 @@ class DetailedTakeoffPhaseBuilder(PhaseBuilder):
             rate_source=Dynamic.Mission.DISTANCE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,
@@ -572,7 +572,7 @@ class TakeoffBrakeReleaseToDecisionSpeed(PhaseBuilder):
             rate_source=Dynamic.Mission.DISTANCE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,
@@ -799,7 +799,7 @@ class TakeoffBrakeReleaseToEngineFailure(PhaseBuilder):
             rate_source=Dynamic.Mission.DISTANCE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,
@@ -896,7 +896,7 @@ class TakeoffDecisionSpeedToRotateOptions(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
 
@@ -1008,7 +1008,7 @@ class TakeoffDecisionSpeedToRotate(PhaseBuilder):
             rate_source=Dynamic.Mission.DISTANCE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,
@@ -1095,7 +1095,7 @@ class TakeoffDecisionSpeedBrakeDelayOptions(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
 
@@ -1212,7 +1212,7 @@ class TakeoffRotateToLiftoffOptions(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
         self.declare(
@@ -1331,7 +1331,7 @@ class TakeoffRotateToLiftoff(PhaseBuilder):
             rate_source=Dynamic.Mission.DISTANCE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,
@@ -1426,7 +1426,7 @@ class TakeoffLiftoffToObstacleOptions(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
         self.declare(
@@ -1591,7 +1591,7 @@ class TakeoffLiftoffToObstacle(PhaseBuilder):
             rate_source=Dynamic.Mission.ALTITUDE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,
@@ -1727,7 +1727,7 @@ class TakeoffObstacleToMicP2Options(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
         self.declare(
@@ -1896,7 +1896,7 @@ class TakeoffObstacleToMicP2(PhaseBuilder):
             rate_source=Dynamic.Mission.ALTITUDE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,
@@ -2025,7 +2025,7 @@ class TakeoffMicP2ToEngineCutbackOptions(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
         self.declare(
@@ -2194,7 +2194,7 @@ class TakeoffMicP2ToEngineCutback(PhaseBuilder):
             rate_source=Dynamic.Mission.ALTITUDE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,
@@ -2312,7 +2312,7 @@ class TakeoffEngineCutbackOptions(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
         self.declare(
@@ -2471,7 +2471,7 @@ class TakeoffEngineCutback(PhaseBuilder):
             rate_source=Dynamic.Mission.ALTITUDE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,
@@ -2585,7 +2585,7 @@ class TakeoffEngineCutbackToMicP1Options(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
         self.declare(
@@ -2754,7 +2754,7 @@ class TakeoffEngineCutbackToMicP1(PhaseBuilder):
             rate_source=Dynamic.Mission.ALTITUDE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,
@@ -2879,7 +2879,7 @@ class TakeoffMicP1ToClimbOptions(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
         self.declare(
@@ -3048,7 +3048,7 @@ class TakeoffMicP1ToClimb(PhaseBuilder):
             rate_source=Dynamic.Mission.ALTITUDE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,
@@ -3173,7 +3173,7 @@ class TakeoffBrakeToAbortOptions(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
 
@@ -3285,7 +3285,7 @@ class TakeoffBrakeToAbort(PhaseBuilder):
             rate_source=Dynamic.Mission.DISTANCE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,

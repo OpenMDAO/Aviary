@@ -497,7 +497,7 @@ takeoff_brake_release_user_options = AviaryValues()
 takeoff_brake_release_user_options.set_val('time_duration_max', val=60.0, units='s')
 takeoff_brake_release_user_options.set_val('time_duration_ref', val=60.0, units='s')
 takeoff_brake_release_user_options.set_val('distance_max', val=7500.0, units='ft')
-takeoff_brake_release_user_options.set_val('max_velocity', val=167.85, units='kn')
+takeoff_brake_release_user_options.set_val('velocity_max', val=167.85, units='kn')
 
 takeoff_brake_release_initial_guesses = AviaryValues()
 
@@ -530,7 +530,7 @@ takeoff_decision_speed_user_options.set_val('time_duration_max', val=60.0, units
 takeoff_decision_speed_user_options.set_val('time_duration_ref', val=60.0, units='s')
 takeoff_decision_speed_user_options.set_val('time_initial_ref', val=35.0, units='s')
 takeoff_decision_speed_user_options.set_val('distance_max', val=7500.0, units='ft')
-takeoff_decision_speed_user_options.set_val('max_velocity', val=167.85, units='kn')
+takeoff_decision_speed_user_options.set_val('velocity_max', val=167.85, units='kn')
 
 takeoff_decision_speed_initial_guesses = AviaryValues()
 
@@ -559,7 +559,7 @@ takeoff_rotate_user_options.set_val('time_duration_max', val=60.0, units='s')
 takeoff_rotate_user_options.set_val('time_duration_ref', val=60.0, units='s')
 takeoff_rotate_user_options.set_val('time_initial_ref', val=38.0, units='s')
 takeoff_rotate_user_options.set_val('distance_max', val=7500.0, units='ft')
-takeoff_rotate_user_options.set_val('max_velocity', val=167.85, units='kn')
+takeoff_rotate_user_options.set_val('velocity_max', val=167.85, units='kn')
 takeoff_rotate_user_options.set_val('max_angle_of_attack', val=10.0, units='deg')
 
 takeoff_rotate_initial_guesses = AviaryValues()
@@ -589,7 +589,7 @@ takeoff_liftoff_user_options.set_val('time_duration_max', val=12.0, units='s')
 takeoff_liftoff_user_options.set_val('time_duration_ref', val=12.0, units='s')
 takeoff_liftoff_user_options.set_val('time_initial_ref', val=39.0, units='s')
 takeoff_liftoff_user_options.set_val('distance_max', val=7500.0, units='ft')
-takeoff_liftoff_user_options.set_val('max_velocity', val=167.85, units='kn')
+takeoff_liftoff_user_options.set_val('velocity_max', val=167.85, units='kn')
 takeoff_liftoff_user_options.set_val('altitude_ref', val=35.0, units='ft')
 takeoff_liftoff_user_options.set_val('flight_path_angle_ref', val=10.0, units='deg')
 takeoff_liftoff_user_options.set_val('lower_angle_of_attack', val=0.0, units='deg')
@@ -625,7 +625,7 @@ takeoff_mic_p2_user_options.set_val('time_duration_max', val=25.0, units='s')
 takeoff_mic_p2_user_options.set_val('time_duration_ref', val=25.0, units='s')
 takeoff_mic_p2_user_options.set_val('time_initial_ref', val=50.0, units='s')
 takeoff_mic_p2_user_options.set_val('distance_max', val=12000.0, units='ft')
-takeoff_mic_p2_user_options.set_val('max_velocity', val=167.85, units='kn')
+takeoff_mic_p2_user_options.set_val('velocity_max', val=167.85, units='kn')
 takeoff_mic_p2_user_options.set_val('altitude_ref', val=1500.0, units='ft')
 takeoff_mic_p2_user_options.set_val('mic_altitude', val=985.0, units='ft')
 
@@ -668,7 +668,7 @@ takeoff_mic_p2_to_engine_cutback_user_options.set_val('time_initial_ref', val=65
 
 takeoff_mic_p2_to_engine_cutback_user_options.set_val('distance_max', val=20000.0, units='ft')
 
-takeoff_mic_p2_to_engine_cutback_user_options.set_val('max_velocity', val=167.85, units='kn')
+takeoff_mic_p2_to_engine_cutback_user_options.set_val('velocity_max', val=167.85, units='kn')
 
 takeoff_mic_p2_to_engine_cutback_user_options.set_val('altitude_ref', val=3000.0, units='ft')
 
@@ -729,7 +729,7 @@ cutback_duration = (1.0 - cutback_throttle) / cutback_rate
 
 takeoff_engine_cutback_user_options.set_val('time_initial_ref', val=95.0, units='s')
 takeoff_engine_cutback_user_options.set_val('distance_max', val=21000.0, units='ft')
-takeoff_engine_cutback_user_options.set_val('max_velocity', val=167.85, units='kn')
+takeoff_engine_cutback_user_options.set_val('velocity_max', val=167.85, units='kn')
 takeoff_engine_cutback_user_options.set_val('altitude_ref', val=4000.0, units='ft')
 
 takeoff_engine_cutback_user_options.set_val('flight_path_angle_ref', val=12.0, units='deg')
@@ -774,7 +774,7 @@ takeoff_engine_cutback_to_mic_p1_user_options.set_val('time_initial_ref', val=97
 
 takeoff_engine_cutback_to_mic_p1_user_options.set_val('distance_max', val=22000.0, units='ft')
 
-takeoff_engine_cutback_to_mic_p1_user_options.set_val('max_velocity', val=167.85, units='kn')
+takeoff_engine_cutback_to_mic_p1_user_options.set_val('velocity_max', val=167.85, units='kn')
 
 takeoff_engine_cutback_to_mic_p1_user_options.set_val('altitude_ref', val=3500.0, units='ft')
 
@@ -828,7 +828,7 @@ takeoff_mic_p1_to_climb_user_options.set_val('time_duration_max', val=40.0, unit
 takeoff_mic_p1_to_climb_user_options.set_val('time_duration_ref', val=40.0, units='s')
 takeoff_mic_p1_to_climb_user_options.set_val('time_initial_ref', val=100.0, units='s')
 takeoff_mic_p1_to_climb_user_options.set_val('distance_max', val=30000.0, units='ft')
-takeoff_mic_p1_to_climb_user_options.set_val('max_velocity', val=167.85, units='kn')
+takeoff_mic_p1_to_climb_user_options.set_val('velocity_max', val=167.85, units='kn')
 takeoff_mic_p1_to_climb_user_options.set_val('altitude_ref', val=4000.0, units='ft')
 
 takeoff_mic_p1_to_climb_user_options.set_val('flight_path_angle_ref', val=12.0, units='deg')
@@ -939,7 +939,7 @@ balanced_brake_release_user_options = AviaryValues()
 balanced_brake_release_user_options.set_val('time_duration_max', val=60.0, units='s')
 balanced_brake_release_user_options.set_val('time_duration_ref', val=60.0, units='s')
 balanced_brake_release_user_options.set_val('distance_max', val=7500.0, units='ft')
-balanced_brake_release_user_options.set_val('max_velocity', val=167.85, units='kn')
+balanced_brake_release_user_options.set_val('velocity_max', val=167.85, units='kn')
 
 balanced_brake_release_initial_guesses = AviaryValues()
 
@@ -966,7 +966,7 @@ balanced_decision_speed_user_options.set_val('time_duration_max', val=60.0, unit
 balanced_decision_speed_user_options.set_val('time_duration_ref', val=5.0, units='s')
 balanced_decision_speed_user_options.set_val('time_initial_ref', val=35.0, units='s')
 balanced_decision_speed_user_options.set_val('distance_max', val=7500.0, units='ft')
-balanced_decision_speed_user_options.set_val('max_velocity', val=167.85, units='kn')
+balanced_decision_speed_user_options.set_val('velocity_max', val=167.85, units='kn')
 
 balanced_decision_speed_initial_guesses = AviaryValues()
 
@@ -996,7 +996,7 @@ balanced_rotate_user_options.set_val('time_duration_max', val=20.0, units='s')
 balanced_rotate_user_options.set_val('time_duration_ref', val=5.0, units='s')
 balanced_rotate_user_options.set_val('time_initial_ref', val=35.0, units='s')
 balanced_rotate_user_options.set_val('distance_max', val=7500.0, units='ft')
-balanced_rotate_user_options.set_val('max_velocity', val=167.85, units='kn')
+balanced_rotate_user_options.set_val('velocity_max', val=167.85, units='kn')
 balanced_rotate_user_options.set_val('max_angle_of_attack', val=8.117, units='deg')
 
 balanced_rotate_initial_guesses = AviaryValues()
@@ -1024,7 +1024,7 @@ balanced_liftoff_user_options.set_val('time_duration_max', val=20.0, units='s')
 balanced_liftoff_user_options.set_val('time_duration_ref', val=20.0, units='s')
 balanced_liftoff_user_options.set_val('time_initial_ref', val=40.0, units='s')
 balanced_liftoff_user_options.set_val('distance_max', val=7500.0, units='ft')
-balanced_liftoff_user_options.set_val('max_velocity', val=167.85, units='kn')
+balanced_liftoff_user_options.set_val('velocity_max', val=167.85, units='kn')
 balanced_liftoff_user_options.set_val('altitude_ref', val=35.0, units='ft')
 balanced_liftoff_user_options.set_val('flight_path_angle_ref', val=5.0, units='deg')
 balanced_liftoff_user_options.set_val('lower_angle_of_attack', val=0.0, units='deg')
@@ -1057,7 +1057,7 @@ balanced_delayed_brake_user_options = AviaryValues()
 balanced_delayed_brake_user_options.set_val('time_duration_ref', val=4.0, units='s')
 balanced_delayed_brake_user_options.set_val('time_initial_ref', val=35.0, units='s')
 balanced_delayed_brake_user_options.set_val('distance_max', val=7500.0, units='ft')
-balanced_delayed_brake_user_options.set_val('max_velocity', val=167.85, units='kn')
+balanced_delayed_brake_user_options.set_val('velocity_max', val=167.85, units='kn')
 
 balanced_delayed_brake_initial_guesses = AviaryValues()
 
@@ -1085,7 +1085,7 @@ balanced_abort_user_options.set_val('time_duration_max', val=60.0, units='s')
 balanced_abort_user_options.set_val('time_initial_ref', val=35.0, units='s')
 balanced_abort_user_options.set_val('time_duration_ref', val=60.0, units='s')
 balanced_abort_user_options.set_val('distance_max', val=7500.0, units='ft')
-balanced_abort_user_options.set_val('max_velocity', val=167.85, units='kn')
+balanced_abort_user_options.set_val('velocity_max', val=167.85, units='kn')
 
 balanced_abort_initial_guesses = AviaryValues()
 
@@ -1349,7 +1349,7 @@ landing_approach_to_mic_p3_user_options.set_val('time_duration_max', val=50.0, u
 landing_approach_to_mic_p3_user_options.set_val('time_duration_ref', val=50.0, units='s')
 landing_approach_to_mic_p3_user_options.set_val('time_initial_ref', val=50.0, units='s')
 landing_approach_to_mic_p3_user_options.set_val('distance_max', val=10000.0, units='ft')
-landing_approach_to_mic_p3_user_options.set_val('max_velocity', val=140.0, units='kn')
+landing_approach_to_mic_p3_user_options.set_val('velocity_max', val=140.0, units='kn')
 landing_approach_to_mic_p3_user_options.set_val('altitude_ref', val=800.0, units='ft')
 
 landing_approach_to_mic_p3_user_options.set_val('lower_angle_of_attack', val=0.0, units='deg')
@@ -1398,7 +1398,7 @@ landing_mic_p3_to_obstacle_user_options.set_val('time_duration_max', val=50.0, u
 landing_mic_p3_to_obstacle_user_options.set_val('time_duration_ref', val=50.0, units='s')
 landing_mic_p3_to_obstacle_user_options.set_val('time_initial_ref', val=50.0, units='s')
 landing_mic_p3_to_obstacle_user_options.set_val('distance_max', val=6000.0, units='ft')
-landing_mic_p3_to_obstacle_user_options.set_val('max_velocity', val=140.0, units='kn')
+landing_mic_p3_to_obstacle_user_options.set_val('velocity_max', val=140.0, units='kn')
 landing_mic_p3_to_obstacle_user_options.set_val('altitude_ref', val=400.0, units='ft')
 
 landing_mic_p3_to_obstacle_user_options.set_val('lower_angle_of_attack', val=0.0, units='deg')
@@ -1445,7 +1445,7 @@ landing_obstacle_user_options = AviaryValues()
 
 landing_obstacle_user_options.set_val('time_duration_max', val=5.0, units='s')
 landing_obstacle_user_options.set_val('distance_max', val=800.0, units='ft')
-landing_obstacle_user_options.set_val('max_velocity', val=140.0, units='kn')
+landing_obstacle_user_options.set_val('velocity_max', val=140.0, units='kn')
 landing_obstacle_user_options.set_val('altitude_ref', val=50.0, units='ft')
 
 landing_obstacle_initial_guesses = AviaryValues()
@@ -1485,7 +1485,7 @@ landing_flare_user_options.set_val('time_duration_max', val=7.0, units='s')
 landing_flare_user_options.set_val('time_duration_ref', val=7.0, units='s')
 landing_flare_user_options.set_val('time_initial_ref', val=4.0, units='s')
 landing_flare_user_options.set_val('distance_max', val=1000.0, units='ft')
-landing_flare_user_options.set_val('max_velocity', val=140.0, units='kn')
+landing_flare_user_options.set_val('velocity_max', val=140.0, units='kn')
 landing_flare_user_options.set_val('altitude_ref', val=15.0, units='ft')
 
 landing_flare_user_options.set_val('lower_angle_of_attack', val=5.2, units='deg')
@@ -1525,7 +1525,7 @@ landing_touchdown_user_options.set_val('time_duration_max', val=10.0, units='s')
 landing_touchdown_user_options.set_val('time_duration_ref', val=10.0, units='s')
 landing_touchdown_user_options.set_val('time_initial_ref', val=6.0, units='s')
 landing_touchdown_user_options.set_val('distance_max', val=3000.0, units='ft')
-landing_touchdown_user_options.set_val('max_velocity', val=140.0, units='kn')
+landing_touchdown_user_options.set_val('velocity_max', val=140.0, units='kn')
 landing_touchdown_user_options.set_val('max_angle_of_attack', val=8.0, units='deg')
 
 landing_touchdown_initial_guesses = AviaryValues()
@@ -1559,7 +1559,7 @@ landing_fullstop_user_options.set_val('time_duration_max', val=30.0, units='s')
 landing_fullstop_user_options.set_val('time_duration_ref', val=30.0, units='s')
 landing_fullstop_user_options.set_val('time_initial_ref', val=14.0, units='s')
 landing_fullstop_user_options.set_val('distance_max', val=4400.0, units='ft')
-landing_fullstop_user_options.set_val('max_velocity', val=140.0, units='kn')
+landing_fullstop_user_options.set_val('velocity_max', val=140.0, units='kn')
 
 landing_fullstop_initial_guesses = AviaryValues()
 

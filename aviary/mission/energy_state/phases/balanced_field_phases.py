@@ -1,4 +1,5 @@
 import dymos as dm
+import openmdao.api as om
 from openmdao.solvers.solver import NonlinearSolver, LinearSolver
 
 from aviary.mission.energy_state.ode.takeoff_ode import TakeoffODE
@@ -36,7 +37,7 @@ class BalancedFieldPhaseOptions(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
         self.declare(
@@ -189,7 +190,7 @@ class BalancedFieldPhaseBuilder(PhaseBuilder):
             rate_source=Dynamic.Mission.DISTANCE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,
@@ -208,7 +209,7 @@ class BalancedFieldPhaseBuilder(PhaseBuilder):
             fix_final=False,
             lower=0.0,
             upper=1e9,
-            ref=5e4,
+            ref=1e5,
             units='kg',
             rate_source=Dynamic.Vehicle.Propulsion.FUEL_MASS_FLOW_RATE_NEGATIVE_TOTAL,
             targets=Dynamic.Vehicle.MASS,
@@ -220,8 +221,7 @@ class BalancedFieldPhaseBuilder(PhaseBuilder):
                 fix_initial=True,
                 lower=0,
                 ref=1.0,
-                upper=1.5,
-                defect_ref=1.0,
+                upper=0.8,
                 units='rad',
                 rate_source=Dynamic.Mission.FLIGHT_PATH_ANGLE_RATE,
             )
@@ -230,8 +230,7 @@ class BalancedFieldPhaseBuilder(PhaseBuilder):
                 Dynamic.Mission.ALTITUDE,
                 fix_initial=False,
                 lower=0,
-                ref=1.0,
-                defect_ref=1.0,
+                ref=10.0,
                 units='ft',
                 rate_source=Dynamic.Mission.ALTITUDE_RATE,
             )
@@ -256,7 +255,7 @@ class BalancedFieldPhaseBuilder(PhaseBuilder):
                 Dynamic.Vehicle.ANGLE_OF_ATTACK,
                 fix_initial=True,
                 fix_final=False,
-                ref=1.0,
+                ref=15.0,
                 units='deg',
                 rate_source=Dynamic.Vehicle.ANGLE_OF_ATTACK_RATE,
                 targets=Dynamic.Vehicle.ANGLE_OF_ATTACK,
@@ -353,7 +352,7 @@ class BalancedFieldPhaseBuilder(PhaseBuilder):
                 name=Dynamic.Vehicle.ANGLE_OF_ATTACK,
                 tgt_val=12.0,
                 lower=0.0001,
-                upper=1000,
+                upper=30.0,
                 eq_units='deg',
                 loc='final',
             )
@@ -379,7 +378,7 @@ class BalancedFieldPhaseBuilder(PhaseBuilder):
                 name='climb_gradient',
                 tgt_val=0.024,
                 lower=0.0001,
-                upper=1000,
+                upper=1000.0,
                 eq_units='unitless',
                 loc='final',
             )
@@ -389,7 +388,7 @@ class BalancedFieldPhaseBuilder(PhaseBuilder):
                 name=Dynamic.Mission.ALTITUDE,
                 tgt_val=35,
                 lower=0.0001,
-                upper=1000,
+                upper=500.0,
                 eq_units='ft',
                 loc='final',
             )
@@ -399,7 +398,7 @@ class BalancedFieldPhaseBuilder(PhaseBuilder):
                 name=Dynamic.Mission.VELOCITY,
                 tgt_val=5.0,
                 lower=0.0001,
-                upper=1000,
+                upper=500.0,
                 eq_units='kn',
                 loc='final',
             )
@@ -429,7 +428,17 @@ class BalancedFieldPhaseBuilder(PhaseBuilder):
 
     def make_default_transcription(self):
         """Return a transcription object to be used by default in build_phase."""
-        transcription = dm.PicardShooting(num_segments=1, nodes_per_seg=10)
+        # Presently, a single Newton solver at the top seems to work best.
+        transcription = dm.PicardShooting(
+            num_segments=1,
+            nodes_per_seg=10,
+            ode_nonlinear_solver=om.NonlinearRunOnce(),
+            ms_nonlinear_solver=om.NonlinearRunOnce(),
+            #ms_nonlinear_solver=om.NonlinearBlockGS(maxiter=5, use_aitken=True, iprint=0),
+        )
+        # This is the default dymos solver for ode and ms:
+        # om.NonlinearBlockGS(maxiter=100, use_aitken=True, iprint=0)
+        # These have been removed because we have two solver levels above these.
 
         return transcription
 

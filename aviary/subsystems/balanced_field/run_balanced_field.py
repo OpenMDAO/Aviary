@@ -54,3 +54,5 @@ prob.setup()
 
 # TODO: N3CC optimization does not return success.
 prob.run_aviary_problem()
+
+prob.model.post_mission.balanced_field_length.problem.model.list_vars(units=True, print_arrays=True)

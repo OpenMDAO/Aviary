@@ -48,7 +48,7 @@ DEFAULT_MISSION_INFO = {
             'time_duration_ref': (100.0, 's'),
             'time_duration_max': (60.0, 's'),
             'distance_max': (10000.0, 'ft'),
-            'max_velocity': (200.0, 'kn'),
+            'velocity_max': (200.0, 'kn'),
         },
         'initial_guesses': {
             'time': ((0.0, 30.0), 's'),
@@ -66,10 +66,10 @@ DEFAULT_MISSION_INFO = {
             'time_duration_ref': (100.0, 's'),
             'time_duration_max': (60.0, 's'),
             'distance_max': (10000.0, 'ft'),
-            'max_velocity': (200.0, 'kn'),
+            'velocity_max': (200.0, 'kn'),
         },
         'initial_guesses': {
-            'time': ((30.0, 31.0), 's'),
+            'time': ((30.0, 1.0), 's'),
             'distance': ((4100.0, 4500.0), 'ft'),
             'velocity': ((150.0, 151.0), 'kn'),
             'throttle': ((0.5, 0.5), 'unitless'),
@@ -84,7 +84,7 @@ DEFAULT_MISSION_INFO = {
             'time_duration_ref': (100.0, 's'),
             'time_duration_max': (60.0, 's'),
             'distance_max': (10000.0, 'ft'),
-            'max_velocity': (200.0, 'kn'),
+            'velocity_max': (200.0, 'kn'),
         },
         'initial_guesses': {
             'time': ((31.0, 10.0), 's'),
@@ -100,7 +100,7 @@ DEFAULT_MISSION_INFO = {
             'time_duration_ref': (100.0, 's'),
             'time_duration_max': (60.0, 's'),
             'distance_max': (10000.0, 'ft'),
-            'max_velocity': (200.0, 'kn'),
+            'velocity_max': (200.0, 'kn'),
         },
         'initial_guesses': {
             'time': ((36.0, 1.0), 's'),
@@ -117,7 +117,7 @@ DEFAULT_MISSION_INFO = {
             'time_duration_ref': (100.0, 's'),
             'time_duration_max': (60.0, 's'),
             'distance_max': (10000.0, 'ft'),
-            'max_velocity': (200.0, 'kn'),
+            'velocity_max': (200.0, 'kn'),
         },
         'initial_guesses': {
             'time': ((37.0, 7.0), 's'),
@@ -136,7 +136,7 @@ DEFAULT_MISSION_INFO = {
             'time_duration_ref': (100.0, 's'),
             'time_duration_max': (60.0, 's'),
             'distance_max': (10000.0, 'ft'),
-            'max_velocity': (200.0, 'kn'),
+            'velocity_max': (200.0, 'kn'),
         },
         'initial_guesses': {
             'time': ((37.0, 1.0), 's'),
@@ -157,7 +157,7 @@ DEFAULT_MISSION_INFO = {
             'time_duration_ref': (100.0, 's'),
             'time_duration_max': (60.0, 's'),
             'distance_max': (10000.0, 'ft'),
-            'max_velocity': (200.0, 'kn'),
+            'velocity_max': (200.0, 'kn'),
         },
         'initial_guesses': {
             'time': ((37.0, 5.0), 's'),
@@ -284,11 +284,13 @@ class BalancedFieldTrajectoryBuilder(ABC):
             initial_guesses = phase_info['initial_guesses']
 
             tobl_nl_solver = om.NewtonSolver(
-                solve_subsystems=True, maxiter=50, iprint=2, atol=1.0e-6, rtol=1.0e-6
+                solve_subsystems=True, maxiter=50, iprint=2, atol=1.0e-10, rtol=1.0e-10
             )
             tobl_nl_solver.linesearch = om.BoundsEnforceLS()
 
             user_options['nonlinear_solver'] = tobl_nl_solver
+            # Presently, a single Newton solver at the top seems to work best.
+            #user_options['nonlinear_solver'] = om.NonlinearRunOnce()
             user_options['linear_solver'] = om.DirectSolver()
             initial_guesses['mass'] = (gross_mass, gross_mass_units)
 
@@ -360,12 +362,12 @@ class BalancedFieldTrajectoryBuilder(ABC):
             src_indices=om.slicer[-1, ...],
         )
 
-        # Add a newton solver to the balanced field trajectory
-
+        # Add a newton solver to the balanced field trajectory.
+        # This is the top-most solver.
         self._traj.nonlinear_solver = om.NewtonSolver(
-            solve_subsystems=True, maxiter=100, iprint=2, atol=1.0e-10, rtol=1.0e-10
+            solve_subsystems=True, maxiter=100, iprint=2, atol=1.0e-10, rtol=1.0e-10,
         )
-        self._traj.nonlinear_solver.linesearch = om.BoundsEnforceLS()
+        self._traj.nonlinear_solver.linesearch = om.BoundsEnforceLS(print_bound_enforce=True)
         self._traj.linear_solver = om.DirectSolver()
 
         # Press to Takeoff Sequence
@@ -435,7 +437,7 @@ class BalancedFieldTrajectoryBuilder(ABC):
 
         return self._traj
 
-    def apply_initial_guesses(self, prob: om.Problem, traj_name):  # , phase: dm.Phase):
+    def apply_initial_guesses(self, prob: om.Problem, traj_name):
         """Apply any stored initial guesses; return a list of guesses not applied."""
         not_applied = {}
         phase_builder: PhaseBuilder = None
@@ -451,6 +453,14 @@ class BalancedFieldTrajectoryBuilder(ABC):
     def _add_phase(self, phase_builder: PhaseBuilder, aviary_options: AviaryValues):
         name = phase_builder.name
         phase = phase_builder.build_phase(aviary_options)
+
+        # Presently, a single Newton solver at the top seems to work best.
+        #phase.nonlinear_solver = om.NonlinearRunOnce()
+        nl_solver = om.NewtonSolver(
+            solve_subsystems=True, maxiter=10, iprint=2, atol=1.0e-6, rtol=1.0e-6
+        )
+        nl_solver.linesearch = om.BoundsEnforceLS()
+        phase.nonlinear_solver = nl_solver
 
         self._traj.add_phase(name, phase)
 
