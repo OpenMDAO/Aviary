@@ -101,6 +101,7 @@ class SimpleEngine(om.ExplicitComponent):
             shape=nn,
             units='W',
             desc='Current electric energy rate (scaled)',
+            val=0.0,
         )
         self.add_output(
             Dynamic.Vehicle.Propulsion.NOX_RATE,
@@ -125,6 +126,7 @@ class SimpleEngine(om.ExplicitComponent):
         # calculate outputs
         outputs[Dynamic.Vehicle.Propulsion.THRUST] = 28000.0 * combined_throttle
         outputs[Dynamic.Vehicle.Propulsion.FUEL_MASS_FLOW_RATE] = 8.0 * combined_throttle
+        outputs[Dynamic.Vehicle.Propulsion.NOX_RATE] = 0.08 * combined_throttle  # 1% of fuel flow
         outputs[Dynamic.Vehicle.Propulsion.TEMPERATURE_T4] = 2800.0
 
 
