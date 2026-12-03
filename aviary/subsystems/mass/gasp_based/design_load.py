@@ -3,7 +3,7 @@ import warnings
 import numpy as np
 import openmdao.api as om
 
-from aviary.constants import MPH_TO_KTS
+from aviary.constants import KTS_TO_MPH
 from aviary.utils.math_utils import dSigmoidXdx, sigmoidX
 from aviary.variable_info.enums import Verbosity
 from aviary.variable_info.functions import add_aviary_input, add_aviary_option, add_aviary_output
@@ -59,7 +59,7 @@ class LoadSpeeds(om.ExplicitComponent):
         smooth = self.options[Aircraft.Design.SMOOTH_MASS_DISCONTINUITIES]
         WGS_greater_than_20_flag = self.options[Aircraft.Wing.LOADING_ABOVE_20]
 
-        max_struct_speed_kts = max_struct_speed_mph * MPH_TO_KTS[0]
+        max_struct_speed_kts = max_struct_speed_mph / KTS_TO_MPH[0]
 
         if CATD < 3:
             wing_loading = inputs[Aircraft.Design.WING_LOADING]
@@ -139,8 +139,8 @@ class LoadSpeeds(om.ExplicitComponent):
         smooth = self.options[Aircraft.Design.SMOOTH_MASS_DISCONTINUITIES]
         WGS_greater_than_20_flag = self.options[Aircraft.Wing.LOADING_ABOVE_20]
 
-        max_struct_speed_kts = max_struct_speed_mph * MPH_TO_KTS[0]
-        dmax_struct_speed_kts_dmax_struct_speed_mph = MPH_TO_KTS[0]
+        max_struct_speed_kts = max_struct_speed_mph / KTS_TO_MPH[0]
+        dmax_struct_speed_kts_dmax_struct_speed_mph = 1 / KTS_TO_MPH[0]
         dmax_struct_speed_kts_dwing_loading = 0.0
 
         if CATD < 3:
@@ -148,7 +148,7 @@ class LoadSpeeds(om.ExplicitComponent):
             VCMAX = 0.9 * max_struct_speed_kts
             VCCOF = 33.0
             dVCCOF_dwing_loading = 0.0
-            dVCMAX_dmax_struct_speed_mph = 0.9 * MPH_TO_KTS[0]
+            dVCMAX_dmax_struct_speed_mph = 0.9 / KTS_TO_MPH[0]
 
             if WGS_greater_than_20_flag:
                 VCCOF = 33.0 - (0.0550 * (wing_loading - 20.0))
@@ -207,7 +207,7 @@ class LoadSpeeds(om.ExplicitComponent):
             # why this block?
             if CATD == 1:
                 dVCMIN_dwing_loading = 0.0
-                dVCMIN_dmax_struct_speed_mph = 0.9 * MPH_TO_KTS[0]
+                dVCMIN_dmax_struct_speed_mph = 0.9 / KTS_TO_MPH[0]
 
             VDCOF = 1.4
             dVDCOF_dwing_loading = 0.0
@@ -721,7 +721,7 @@ class LoadFactors(om.ExplicitComponent):
         k_load_factor = 0.88 * mass_ratio / (5.3 + mass_ratio)
         # Note:
         # 498.: the conversion factor incorporating sea-level air density and knots-to-ft/s conversion
-        # 2/(0.00237*1.68781) = 498.53 where 1.68781 is the conversion from knots to ft/s.
+        # 2/(0.0023769*1.68781) = 498.5349 where 1.68781 is the conversion from knots to ft/s.
         # 50.0 is the assumed gust velocity, ft/s
         cruise_load_factor = 1.0 + ((k_load_factor * 50.0 * V9 * Cl_alpha) / (498.0 * wing_loading))
         dive_load_factor = 1.0 + (
@@ -1237,7 +1237,7 @@ class BWBLoadSpeeds(om.ExplicitComponent):
         smooth = self.options[Aircraft.Design.SMOOTH_MASS_DISCONTINUITIES]
         WGS_greater_than_20_flag = self.options[Aircraft.Wing.LOADING_ABOVE_20]
 
-        max_struct_speed_kts = max_struct_speed_mph * MPH_TO_KTS[0]
+        max_struct_speed_kts = max_struct_speed_mph / KTS_TO_MPH[0]
 
         if CATD < 3:
             gross_mass = inputs[Aircraft.Design.GROSS_MASS]
@@ -1329,8 +1329,8 @@ class BWBLoadSpeeds(om.ExplicitComponent):
         smooth = self.options[Aircraft.Design.SMOOTH_MASS_DISCONTINUITIES]
         WGS_greater_than_20_flag = self.options[Aircraft.Wing.LOADING_ABOVE_20]
 
-        max_struct_speed_kts = max_struct_speed_mph * MPH_TO_KTS[0]
-        dmax_struct_speed_kts_dmax_struct_speed_mph = MPH_TO_KTS[0]
+        max_struct_speed_kts = max_struct_speed_mph / KTS_TO_MPH[0]
+        dmax_struct_speed_kts_dmax_struct_speed_mph = 1 / KTS_TO_MPH[0]
         dmax_struct_speed_kts_dgross_mass = 0.0
         dmax_struct_speed_kts_dexp_wing_area = 0.0
 
@@ -1342,7 +1342,7 @@ class BWBLoadSpeeds(om.ExplicitComponent):
             dwing_loading_dexp_wing_area = -gross_mass / exp_wing_area**2
 
             VCMAX = 0.9 * max_struct_speed_kts
-            dVCMAX_dmax_struct_speed_mph = 0.9 * MPH_TO_KTS[0]
+            dVCMAX_dmax_struct_speed_mph = 0.9 / KTS_TO_MPH[0]
 
             if CATD <= 1:
                 if WGS_greater_than_20_flag:
