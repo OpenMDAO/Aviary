@@ -14,8 +14,7 @@ from aviary.interface.utils import write_markdown_variable_table
 from aviary.mission.utils import separate_reserve_phases
 from aviary.subsystems.propulsion.engine_model import EngineModel
 from aviary.subsystems.propulsion.propulsion_mission import PropulsionMission
-from aviary.subsystems.propulsion.propulsion_postmission import PropulsionPostMission
-from aviary.subsystems.propulsion.propulsion_premission import PropulsionPreMission
+from aviary.subsystems.propulsion.propulsion_static import PropulsionStatic
 from aviary.subsystems.propulsion.utils import engines_produce_nox
 from aviary.subsystems.subsystem_builder import SubsystemBuilder
 
@@ -55,8 +54,8 @@ class CorePropulsionBuilder(PropulsionBuilder):
         Build pre-mission.
     build_mission(self, num_nodes, aviary_inputs, **kwargs) -> openmdao.core.System:
         Build pre-mission.
-    build_post_mission(self, num_nodes, aviary_inputs, **kwargs) -> openmdao.core.System:
-        Build post-mission.
+    build_post_mission(self, aviary_inputs) -> openmdao.core.System:
+        Build post-mission
     get_states(self) -> dict:
         Call get_states() on all engine models and return combined result.
     get_parameters(self, aviary_inputs=None, phase_info=None) -> dict:
@@ -114,7 +113,8 @@ class CorePropulsionBuilder(PropulsionBuilder):
         return needs_solver
 
     def build_pre_mission(self, aviary_inputs, subsystem_options):
-        return PropulsionPreMission(
+        return PropulsionStatic(
+            mode='premission',
             aviary_options=aviary_inputs,
             engine_models=self.engine_models,
             engine_options=subsystem_options,
@@ -130,13 +130,10 @@ class CorePropulsionBuilder(PropulsionBuilder):
         )
 
     def build_post_mission(
-        self,
-        aviary_inputs,
-        mission_info=None,
-        subsystem_options=None,
-        phase_mission_bus_lengths=None,
+        self, aviary_inputs, mission_info, subsystem_options, phase_mission_bus_lengths
     ):
-        return PropulsionPostMission(
+        return PropulsionStatic(
+            mode='postmission',
             aviary_options=aviary_inputs,
             engine_models=self.engine_models,
             engine_options=subsystem_options,
