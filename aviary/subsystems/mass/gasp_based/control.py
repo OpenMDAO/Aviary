@@ -1,5 +1,6 @@
 import openmdao.api as om
 
+from aviary.constants import KTS_TO_MPH
 from aviary.utils.utils import mass_to_force_english, mass_to_force_english_derivative
 from aviary.variable_info.functions import add_aviary_input, add_aviary_option, add_aviary_output
 from aviary.variable_info.variables import Aircraft, Mission
@@ -157,9 +158,8 @@ class SurfaceControlMass(om.ExplicitComponent):
             (gross_mass_initial, 'lbm'), gravity
         )  # control surfaces sized based on forces
 
-        # 15% increase in minimum dive velocity
         # Dynamic-pressure conversion constant using a reference density of 0.001794 slug/ft³ (altitude 8000 ft)
-        dive_param = (1.15 * min_dive_vel) ** 2 / 391.0
+        dive_param = (KTS_TO_MPH[0] * min_dive_vel) ** 2 / 391.0
         intermediate_control_mass = (
             c_mass_trend_wing_control
             * wing_area**0.317
@@ -189,7 +189,7 @@ class SurfaceControlMass(om.ExplicitComponent):
         gross_wt_initial = mass_to_force_english((gross_mass_initial, 'lbm'), gravity)
         dforce_dmass = mass_to_force_english_derivative(gravity)
 
-        dive_param = (1.15 * min_dive_vel) ** 2 / 391.0
+        dive_param = (KTS_TO_MPH[0] * min_dive_vel) ** 2 / 391.0
         intermediate_control_mass = (
             c_mass_trend_wing_control
             * wing_area**0.317
@@ -254,9 +254,9 @@ class SurfaceControlMass(om.ExplicitComponent):
             * ULF**0.525
             * dive_param ** (0.345 - 1)
             * 2
-            * 1.15
+            * KTS_TO_MPH[0]
             * min_dive_vel
-            * 1.15
+            * KTS_TO_MPH[0]
             / 391
         )
 
