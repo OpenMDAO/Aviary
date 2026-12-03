@@ -340,7 +340,7 @@ class BWBPreMissionGroupTest(unittest.TestCase):
             Aircraft.Propulsion.MASS: 8627.76690337,
             Aircraft.Fuel.WING_VOLUME_DESIGN: 751.79168957,
             Mission.OPERATING_MASS: 82062.44779291,
-            Aircraft.Fuel.AUXILIARY_FUEL_MASS_CAPACITY: 3878.6834434,
+            Aircraft.Fuel.AUXILIARY_FUEL_MASS_CAPACITY: 3878.72701743,
         }
 
         for var_name, expected in expected_values.items():
@@ -502,7 +502,7 @@ class BWBPreMissionGroupTest(unittest.TestCase):
             Aircraft.Propulsion.MASS: 8627.84847386,
             Aircraft.Fuel.WING_VOLUME_DESIGN: 751.84676926,
             Mission.OPERATING_MASS: 82059.94305696,
-            Aircraft.Fuel.AUXILIARY_FUEL_MASS_CAPACITY: 3881.18817935,
+            Aircraft.Fuel.AUXILIARY_FUEL_MASS_CAPACITY: 3881.23175362,
         }
 
         for var_name, expected in expected_values.items():

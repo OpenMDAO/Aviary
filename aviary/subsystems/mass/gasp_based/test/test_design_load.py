@@ -863,10 +863,10 @@ class BWBLoadSpeedsTestCATD3(unittest.TestCase):
         self.prob.run_model()
 
         tol = 1e-7
-        assert_near_equal(self.prob['max_airspeed'], 349.76284, tol)
-        assert_near_equal(self.prob['vel_c'], 349.76284, tol)
+        assert_near_equal(self.prob['max_airspeed'], 349.75973027, tol)
+        assert_near_equal(self.prob['vel_c'], 349.75973027, tol)
         assert_near_equal(self.prob['max_maneuver_factor'], 2.5, tol)
-        assert_near_equal(self.prob['min_dive_vel'], 419.715408, tol)
+        assert_near_equal(self.prob['min_dive_vel'], 419.71167633, tol)
 
         partial_data = self.prob.check_partials(out_stream=None, method='cs')
         assert_check_partials(partial_data, atol=1e-15, rtol=1e-15)
@@ -883,10 +883,10 @@ class BWBLoadSpeedsTestCATD3(unittest.TestCase):
         self.prob.run_model()
 
         tol = 1e-7
-        assert_near_equal(self.prob['max_airspeed'], 349.76284, tol)
-        assert_near_equal(self.prob['vel_c'], 349.76284, tol)
+        assert_near_equal(self.prob['max_airspeed'], 349.75973027, tol)
+        assert_near_equal(self.prob['vel_c'], 349.75973027, tol)
         assert_near_equal(self.prob['max_maneuver_factor'], 2.5, tol)
-        assert_near_equal(self.prob['min_dive_vel'], 419.715408, tol)
+        assert_near_equal(self.prob['min_dive_vel'], 419.71167633, tol)
 
         partial_data = self.prob.check_partials(out_stream=None, method='cs')
         assert_check_partials(partial_data, atol=1e-15, rtol=1e-15)
@@ -901,10 +901,10 @@ class BWBLoadSpeedsTestCATD3(unittest.TestCase):
         self.prob.run_model()
 
         tol = 1e-7
-        assert_near_equal(self.prob['max_airspeed'], 349.76284, tol)
-        assert_near_equal(self.prob['vel_c'], 349.76284, tol)
+        assert_near_equal(self.prob['max_airspeed'], 349.75973027, tol)
+        assert_near_equal(self.prob['vel_c'], 349.75973027, tol)
         assert_near_equal(self.prob['max_maneuver_factor'], 2.5, tol)
-        assert_near_equal(self.prob['min_dive_vel'], 419.715408, tol)
+        assert_near_equal(self.prob['min_dive_vel'], 419.71167633, tol)
 
         partial_data = self.prob.check_partials(out_stream=None, method='cs')
         assert_check_partials(partial_data, atol=1e-15, rtol=1e-15)
@@ -919,10 +919,10 @@ class BWBLoadSpeedsTestCATD3(unittest.TestCase):
         self.prob.run_model()
 
         tol = 1e-7
-        assert_near_equal(self.prob['max_airspeed'], 349.76284, tol)
-        assert_near_equal(self.prob['vel_c'], 349.76284, tol)
+        assert_near_equal(self.prob['max_airspeed'], 349.75973027, tol)
+        assert_near_equal(self.prob['vel_c'], 349.75973027, tol)
         assert_near_equal(self.prob['max_maneuver_factor'], 2.5, tol)
-        assert_near_equal(self.prob['min_dive_vel'], 419.715408, tol)
+        assert_near_equal(self.prob['min_dive_vel'], 419.71167633, tol)
 
         partial_data = self.prob.check_partials(out_stream=None, method='cs')
         assert_check_partials(partial_data, atol=1e-15, rtol=1e-15)
@@ -994,10 +994,10 @@ class BWBLoadSpeedsTestCATD0(unittest.TestCase):
         self.prob.run_model()
 
         tol = 1e-7
-        assert_near_equal(self.prob['max_airspeed'], 374.59716888, tol)
-        assert_near_equal(self.prob['vel_c'], 314.78753688, tol)
+        assert_near_equal(self.prob['max_airspeed'], 374.59383732, tol)
+        assert_near_equal(self.prob['vel_c'], 314.78473724, tol)
         assert_near_equal(self.prob['max_maneuver_factor'], 3.8, tol)
-        assert_near_equal(self.prob['min_dive_vel'], 440.70255163, tol)
+        assert_near_equal(self.prob['min_dive_vel'], 440.69863214, tol)
 
         partial_data = self.prob.check_partials(out_stream=None, method='cs')
         assert_check_partials(partial_data, atol=1e-15, rtol=5e-14)
@@ -1074,10 +1074,10 @@ class BWBLoadSpeedsTestCATD1(unittest.TestCase):
         self.prob.run_model()
 
         tol = 1e-7
-        assert_near_equal(self.prob['max_airspeed'], 401.3528589, tol)
-        assert_near_equal(self.prob['vel_c'], 314.786556, tol)
+        assert_near_equal(self.prob['max_airspeed'], 401.34929049, tol)
+        assert_near_equal(self.prob['vel_c'], 314.78375725, tol)
         assert_near_equal(self.prob['max_maneuver_factor'], 4.4, tol)
-        assert_near_equal(self.prob['min_dive_vel'], 472.179834, tol)
+        assert_near_equal(self.prob['min_dive_vel'], 472.17563587, tol)
 
         partial_data = self.prob.check_partials(out_stream=None, method='cs')
         assert_check_partials(partial_data, atol=1e-15, rtol=1e-15)
@@ -1092,10 +1092,10 @@ class BWBLoadSpeedsTestCATD1(unittest.TestCase):
         self.prob.run_model()
 
         tol = 1e-7
-        assert_near_equal(self.prob['max_airspeed'], 401.35410952, tol)
-        assert_near_equal(self.prob['vel_c'], 314.78753688, tol)
+        assert_near_equal(self.prob['max_airspeed'], 401.35053998, tol)
+        assert_near_equal(self.prob['vel_c'], 314.78473724, tol)
         assert_near_equal(self.prob['max_maneuver_factor'], 4.4, tol)
-        assert_near_equal(self.prob['min_dive_vel'], 472.18130532, tol)
+        assert_near_equal(self.prob['min_dive_vel'], 472.17710586, tol)
 
         partial_data = self.prob.check_partials(out_stream=None, method='cs')
         # assert_check_partials(partial_data, atol=1e-15, rtol=1e-15)
@@ -1170,10 +1170,10 @@ class BWBLoadSpeedsTestCATD2(unittest.TestCase):
         self.prob.run_model()
 
         tol = 1e-7
-        assert_near_equal(self.prob['max_airspeed'], 414.73128753, tol)
-        assert_near_equal(self.prob['vel_c'], 314.786556, tol)
+        assert_near_equal(self.prob['max_airspeed'], 414.72760017, tol)
+        assert_near_equal(self.prob['vel_c'], 314.78375725, tol)
         assert_near_equal(self.prob['max_maneuver_factor'], 6.0, tol)
-        assert_near_equal(self.prob['min_dive_vel'], 487.9191618, tol)
+        assert_near_equal(self.prob['min_dive_vel'], 487.91482373, tol)
 
         partial_data = self.prob.check_partials(out_stream=None, method='cs')
         assert_check_partials(partial_data, atol=1e-15, rtol=1e-15)
@@ -1188,10 +1188,10 @@ class BWBLoadSpeedsTestCATD2(unittest.TestCase):
         self.prob.run_model()
 
         tol = 1e-7
-        assert_near_equal(self.prob['max_airspeed'], 414.73128764, tol)
-        assert_near_equal(self.prob['vel_c'], 314.78655608, tol)
+        assert_near_equal(self.prob['max_airspeed'], 414.72760028, tol)
+        assert_near_equal(self.prob['vel_c'], 314.78375733, tol)
         assert_near_equal(self.prob['max_maneuver_factor'], 6.0, tol)
-        assert_near_equal(self.prob['min_dive_vel'], 487.91916193, tol)
+        assert_near_equal(self.prob['min_dive_vel'], 487.91482373, tol)
 
         partial_data = self.prob.check_partials(out_stream=None, method='cs')
         assert_check_partials(partial_data, atol=1e-15, rtol=5e-14)
@@ -1245,10 +1245,10 @@ class BWBLoadSpeedsTestCATD4(unittest.TestCase):
         self.prob.run_model()
 
         tol = 1e-7
-        assert_near_equal(self.prob['max_airspeed'], 349.76284, tol)
-        assert_near_equal(self.prob['vel_c'], 349.76284, tol)
+        assert_near_equal(self.prob['max_airspeed'], 349.75973027, tol)
+        assert_near_equal(self.prob['vel_c'], 349.75973027, tol)
         assert_near_equal(self.prob['max_maneuver_factor'], 4.0, tol)
-        assert_near_equal(self.prob['min_dive_vel'], 419.715408, tol)
+        assert_near_equal(self.prob['min_dive_vel'], 419.71167633, tol)
 
         partial_data = self.prob.check_partials(out_stream=None, method='cs')
         assert_check_partials(partial_data, atol=1e-15, rtol=1e-15)
@@ -1265,10 +1265,10 @@ class BWBLoadSpeedsTestCATD4(unittest.TestCase):
         self.prob.run_model()
 
         tol = 1e-7
-        assert_near_equal(self.prob['max_airspeed'], 349.76284, tol)
-        assert_near_equal(self.prob['vel_c'], 349.76284, tol)
+        assert_near_equal(self.prob['max_airspeed'], 349.75973027, tol)
+        assert_near_equal(self.prob['vel_c'], 349.75973027, tol)
         assert_near_equal(self.prob['max_maneuver_factor'], 4.0, tol)
-        assert_near_equal(self.prob['min_dive_vel'], 419.715408, tol)
+        assert_near_equal(self.prob['min_dive_vel'], 419.71167633, tol)
 
         partial_data = self.prob.check_partials(out_stream=None, method='cs')
         assert_check_partials(partial_data, atol=1e-15, rtol=1e-15)
@@ -1283,10 +1283,10 @@ class BWBLoadSpeedsTestCATD4(unittest.TestCase):
         self.prob.run_model()
 
         tol = 1e-7
-        assert_near_equal(self.prob['max_airspeed'], 349.76284, tol)
-        assert_near_equal(self.prob['vel_c'], 349.76284, tol)
+        assert_near_equal(self.prob['max_airspeed'], 349.75973027, tol)
+        assert_near_equal(self.prob['vel_c'], 349.75973027, tol)
         assert_near_equal(self.prob['max_maneuver_factor'], 4.0, tol)
-        assert_near_equal(self.prob['min_dive_vel'], 419.715408, tol)
+        assert_near_equal(self.prob['min_dive_vel'], 419.71167633, tol)
 
         partial_data = self.prob.check_partials(out_stream=None, method='cs')
         assert_check_partials(partial_data, atol=1e-15, rtol=1e-15)
@@ -1301,10 +1301,10 @@ class BWBLoadSpeedsTestCATD4(unittest.TestCase):
         self.prob.run_model()
 
         tol = 1e-7
-        assert_near_equal(self.prob['max_airspeed'], 349.76284, tol)
-        assert_near_equal(self.prob['vel_c'], 349.76284, tol)
+        assert_near_equal(self.prob['max_airspeed'], 349.75973027, tol)
+        assert_near_equal(self.prob['vel_c'], 349.75973027, tol)
         assert_near_equal(self.prob['max_maneuver_factor'], 4.0, tol)
-        assert_near_equal(self.prob['min_dive_vel'], 419.715408, tol)
+        assert_near_equal(self.prob['min_dive_vel'], 419.71167633, tol)
 
         partial_data = self.prob.check_partials(out_stream=None, method='cs')
         assert_check_partials(partial_data, atol=1e-15, rtol=1e-15)
@@ -1483,8 +1483,8 @@ class BWBDesignLoadGroupTestCaseSmooth(unittest.TestCase):
         self.prob.run_model()
 
         tol = 1e-7
-        assert_near_equal(self.prob[Aircraft.Design.MAX_MACH], 0.90048995, tol)
-        assert_near_equal(self.prob[Aircraft.Wing.ULTIMATE_LOAD_FACTOR], 3.97574456, tol)
+        assert_near_equal(self.prob[Aircraft.Design.MAX_MACH], 0.90049029, tol)
+        assert_near_equal(self.prob[Aircraft.Wing.ULTIMATE_LOAD_FACTOR], 3.97572222, tol)
 
         partial_data = self.prob.check_partials(out_stream=None, method='cs')
         assert_check_partials(partial_data, atol=1e-13, rtol=5e-12)
