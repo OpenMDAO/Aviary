@@ -137,6 +137,7 @@ def multi_mission_with_external_subsystem():
     phase_info_mission1['descent']['user_options']['altitude_optimize'] = True
     phase_info_mission1['descent']['user_options']['altitude_ref'] = (35000, 'ft')
     phase_info_mission1['descent']['user_options']['mass_ref'] = (170000.0, 'lbm')
+    phase_info_mission1['descent']['user_options']['time_duration_bounds'] = ((35.0, 87.0), 'min')
 
     phase_info_mission2 = copy.deepcopy(phase_info_mission1)
 
@@ -160,16 +161,16 @@ def multi_mission_with_external_subsystem():
     aviary_inputs_mission2.set_val(Aircraft.CrewPayload.NUM_BUSINESS_CLASS, 0, 'unitless')
     aviary_inputs_mission2.set_val(Aircraft.CrewPayload.NUM_FIRST_CLASS, 0, 'unitless')
 
-    prob = av.AviaryProblem(problem_type=ProblemType.MULTI_MISSION, verbosity=0)
+    prob = av.AviaryProblem(problem_type=ProblemType.MULTI_MISSION, verbosity=1)
 
     prob.add_aviary_group(
         'mission1',
-        aircraft='validation_cases/validation_data/test_models/aircraft_for_bench_FwFm.csv',
+        aircraft=aviary_inputs_mission1,
         phase_info=phase_info_mission1,
     )
     prob.add_aviary_group(
         'mission2',
-        aircraft='validation_cases/validation_data/test_models/aircraft_for_bench_FwFm.csv',
+        aircraft=aviary_inputs_mission2,
         phase_info=phase_info_mission2,
     )
 
@@ -222,7 +223,7 @@ def multi_mission_with_external_subsystem():
     return prob
 
 
-@use_tempdirs
+# @use_tempdirs
 class MultiMissionTestcase(unittest.TestCase):
     """Test the different throttle allocation methods for models with multiple, unique EngineModels."""
 
@@ -275,11 +276,13 @@ class MultiMissionTestcase(unittest.TestCase):
 
         # This problem may not be well tuned, but this at least verifies consistency.
         objective = prob.get_val('composite_objective', units=None)
-        objective_expected_value = 41402.98596303
+        objective_expected_value = 32954.78176479
 
         expected_values = {
             'objective': (objective_expected_value, objective),
         }
+
+        self.assertTrue(prob.result.success)
 
         for var_name, (expected, actual) in expected_values.items():
             with self.subTest(var=var_name):
@@ -287,4 +290,7 @@ class MultiMissionTestcase(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    unittest.main()
+    # unittest.main()
+    test = MultiMissionTestcase()
+    test.setUp()
+    test.test_multimission_with_external_subsystem()
