@@ -131,9 +131,13 @@ def multi_mission_with_external_subsystem():
     phase_info_mission1['climb']['user_options']['mach_optimize'] = True
     phase_info_mission1['climb']['user_options']['altitude_optimize'] = True
     phase_info_mission1['climb']['user_options']['altitude_ref'] = (35000, 'ft')
+    phase_info_mission1['climb']['user_options']['mass_ref'] = (170000.0, 'lbm')
+    phase_info_mission1['cruise']['user_options']['mass_ref'] = (170000.0, 'lbm')
     phase_info_mission1['descent']['user_options']['mach_optimize'] = True
     phase_info_mission1['descent']['user_options']['altitude_optimize'] = True
     phase_info_mission1['descent']['user_options']['altitude_ref'] = (35000, 'ft')
+    phase_info_mission1['descent']['user_options']['mass_ref'] = (170000.0, 'lbm')
+    phase_info_mission1['descent']['user_options']['time_duration_bounds'] = ((35.0, 87.0), 'min')
 
     phase_info_mission2 = copy.deepcopy(phase_info_mission1)
 
@@ -157,16 +161,16 @@ def multi_mission_with_external_subsystem():
     aviary_inputs_mission2.set_val(Aircraft.CrewPayload.NUM_BUSINESS_CLASS, 0, 'unitless')
     aviary_inputs_mission2.set_val(Aircraft.CrewPayload.NUM_FIRST_CLASS, 0, 'unitless')
 
-    prob = av.AviaryProblem(problem_type=ProblemType.MULTI_MISSION, verbosity=0)
+    prob = av.AviaryProblem(problem_type=ProblemType.MULTI_MISSION, verbosity=1)
 
     prob.add_aviary_group(
         'mission1',
-        aircraft='validation_cases/validation_data/test_models/aircraft_for_bench_FwFm.csv',
+        aircraft=aviary_inputs_mission1,
         phase_info=phase_info_mission1,
     )
     prob.add_aviary_group(
         'mission2',
-        aircraft='validation_cases/validation_data/test_models/aircraft_for_bench_FwFm.csv',
+        aircraft=aviary_inputs_mission2,
         phase_info=phase_info_mission2,
     )
 
@@ -188,6 +192,7 @@ def multi_mission_with_external_subsystem():
         'Aircraft1:GROSS_MASS',
         lower=10.0,
         upper=900e3,
+        ref=170000.0,
         units='lbm',
         default_val=100000,
     )
@@ -196,6 +201,7 @@ def multi_mission_with_external_subsystem():
         lower=23.0,
         upper=27.0,
         units='deg',
+        ref=27.0,
         default_val=25,
     )
 
@@ -205,7 +211,7 @@ def multi_mission_with_external_subsystem():
         ref=1,
     )
 
-    prob.add_driver('SNOPT', max_iter=70)
+    prob.add_driver('SNPOT', max_iter=70)
     prob.add_design_variables()
 
     prob.setup()
@@ -225,7 +231,7 @@ class MultiMissionTestcase(unittest.TestCase):
         om.clear_reports()
         _clear_problem_names()  # need to reset these to simulate separate runs
 
-    @require_pyoptsparse(optimizer='IPOPT')
+    @require_pyoptsparse(optimizer='SNOPT')
     def test_multimission(self):
         prob = multi_mission_example()
 
@@ -264,22 +270,27 @@ class MultiMissionTestcase(unittest.TestCase):
             with self.subTest(var=var_name):
                 assert_near_equal(expected, actual, tolerance=1e-3)
 
-    @require_pyoptsparse(optimizer='SNOPT')
+    @require_pyoptsparse(optimizer='IPOPT')
     def test_multimission_with_external_subsystem(self):
         prob = multi_mission_with_external_subsystem()
 
         # This problem may not be well tuned, but this at least verifies consistency.
         objective = prob.get_val('composite_objective', units=None)
-        objective_expected_value = 70630.76224748
+        objective_expected_value = 32954.78176479
 
         expected_values = {
             'objective': (objective_expected_value, objective),
         }
 
+        self.assertTrue(prob.result.success)
+
         for var_name, (expected, actual) in expected_values.items():
             with self.subTest(var=var_name):
-                assert_near_equal(expected, actual, tolerance=1e-3)
+                assert_near_equal(actual, expected, tolerance=1e-3)
 
 
 if __name__ == '__main__':
-    unittest.main()
+    # unittest.main()
+    test = MultiMissionTestcase()
+    test.setUp()
+    test.test_multimission_with_external_subsystem()
