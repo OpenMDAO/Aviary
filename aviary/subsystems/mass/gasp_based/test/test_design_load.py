@@ -609,7 +609,7 @@ class LoadFactorsTestCase1(unittest.TestCase):
 
         tol = 1e-4
         # bug fixed value
-        assert_near_equal(self.prob[Aircraft.Wing.ULTIMATE_LOAD_FACTOR], 3.9502, tol)
+        assert_near_equal(self.prob[Aircraft.Wing.ULTIMATE_LOAD_FACTOR], 3.94756766, tol)
 
         partial_data = self.prob.check_partials(out_stream=None, method='cs')
         assert_check_partials(partial_data, atol=1e-15, rtol=1e-14)
@@ -696,7 +696,7 @@ class LoadFactorsTestCase3smooth(unittest.TestCase):
 
         tol = 4e-4
         # bug fixed value
-        assert_near_equal(self.prob[Aircraft.Wing.ULTIMATE_LOAD_FACTOR], 3.9502, tol)
+        assert_near_equal(self.prob[Aircraft.Wing.ULTIMATE_LOAD_FACTOR], 3.94625165, tol)
 
         partial_data = self.prob.check_partials(out_stream=None, method='cs')
         assert_check_partials(partial_data, atol=1e-13, rtol=2e-13)
@@ -1352,7 +1352,7 @@ class BWBLoadFactorsTestCaseNonsmooth(unittest.TestCase):
         self.prob.run_model()
 
         tol = 1e-7
-        assert_near_equal(self.prob[Aircraft.Wing.ULTIMATE_LOAD_FACTOR], 3.77353191, tol)
+        assert_near_equal(self.prob[Aircraft.Wing.ULTIMATE_LOAD_FACTOR], 3.77109287, tol)
 
         partial_data = self.prob.check_partials(out_stream=None, method='cs')
         assert_check_partials(partial_data, atol=1e-15, rtol=1e-14)
@@ -1375,7 +1375,7 @@ class BWBLoadFactorsTestCaseNonsmooth(unittest.TestCase):
         self.prob.run_model()
 
         tol = 1e-7
-        assert_near_equal(self.prob[Aircraft.Wing.ULTIMATE_LOAD_FACTOR], 2.86411929, tol)
+        assert_near_equal(self.prob[Aircraft.Wing.ULTIMATE_LOAD_FACTOR], 2.86265572, tol)
 
         partial_data = self.prob.check_partials(out_stream=None, method='cs')
         assert_check_partials(partial_data, atol=1e-15, rtol=1e-14)
@@ -1484,7 +1484,7 @@ class BWBDesignLoadGroupTestCaseSmooth(unittest.TestCase):
 
         tol = 1e-7
         assert_near_equal(self.prob[Aircraft.Design.MAX_MACH], 0.90049029, tol)
-        assert_near_equal(self.prob[Aircraft.Wing.ULTIMATE_LOAD_FACTOR], 3.97572222, tol)
+        assert_near_equal(self.prob[Aircraft.Wing.ULTIMATE_LOAD_FACTOR], 3.97302559, tol)
 
         partial_data = self.prob.check_partials(out_stream=None, method='cs')
         assert_check_partials(partial_data, atol=1e-13, rtol=5e-12)
