@@ -101,7 +101,7 @@ class TestWindAxisODE(unittest.TestCase):
 
         return [h_residual, d_residual, t_residual]
 
-    @require_pyoptsparse(optimizer='SNOPT')
+    @require_pyoptsparse(optimizer='IPOPT')
     def test_ballistic(self):
         """A WindAxisODE phase with no aero/propulsion subsystems (hence zero
         lift/drag/thrust) reduces to a textbook ballistic trajectory. Maximizing
@@ -110,10 +110,10 @@ class TestWindAxisODE(unittest.TestCase):
         """
         prob = om.Problem()
         prob.driver = om.pyOptSparseDriver()
-        prob.driver.options['optimizer'] = 'SNOPT'
-        # prob.driver.opt_settings['max_iter'] = 1000
-        # prob.driver.opt_settings['tol'] = 1e-6
-        # prob.driver.opt_settings['print_level'] = 5
+        prob.driver.options['optimizer'] = 'IPOPT'
+        prob.driver.opt_settings['max_iter'] = 1000
+        prob.driver.opt_settings['tol'] = 1e-6
+        prob.driver.opt_settings['print_level'] = 5
         prob.driver.declare_coloring()
 
         traj = prob.model.add_subsystem('traj', dm.Trajectory())
