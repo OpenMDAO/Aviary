@@ -672,6 +672,14 @@ class Dynamic:
             TORQUE = 'torque'
             TORQUE_MAX = 'torque_max'
 
+    class Wind:
+        """
+        Vehicle properties in the wind reference frame.
+        """
+
+        F_X_WIND = 'f_x_wind'
+        F_Z_WIND = 'f_z_wind'
+
 
 class Mission:
     """Mission data hierarchy."""

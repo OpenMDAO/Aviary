@@ -15,6 +15,7 @@ from aviary.interface.utils import set_warning_format
 from aviary.mission.energy_state_problem_configurator import EnergyStateProblemConfigurator
 from aviary.mission.solved_two_dof_problem_configurator import SolvedTwoDOFProblemConfigurator
 from aviary.mission.two_dof_problem_configurator import TwoDOFProblemConfigurator
+from aviary.mission.two_dof_wind_problem_configurator import TwoDOFWindProblemConfigurator
 from aviary.mission.utils import (
     get_phase_mission_bus_lengths,
     process_guess_var,
@@ -47,6 +48,7 @@ from aviary.variable_info.variables import Aircraft, Dynamic, Mission, Settings
 TWO_DEGREES_OF_FREEDOM = EquationsOfMotion.TWO_DEGREES_OF_FREEDOM
 ENERGY_STATE = EquationsOfMotion.ENERGY_STATE
 SOLVED_2DOF = EquationsOfMotion.SOLVED_2DOF
+TWO_DOF_WIND = EquationsOfMotion.TWO_DOF_WIND
 CUSTOM = EquationsOfMotion.CUSTOM
 
 FLOPS = LegacyCode.FLOPS
@@ -307,6 +309,8 @@ class AviaryGroup(om.Group):
             self.configurator = TwoDOFProblemConfigurator()
         elif mission_method is SOLVED_2DOF:
             self.configurator = SolvedTwoDOFProblemConfigurator()
+        elif mission_method is TWO_DOF_WIND:
+            self.configurator = TwoDOFWindProblemConfigurator()
         elif mission_method is CUSTOM:
             if problem_configurator:
                 self.configurator = problem_configurator()
@@ -319,7 +323,7 @@ class AviaryGroup(om.Group):
         else:
             raise ValueError(
                 'settings:equations_of_motion must be one of: energy_state, 2DOF, '
-                'solved_2DOF, or custom'
+                'solved_2DOF, 2DOF_wind, or custom'
             )
 
         # TODO this should be a preprocessor step if it is required here
