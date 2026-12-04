@@ -43,6 +43,8 @@ class TwoDOFWindConfiguratorTest(unittest.TestCase):
 
         prob.run_aviary_problem()
 
+        self.assertEqual(prob.driver.result['exit_status'], 'SUCCESS')
+
 
 if __name__ == '__main__':
     unittest.main()
