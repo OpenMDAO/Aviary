@@ -7275,6 +7275,30 @@ add_meta_data(
 )
 
 add_meta_data(
+    Dynamic.Vehicle.F_X_WIND,
+    meta_data=_MetaData,
+    historical_name={
+        'GASP': None,
+        'FLOPS': None,
+    },
+    units='lbf',
+    desc='Current net force on the vehicle along the wind X axis',
+    multivalue=True,
+)
+
+add_meta_data(
+    Dynamic.Vehicle.F_Z_WIND,
+    meta_data=_MetaData,
+    historical_name={
+        'GASP': None,
+        'FLOPS': None,
+    },
+    units='lbf',
+    desc='Current net force on the vehicle along the wind Z axis',
+    multivalue=True,
+)
+
+add_meta_data(
     Dynamic.Vehicle.LIFT,
     meta_data=_MetaData,
     historical_name={

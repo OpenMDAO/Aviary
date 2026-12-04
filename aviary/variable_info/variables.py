@@ -643,6 +643,8 @@ class Dynamic:
         CUMULATIVE_FUEL_BURNED = 'cumulative_fuel_burn'
         DRAG = 'drag'
         DRAG_COEFFICIENT = 'drag_coefficient'
+        F_X_WIND = 'f_x_wind' # Wind-axis force in x-direction
+        F_Z_WIND = 'f_z_wind' # Wind-axis force in z-direction
         LIFT = 'lift'
         LIFT_COEFFICIENT = 'lift_coefficient'
         MASS = 'mass'
