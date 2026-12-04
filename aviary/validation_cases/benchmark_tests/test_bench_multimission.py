@@ -223,7 +223,7 @@ def multi_mission_with_external_subsystem():
     return prob
 
 
-# @use_tempdirs
+@use_tempdirs
 class MultiMissionTestcase(unittest.TestCase):
     """Test the different throttle allocation methods for models with multiple, unique EngineModels."""
 
@@ -270,7 +270,7 @@ class MultiMissionTestcase(unittest.TestCase):
             with self.subTest(var=var_name):
                 assert_near_equal(expected, actual, tolerance=1e-3)
 
-    @require_pyoptsparse(optimizer='SNOPT')
+    @require_pyoptsparse(optimizer='IPOPT')
     def test_multimission_with_external_subsystem(self):
         prob = multi_mission_with_external_subsystem()
 
