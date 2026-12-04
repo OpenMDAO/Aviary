@@ -211,7 +211,7 @@ def multi_mission_with_external_subsystem():
         ref=1,
     )
 
-    prob.add_driver('SNOPT', max_iter=70)
+    prob.add_driver('SNPOT', max_iter=70)
     prob.add_design_variables()
 
     prob.setup()
@@ -231,7 +231,7 @@ class MultiMissionTestcase(unittest.TestCase):
         om.clear_reports()
         _clear_problem_names()  # need to reset these to simulate separate runs
 
-    @require_pyoptsparse(optimizer='IPOPT')
+    @require_pyoptsparse(optimizer='SNOPT')
     def test_multimission(self):
         prob = multi_mission_example()
 
