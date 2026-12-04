@@ -179,10 +179,7 @@ class TestWindAxisODE(unittest.TestCase):
         ballistic.set_state_val(Dynamic.Mission.FLIGHT_PATH_ANGLE, [20.0, 0.0], units='deg')
         ballistic.set_state_val(Dynamic.Mission.ALTITUDE, [0.0, 0.0], units='ft')
         ballistic.set_time_val(0.0, 10.0)
-        dm.run_problem(
-            prob,
-            simulate=True,
-        )
+        dm.run_problem(prob)
 
         u0 = prob.get_val(f'traj.ballistic.timeseries.{Dynamic.Mission.VELOCITY}', units='ft/s')[0][
             0

@@ -271,15 +271,7 @@ class TestWindAxisPhases(unittest.TestCase):
                 self.opt_definition(mission)
 
         # Run Optimizer
-        dm.run_problem(
-            self.prob,
-            simulate=True,
-            make_plots=False,
-            simulation_record_file=os.path.join(
-                self.prob.options['work_dir'], 'dymos_simulation.db'
-            ),
-            simulate_kwargs={'times_per_seg': 100, 'atol': 1e-9, 'rtol': 1e-9},
-        )
+        dm.run_problem(self.prob)
 
         self.assertEqual(self.prob.driver.result['exit_status'], 'SUCCESS')
 
@@ -588,13 +580,7 @@ class TestWindAxisPhases(unittest.TestCase):
         )
 
         # Run Optimizer
-        dm.run_problem(
-            prob,
-            simulate=True,
-            make_plots=False,
-            simulation_record_file=os.path.join(prob.options['work_dir'], 'dymos_simulation.db'),
-            simulate_kwargs={'times_per_seg': 100, 'atol': 1e-9, 'rtol': 1e-9},
-        )
+        dm.run_problem(prob)
 
         prob.record('final')
         prob.cleanup()
@@ -753,13 +739,7 @@ class TestWindAxisPhases(unittest.TestCase):
         )
 
         # Run Optimizer
-        dm.run_problem(
-            prob,
-            simulate=True,
-            make_plots=False,
-            simulation_record_file=os.path.join(prob.options['work_dir'], 'dymos_simulation.db'),
-            simulate_kwargs={'times_per_seg': 100, 'atol': 1e-9, 'rtol': 1e-9},
-        )
+        dm.run_problem(prob)
 
         prob.record('final')
         prob.cleanup()
@@ -1115,13 +1095,7 @@ class TestWindAxisPhases(unittest.TestCase):
         )
 
         # Run Optimizer
-        dm.run_problem(
-            prob,
-            simulate=True,
-            make_plots=False,
-            simulation_record_file=os.path.join(prob.options['work_dir'], 'dymos_simulation.db'),
-            simulate_kwargs={'times_per_seg': 100, 'atol': 1e-9, 'rtol': 1e-9},
-        )
+        dm.run_problem(prob)
 
         prob.record('final')
         prob.cleanup()
