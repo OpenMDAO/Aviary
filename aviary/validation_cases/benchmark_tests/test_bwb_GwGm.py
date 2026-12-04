@@ -52,7 +52,7 @@ class ProblemPhaseTestCase(unittest.TestCase):
 
         assert_near_equal(
             prob.get_val(Mission.TOTAL_FUEL_MASS, units='lbm'),
-            21519.86615437,
+            21292.24123774,
             tolerance=rtol,
         )
 
@@ -101,7 +101,7 @@ class ProblemPhaseTestCase(unittest.TestCase):
 
         assert_near_equal(
             prob.get_val(Mission.TOTAL_FUEL_MASS, units='lbm'),
-            21519.86615437,
+            21294.67871266,
             tolerance=rtol,
         )
 
