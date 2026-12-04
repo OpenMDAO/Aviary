@@ -719,7 +719,7 @@ class LoadFactors(om.ExplicitComponent):
             2.0 * wing_loading / (density_ratio * rho_sea_level * avg_chord * Cl_alpha * 32.2)
         )
         k_load_factor = 0.88 * mass_ratio / (5.3 + mass_ratio)
-        # Nore about 498.: the conversion factor incorporating sea-level air density and knots-to-ft/s conversion
+        # Note about 498.: the conversion factor incorporating sea-level air density and knots-to-ft/s conversion
         # c_fac = 2/(0.0023769*1.68781) = 498.5349 where 1.68781 is the conversion from knots to ft/s.
         c_fac = 2 / (rho_sea_level * KTS_TO_FTPS[0])
         # 50.0 is the assumed gust velocity, ft/s
