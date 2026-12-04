@@ -647,6 +647,8 @@ class Dynamic:
         LIFT_COEFFICIENT = 'lift_coefficient'
         MASS = 'mass'
         MASS_RATE = 'mass_rate'
+        F_X_WIND = 'f_x_wind' # Wind-axis force in x-direction
+        F_Z_WIND = 'f_z_wind' # Wind-axis force in z-direction
 
         class Propulsion:
             # variables specific to the propulsion subsystem
@@ -671,14 +673,6 @@ class Dynamic:
             THRUST_TOTAL = 'thrust_net_total'
             TORQUE = 'torque'
             TORQUE_MAX = 'torque_max'
-
-    class Wind:
-        """
-        Vehicle properties in the wind reference frame.
-        """
-
-        F_X_WIND = 'f_x_wind'
-        F_Z_WIND = 'f_z_wind'
 
 
 class Mission:

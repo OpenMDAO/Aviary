@@ -79,7 +79,7 @@ class WindAxisEOM(om.ExplicitComponent):
             desc='mass of aircraft',
         )
         self.add_input(
-            Dynamic.Wind.F_Z_WIND,
+            Dynamic.Vehicle.F_Z_WIND,
             val=np.zeros(nn),
             units='lbf',
             desc='Wind Axis z-force',
@@ -91,7 +91,7 @@ class WindAxisEOM(om.ExplicitComponent):
             desc='Flight Path Angle',
         )
         self.add_input(
-            Dynamic.Wind.F_X_WIND,
+            Dynamic.Vehicle.F_X_WIND,
             val=np.zeros(nn),
             units='lbf',
             desc='Wind Axis x-force',
@@ -125,7 +125,7 @@ class WindAxisEOM(om.ExplicitComponent):
         self.declare_partials(
             Dynamic.Mission.VELOCITY_RATE,
             [
-                Dynamic.Wind.F_X_WIND,
+                Dynamic.Vehicle.F_X_WIND,
                 Dynamic.Mission.FLIGHT_PATH_ANGLE,
                 Dynamic.Vehicle.MASS,
             ],
@@ -153,7 +153,7 @@ class WindAxisEOM(om.ExplicitComponent):
         self.declare_partials(
             Dynamic.Mission.FLIGHT_PATH_ANGLE_RATE,
             [
-                Dynamic.Wind.F_Z_WIND,
+                Dynamic.Vehicle.F_Z_WIND,
                 Dynamic.Vehicle.MASS,
                 Dynamic.Mission.FLIGHT_PATH_ANGLE,
                 Dynamic.Mission.VELOCITY,
@@ -167,8 +167,8 @@ class WindAxisEOM(om.ExplicitComponent):
         g = self.options[Mission.GRAVITY][0]
 
         # Inputs
-        f_x = inputs[Dynamic.Wind.F_X_WIND]
-        f_z = inputs[Dynamic.Wind.F_Z_WIND]
+        f_x = inputs[Dynamic.Vehicle.F_X_WIND]
+        f_z = inputs[Dynamic.Vehicle.F_Z_WIND]
         gamma = inputs[Dynamic.Mission.FLIGHT_PATH_ANGLE]
         m = inputs[Dynamic.Vehicle.MASS]
         v = inputs[Dynamic.Mission.VELOCITY]
@@ -193,8 +193,8 @@ class WindAxisEOM(om.ExplicitComponent):
         v = inputs[Dynamic.Mission.VELOCITY]
         gamma = inputs[Dynamic.Mission.FLIGHT_PATH_ANGLE]
         m = inputs[Dynamic.Vehicle.MASS]
-        f_x = inputs[Dynamic.Wind.F_X_WIND]
-        f_z = inputs[Dynamic.Wind.F_Z_WIND]
+        f_x = inputs[Dynamic.Vehicle.F_X_WIND]
+        f_z = inputs[Dynamic.Vehicle.F_Z_WIND]
 
         j = partials
         j[Dynamic.Mission.ALTITUDE_RATE, Dynamic.Mission.VELOCITY] = np.sin(gamma)
@@ -203,11 +203,11 @@ class WindAxisEOM(om.ExplicitComponent):
         j[Dynamic.Mission.DISTANCE_RATE, Dynamic.Mission.VELOCITY] = np.cos(gamma)
         j[Dynamic.Mission.DISTANCE_RATE, Dynamic.Mission.FLIGHT_PATH_ANGLE] = -v * np.sin(gamma)
 
-        j[Dynamic.Mission.VELOCITY_RATE, Dynamic.Wind.F_X_WIND] = 1 / m
+        j[Dynamic.Mission.VELOCITY_RATE, Dynamic.Vehicle.F_X_WIND] = 1 / m
         j[Dynamic.Mission.VELOCITY_RATE, Dynamic.Vehicle.MASS] = -f_x * m ** (-2)
         j[Dynamic.Mission.VELOCITY_RATE, Dynamic.Mission.FLIGHT_PATH_ANGLE] = -g * np.cos(gamma)
 
-        j[Dynamic.Mission.FLIGHT_PATH_ANGLE_RATE, Dynamic.Wind.F_Z_WIND] = -1 / (v * m)
+        j[Dynamic.Mission.FLIGHT_PATH_ANGLE_RATE, Dynamic.Vehicle.F_Z_WIND] = -1 / (v * m)
         j[Dynamic.Mission.FLIGHT_PATH_ANGLE_RATE, Dynamic.Vehicle.MASS] = f_z / (v * m**2)
         j[
             Dynamic.Mission.FLIGHT_PATH_ANGLE_RATE,

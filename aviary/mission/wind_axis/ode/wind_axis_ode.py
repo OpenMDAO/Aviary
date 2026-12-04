@@ -26,7 +26,7 @@ class WindAxisODE(_BaseODE):
                 Dynamic.Vehicle.ANGLE_OF_ATTACK,
                 Dynamic.Vehicle.Propulsion.THRUST_TOTAL,
             ],
-            promotes_outputs=[Dynamic.Wind.F_X_WIND, Dynamic.Wind.F_Z_WIND],
+            promotes_outputs=[Dynamic.Vehicle.F_X_WIND, Dynamic.Vehicle.F_Z_WIND],
         )
 
         # lift [lbf] / weight [lbm] is numerically correct here: both inputs are promoted
@@ -51,8 +51,8 @@ class WindAxisODE(_BaseODE):
             'wind_eom',
             WindAxisEOM(num_nodes=nn),
             promotes_inputs=[
-                Dynamic.Wind.F_X_WIND,
-                Dynamic.Wind.F_Z_WIND,
+                Dynamic.Vehicle.F_X_WIND,
+                Dynamic.Vehicle.F_Z_WIND,
                 Dynamic.Mission.FLIGHT_PATH_ANGLE,
                 Dynamic.Vehicle.MASS,
                 Dynamic.Mission.VELOCITY,

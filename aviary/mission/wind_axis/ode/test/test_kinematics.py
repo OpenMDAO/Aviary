@@ -34,8 +34,8 @@ class BodyToWindAxesTestCase(unittest.TestCase):
         f_x_expected = -1200.0 + 5000.0 * np.cos(alpha)
         f_z_expected = -15000.0 - 5000.0 * np.sin(alpha)
 
-        assert_near_equal(prob.get_val(Dynamic.Wind.F_X_WIND, units='lbf')[0], f_x_expected)
-        assert_near_equal(prob.get_val(Dynamic.Wind.F_Z_WIND, units='lbf')[0], f_z_expected)
+        assert_near_equal(prob.get_val(Dynamic.Vehicle.F_X_WIND, units='lbf')[0], f_x_expected)
+        assert_near_equal(prob.get_val(Dynamic.Vehicle.F_Z_WIND, units='lbf')[0], f_z_expected)
 
         partials = prob.check_partials(method='cs', out_stream=None)
         assert_check_partials(partials, atol=1e-10, rtol=1e-10)

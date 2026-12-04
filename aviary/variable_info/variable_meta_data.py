@@ -7613,7 +7613,7 @@ add_meta_data(
 )
 
 add_meta_data(
-    Dynamic.Wind.F_X_WIND,
+    Dynamic.Vehicle.F_X_WIND,
     meta_data=_MetaData,
     historical_name={
         'GASP': None,
@@ -7625,7 +7625,7 @@ add_meta_data(
 )
 
 add_meta_data(
-    Dynamic.Wind.F_Z_WIND,
+    Dynamic.Vehicle.F_Z_WIND,
     meta_data=_MetaData,
     historical_name={
         'GASP': None,

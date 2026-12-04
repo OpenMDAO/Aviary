@@ -67,13 +67,13 @@ def _setup_acceleration_outputs(component: om.ExplicitComponent):
 def _setup_load_outputs(component: om.ExplicitComponent):
     """Declare the generic force variables."""
     component.add_output(
-        Dynamic.Wind.F_X_WIND,
+        Dynamic.Vehicle.F_X_WIND,
         shape=_NODES,
         units='lbf',
         desc='Non-gravitational applied force in the direction of velocity',
     )
     component.add_output(
-        Dynamic.Wind.F_Z_WIND,
+        Dynamic.Vehicle.F_Z_WIND,
         shape=_NODES,
         units='lbf',
         desc='Non-gravitational applied force perpendicular to velocity',
@@ -133,8 +133,8 @@ class TestWindAxisEoM(unittest.TestCase):
             add_aviary_input(self, Dynamic.Vehicle.MASS, units='slug', shape_by_conn=True)
 
         def compute(self, inputs, outputs, discrete_inputs=None, discrete_outputs=None):
-            outputs[Dynamic.Wind.F_X_WIND] = 0
-            outputs[Dynamic.Wind.F_Z_WIND] = -grav_english * inputs[Dynamic.Vehicle.MASS]
+            outputs[Dynamic.Vehicle.F_X_WIND] = 0
+            outputs[Dynamic.Vehicle.F_Z_WIND] = -grav_english * inputs[Dynamic.Vehicle.MASS]
 
     class _ParabolicPosition(_Trajectory):
         """Compute a parabolic trajectory's position."""
@@ -196,8 +196,8 @@ class TestWindAxisEoM(unittest.TestCase):
             _setup_load_outputs(self)
 
         def compute(self, inputs, outputs, discrete_inputs=None, discrete_outputs=None):
-            outputs[Dynamic.Wind.F_X_WIND] = 0
-            outputs[Dynamic.Wind.F_Z_WIND] = 0
+            outputs[Dynamic.Vehicle.F_X_WIND] = 0
+            outputs[Dynamic.Vehicle.F_Z_WIND] = 0
 
     class _UnacceleratedPosition(_Trajectory):
         def setup(self):
@@ -227,16 +227,16 @@ class TestWindAxisEoM(unittest.TestCase):
     class _UnacceleratedLoads(_Trajectory):
         def setup(self):
             super().setup()
-            self.add_output(Dynamic.Wind.F_X_WIND, shape=_NODES, units='lbf')
-            self.add_output(Dynamic.Wind.F_Z_WIND, shape=_NODES, units='lbf')
+            self.add_output(Dynamic.Vehicle.F_X_WIND, shape=_NODES, units='lbf')
+            self.add_output(Dynamic.Vehicle.F_Z_WIND, shape=_NODES, units='lbf')
             self.add_input(Dynamic.Vehicle.MASS, units='slug', shape_by_conn=True)
             self.add_input(Dynamic.Mission.FLIGHT_PATH_ANGLE, units='rad', shape_by_conn=True)
 
         def compute(self, inputs, outputs, discrete_inputs=None, discrete_outputs=None):
             sin_gamma = np.sin(inputs[Dynamic.Mission.FLIGHT_PATH_ANGLE])
-            outputs[Dynamic.Wind.F_X_WIND] = inputs[Dynamic.Vehicle.MASS] * grav_english * sin_gamma
+            outputs[Dynamic.Vehicle.F_X_WIND] = inputs[Dynamic.Vehicle.MASS] * grav_english * sin_gamma
             cos_gamma = np.cos(inputs[Dynamic.Mission.FLIGHT_PATH_ANGLE])
-            outputs[Dynamic.Wind.F_Z_WIND] = (
+            outputs[Dynamic.Vehicle.F_Z_WIND] = (
                 -inputs[Dynamic.Vehicle.MASS] * grav_english * cos_gamma
             )
 
@@ -316,8 +316,8 @@ class TestWindAxisEoM(unittest.TestCase):
             )
             cos_gamma = np.cos(inputs[Dynamic.Mission.FLIGHT_PATH_ANGLE])
             sin_gamma = np.sin(inputs[Dynamic.Mission.FLIGHT_PATH_ANGLE])
-            outputs[Dynamic.Wind.F_X_WIND] = force_horizontal * cos_gamma
-            outputs[Dynamic.Wind.F_Z_WIND] = force_horizontal * sin_gamma
+            outputs[Dynamic.Vehicle.F_X_WIND] = force_horizontal * cos_gamma
+            outputs[Dynamic.Vehicle.F_Z_WIND] = force_horizontal * sin_gamma
 
     class _RealisticPosition(om.IndepVarComp):
         """These are from test_climb_cruise_phases at 5030d7438."""
@@ -492,8 +492,8 @@ class TestWindAxisEoM(unittest.TestCase):
         ]
 
         def setup(self):
-            self.add_output(Dynamic.Wind.F_X_WIND, val=np.array(self._F_X_WIND), units='lbf')
-            self.add_output(Dynamic.Wind.F_Z_WIND, val=np.array(self._F_Z_WIND), units='lbf')
+            self.add_output(Dynamic.Vehicle.F_X_WIND, val=np.array(self._F_X_WIND), units='lbf')
+            self.add_output(Dynamic.Vehicle.F_Z_WIND, val=np.array(self._F_Z_WIND), units='lbf')
 
     class _RealisticMass(om.IndepVarComp):
         """These are from test_climb_cruise_phases at 5030d7438."""
