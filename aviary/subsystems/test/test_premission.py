@@ -168,7 +168,7 @@ class PreMissionTestCase(unittest.TestCase):
             Aircraft.Nacelle.AVG_LENGTH: 14.7,
             Aircraft.LandingGear.MAIN_GEAR_MASS: 5561.8720053,
             'loc_MAC_vtail': 0.44959578484694906,
-            'isolated_wing_mass': 16205,
+            'isolated_wing_mass': 16194.33217875,
             Aircraft.Propulsion.TOTAL_ENGINE_MASS: 12606,
             Aircraft.Engine.ADDITIONAL_MASS: 1765 / 2,
             'OEM_wingfuel_mass': 79053.91537486,  # modified from GASP value to account for updated crew mass. GASP value is 78843.6

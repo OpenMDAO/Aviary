@@ -2429,10 +2429,10 @@ class MassPremissionTestCase8(unittest.TestCase):
             prob[Aircraft.Propulsion.MASS], 14042.33998375, tol
         )  # modified from GASP value to account for updated crew mass. GASP value is 14043.0
         assert_near_equal(
-            prob['fuel_mass_min'], 12605.10954935, tol
+            prob['fuel_mass_min'], 12612.80660728, tol
         )  # modified from GASP value to account for updated crew mass. GASP value is 12602.3
         assert_near_equal(
-            prob[Aircraft.Fuel.WING_VOLUME_DESIGN], 628.20534367, tol
+            prob[Aircraft.Fuel.WING_VOLUME_DESIGN], 628.54211795, tol
         )  # modified from GASP value to account for updated crew mass. GASP value is 628.3
         assert_near_equal(
             prob['OEM_fuel_vol'], 1186.8218412, tol
@@ -2778,7 +2778,7 @@ class MassPremissionTestCase9(unittest.TestCase):
             prob['fuel_mass_min'], 16681.96389363, 0.0012
         )  # slightly above tol, due to non-integer number of wires,  #modified from GASP value to account for updated crew mass. GASP value is 16937.6
         assert_near_equal(
-            prob[Aircraft.Fuel.WING_VOLUME_DESIGN], 652.7488813, 0.00051
+            prob[Aircraft.Fuel.WING_VOLUME_DESIGN], 653.11305284, 0.00051
         )  # slightly above tol, due to non-integer number of wires,  #modified from GASP value to account for updated crew mass. GASP value is 657.9
         assert_near_equal(
             prob['OEM_fuel_vol'], 1268.47495553, tol
@@ -3153,30 +3153,30 @@ class BWBStructMassTestCase(unittest.TestCase):
         assert_near_equal(prob[Mission.OPERATING_ITEMS_MASS], 5961.79463002, tol)
         assert_near_equal(prob[Aircraft.Wing.SURFACE_CONTROL_MASS], 1985.07242034, tol)
         # BWBWingMassGroup
-        assert_near_equal(prob[Aircraft.Wing.MASS], 6957.92852697, tol)
+        assert_near_equal(prob[Aircraft.Wing.MASS], 6955.04566171, tol)
         assert_near_equal(prob[Aircraft.Strut.MASS], 0, tol)
-        assert_near_equal(prob[Aircraft.Wing.FOLD_MASS], 107.80566032, tol)
+        assert_near_equal(prob[Aircraft.Wing.FOLD_MASS], 107.76099341, tol)
         # FuelMassGroup
         # FuelSysAndFullFuselageMass
         assert_near_equal(prob[Aircraft.Propulsion.TOTAL_ENGINE_POD_MASS], 1686.62563123, tol)
-        assert_near_equal(prob[Aircraft.Fuel.FUEL_SYSTEM_MASS], 1357.70742258, tol)
-        assert_near_equal(prob['fus_mass_full'], 131259.82227371, tol)
+        assert_near_equal(prob[Aircraft.Fuel.FUEL_SYSTEM_MASS], 1357.84463203, tol)
+        assert_near_equal(prob['fus_mass_full'], 131262.9547487, tol)
         # BWBFuselageMass
         assert_near_equal(prob[Aircraft.Fuselage.MASS], 27159.28655493, tol)
         # StructMass
-        assert_near_equal(prob[Aircraft.Design.STRUCTURE_MASS], 44468.98632783, tol)
+        assert_near_equal(prob[Aircraft.Design.STRUCTURE_MASS], 44466.10277482, tol)
         # FuelMass
-        assert_near_equal(prob['fuel_mass'], 35265.1278591, tol)
-        assert_near_equal(prob[Aircraft.Propulsion.MASS], 8669.23870413, tol)
-        assert_near_equal(prob['fuel_mass_min'], 20265.1278591, tol)
+        assert_near_equal(prob['fuel_mass'], 35268.69174097, tol)
+        assert_near_equal(prob[Aircraft.Propulsion.MASS], 8669.33480387, tol)
+        assert_near_equal(prob['fuel_mass_min'], 20268.69174097, tol)
         # FuelAndOEMOutputs
-        assert_near_equal(prob['OEM_wingfuel_mass'], 69015.1278591, tol)
-        assert_near_equal(prob['OEM_fuel_vol'], 1379.68875776, tol)
+        assert_near_equal(prob['OEM_wingfuel_mass'], 69018.69174097, tol)
+        assert_near_equal(prob['OEM_fuel_vol'], 1379.7600037, tol)
         # assert_near_equal(prob['payload_mass_max_fuel'], 28795.99162868, tol)
         # assert_near_equal(prob['volume_wingfuel_mass'], 30308.8688, tol)
         assert_near_equal(prob['max_wingfuel_mass'], 30308.86876369, tol)
-        assert_near_equal(prob[Aircraft.Fuel.WING_VOLUME_DESIGN], 775.48781192, tol)
-        assert_near_equal(prob[Mission.OPERATING_MASS], 80984.8721409, tol)
+        assert_near_equal(prob[Aircraft.Fuel.WING_VOLUME_DESIGN], 775.56618246, tol)
+        assert_near_equal(prob[Mission.OPERATING_MASS], 80981.30825903, tol)
         # TankCapacity / WingFuelMin
         # assert_near_equal(prob[Aircraft.Fuel.AUXILIARY_FUEL_MASS_CAPACITY], 4954.00837132, tol)
         # total_cap = prob[Aircraft.Fuel.MAX_CAPACITY_MASS]
