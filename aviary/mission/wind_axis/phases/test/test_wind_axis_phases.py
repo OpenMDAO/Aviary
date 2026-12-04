@@ -102,7 +102,7 @@ class TestWindAxisPhases(unittest.TestCase):
             }
         }
 
-    @require_pyoptsparse(optimizer='SNOPT')
+    @require_pyoptsparse(optimizer='IPOPT')
     def test_climb_phase(self):
         """Climb-like phase test (WindAxisPhase with no_descent=True, in place of
         olympus's ClimbPhase).
@@ -194,15 +194,13 @@ class TestWindAxisPhases(unittest.TestCase):
 
         # Optimizer Definition
         driver = self.prob.driver = om.pyOptSparseDriver()
-        driver.options['optimizer'] = 'SNOPT'
-        driver.opt_settings.setdefault('iSumm', 6)
-        driver.opt_settings.setdefault('iPrint', 9)
-        # driver.opt_settings['max_iter'] = 42
-        # driver.opt_settings['tol'] = 1e-6
-        # driver.opt_settings['print_level'] = 5
-        # driver.opt_settings['mu_strategy'] = 'adaptive'
-        # driver.opt_settings['nlp_scaling_method'] = 'gradient-based'
-        # driver.opt_settings['alpha_for_y'] = 'safer-min-dual-infeas'
+        driver.options['optimizer'] = 'IPOPT'
+        driver.opt_settings['max_iter'] = 42
+        driver.opt_settings['tol'] = 1e-6
+        driver.opt_settings['print_level'] = 5
+        driver.opt_settings['mu_strategy'] = 'adaptive'
+        driver.opt_settings['nlp_scaling_method'] = 'gradient-based'
+        driver.opt_settings['alpha_for_y'] = 'safer-min-dual-infeas'
 
         # Constraint Definitions
         prob.model.add_constraint(
@@ -265,805 +263,455 @@ class TestWindAxisPhases(unittest.TestCase):
         return self.prob
 
 
-    # @require_pyoptsparse(optimizer='SNOPT')
-    # def test_climb_cruise_phases(self):
-    #     """Climb+cruise phases test (WindAxisPhase with no_descent=True for the
-    #     climb-like leg, in place of olympus's ClimbPhase, and a plain
-    #     WindAxisPhase for the cruise-like leg, in place of olympus's
-    #     CruisePhase).
-    #     """
+    @require_pyoptsparse(optimizer='IPOPT')
+    def test_climb_cruise_phases(self):
+        """Climb+cruise phases test (WindAxisPhase with no_descent=True for the
+        climb-like leg, in place of olympus's ClimbPhase, and a plain
+        WindAxisPhase for the cruise-like leg, in place of olympus's
+        CruisePhase).
+        """
 
-    #     # Phase Configuration
-    #     num_segments_climb = 5
-    #     num_segments_cruise = 5
+        # Phase Configuration
+        num_segments_climb = 5
+        num_segments_cruise = 5
 
-    #     # Create Phase Transcriptions
-    #     transcription_climb = dm.Radau(
-    #         num_segments=num_segments_climb,
-    #         order=3,
-    #         compressed=True,
-    #     )
-    #     transcription_cruise = dm.Radau(num_segments=num_segments_cruise, order=3, compressed=True)
+        # Create Phase Transcriptions
+        transcription_climb = dm.Radau(
+            num_segments=num_segments_climb,
+            order=3,
+            compressed=True,
+        )
+        transcription_cruise = dm.Radau(num_segments=num_segments_cruise, order=3, compressed=True)
 
-    #     # Create phase
-    #     climb_builder = WindAxisPhase(
-    #         'test_climb',
-    #         subsystems=self.default_mission_subsystems,
-    #         subsystem_options=self.default_subsystem_options,
-    #         transcription=transcription_climb,
-    #         user_options=(
-    #             {
-    #                 'altitude_ref': (self.alt_f_climb, 'm'),
-    #                 'altitude_bounds': ((0, 50000), 'm'),
-    #                 'flight_path_angle_bounds': ((-90.0, 90.0), 'deg'),
-    #                 'flight_path_angle_ref': (57.2958, 'deg'),
-    #                 'velocity_ref': (500.0, 'kn'),
-    #                 'velocity_bounds': ((0, 1000), 'kn'),
-    #                 'distance_bounds': ((0, 10000), 'NM'),
-    #                 'distance_ref': (100, 'NM'),
-    #                 'mass_bounds': ((0, 100000), 'kg'),
-    #                 'mass_ref': (self.mass_i_climb, 'kg'),
-    #                 'angle_of_attack_bounds': ((-5, 25), 'deg'),
-    #                 'no_descent': (True, 'unitless'),
-    #             }
-    #         ),
-    #     )
-    #     cruise_builder = WindAxisPhase(
-    #         'test_cruise',
-    #         subsystems=self.default_mission_subsystems,
-    #         subsystem_options=self.default_subsystem_options,
-    #         transcription=transcription_cruise,
-    #         user_options=(
-    #             {
-    #                 'altitude_ref': (self.alt_f_climb, 'm'),
-    #                 'altitude_bounds': ((0, 50000), 'm'),
-    #                 'velocity_ref': (500.0, 'kn'),
-    #                 'velocity_bounds': ((0, 1000), 'kn'),
-    #                 'distance_bounds': ((0, 10000), 'NM'),
-    #                 'distance_ref': (100, 'NM'),
-    #                 'mass_ref': (self.mass_i_climb, 'kg'),
-    #                 'mass_bounds': ((0, 100000), 'kg'),
-    #                 'flight_path_angle_bounds': ((-90, 90), 'deg'),
-    #                 'flight_path_angle_ref': (57.2958, 'deg'),
-    #                 'angle_of_attack_bounds': ((-1, 7), 'deg'),
-    #             }
-    #         ),
-    #     )
+        # Create phase
+        climb_builder = WindAxisPhase(
+            'test_climb',
+            subsystems=self.default_mission_subsystems,
+            subsystem_options=self.default_subsystem_options,
+            transcription=transcription_climb,
+            user_options=(
+                {
+                    'altitude_ref': (self.alt_f_climb, 'm'),
+                    'altitude_bounds': ((0, 50000), 'm'),
+                    'flight_path_angle_bounds': ((-90.0, 90.0), 'deg'),
+                    'flight_path_angle_ref': (57.2958, 'deg'),
+                    'velocity_ref': (500.0, 'kn'),
+                    'velocity_bounds': ((0, 1000), 'kn'),
+                    'distance_bounds': ((0, 10000), 'NM'),
+                    'distance_ref': (100, 'NM'),
+                    'mass_bounds': ((0, 100000), 'kg'),
+                    'mass_ref': (self.mass_i_climb, 'kg'),
+                    'angle_of_attack_bounds': ((-5, 25), 'deg'),
+                    'no_descent': (True, 'unitless'),
+                }
+            ),
+        )
+        cruise_builder = WindAxisPhase(
+            'test_cruise',
+            subsystems=self.default_mission_subsystems,
+            subsystem_options=self.default_subsystem_options,
+            transcription=transcription_cruise,
+            user_options=(
+                {
+                    'altitude_ref': (self.alt_f_climb, 'm'),
+                    'altitude_bounds': ((0, 50000), 'm'),
+                    'velocity_ref': (500.0, 'kn'),
+                    'velocity_bounds': ((0, 1000), 'kn'),
+                    'distance_bounds': ((0, 10000), 'NM'),
+                    'distance_ref': (100, 'NM'),
+                    'mass_ref': (self.mass_i_climb, 'kg'),
+                    'mass_bounds': ((0, 100000), 'kg'),
+                    'flight_path_angle_bounds': ((-90, 90), 'deg'),
+                    'flight_path_angle_ref': (57.2958, 'deg'),
+                    'angle_of_attack_bounds': ((-1, 7), 'deg'),
+                }
+            ),
+        )
 
-    #     ## Build Phases
-    #     # Create a dymos phase object from the phasebuilderbase object
-    #     self.climb = climb = climb_builder.build_phase(self.aviary_options)
-    #     self.cruise = cruise = cruise_builder.build_phase(self.aviary_options)
+        ## Build Phases
+        # Create a dymos phase object from the phasebuilderbase object
+        self.climb = climb = climb_builder.build_phase(self.aviary_options)
+        self.cruise = cruise = cruise_builder.build_phase(self.aviary_options)
 
-    #     # Apply boundary constraints
-    #     climb.set_state_options(Dynamic.Vehicle.MASS, fix_initial=True)
-    #     climb.set_state_options(Dynamic.Mission.DISTANCE, fix_initial=True)
-    #     climb.set_state_options(Dynamic.Mission.ALTITUDE, fix_initial=True)
-    #     cruise.set_state_options('mass', fix_initial=False, input_initial=False)
-    #     cruise.set_state_options('distance', fix_initial=False, input_initial=False)
-    #     cruise.set_state_options(Dynamic.Mission.VELOCITY, fix_initial=False, fix_final=True)
-    #     cruise.set_state_options(Dynamic.Mission.ALTITUDE, fix_initial=False, fix_final=True)
-    #     cruise.set_state_options(
-    #         Dynamic.Mission.FLIGHT_PATH_ANGLE, fix_initial=False, fix_final=True
-    #     )
+        # Apply boundary constraints
+        climb.set_state_options(Dynamic.Vehicle.MASS, fix_initial=True)
+        climb.set_state_options(Dynamic.Mission.DISTANCE, fix_initial=True)
+        climb.set_state_options(Dynamic.Mission.ALTITUDE, fix_initial=True)
+        cruise.set_state_options('mass', fix_initial=False, input_initial=False)
+        cruise.set_state_options('distance', fix_initial=False, input_initial=False)
+        cruise.set_state_options(Dynamic.Mission.VELOCITY, fix_initial=False, fix_final=True)
+        cruise.set_state_options(Dynamic.Mission.ALTITUDE, fix_initial=False, fix_final=True)
+        cruise.set_state_options(
+            Dynamic.Mission.FLIGHT_PATH_ANGLE, fix_initial=False, fix_final=True
+        )
 
-    #     # Define time options
-    #     climb.set_time_options(
-    #         fix_initial=True,
-    #         fix_duration=False,
-    #         units='s',
-    #         duration_bounds=(self.t_i_climb, self.t_f_climb),
-    #         duration_ref=self.t_duration_climb,
-    #     )
-    #     cruise.set_time_options(
-    #         fix_initial=False,
-    #         fix_duration=False,
-    #         units='s',
-    #         duration_bounds=(self.t_duration_cruise * 0.15, self.t_duration_cruise),
-    #         duration_ref=self.t_duration_cruise,
-    #         initial_bounds=(self.t_duration_climb * 0.25, self.t_duration_climb * 2),
-    #     )
+        # Define time options
+        climb.set_time_options(
+            fix_initial=True,
+            fix_duration=False,
+            units='s',
+            duration_bounds=(self.t_i_climb, self.t_f_climb),
+            duration_ref=self.t_duration_climb,
+        )
+        cruise.set_time_options(
+            fix_initial=False,
+            fix_duration=False,
+            units='s',
+            duration_bounds=(self.t_duration_cruise * 0.15, self.t_duration_cruise),
+            duration_ref=self.t_duration_cruise,
+            initial_bounds=(self.t_duration_climb * 0.25, self.t_duration_climb * 2),
+        )
 
-    #     # Add Phases to trajectory
-    #     self.traj.add_phase('climb', climb)
-    #     self.traj.add_phase('cruise', cruise)
+        # Add Phases to trajectory
+        self.traj.add_phase('climb', climb)
+        self.traj.add_phase('cruise', cruise)
 
-    #     # Link Phases
-    #     strong_couple = True
-    #     phases = ['climb', 'cruise']
-    #     self.traj.link_phases(
-    #         phases,
-    #         [
-    #             'time',
-    #             av.Dynamic.Vehicle.MASS,
-    #             av.Dynamic.Mission.DISTANCE,
-    #             Dynamic.Mission.ALTITUDE,
-    #             Dynamic.Mission.FLIGHT_PATH_ANGLE,
-    #             Dynamic.Mission.VELOCITY,
-    #         ],
-    #         connected=strong_couple,
-    #     )
-    #     self.traj.link_phases(
-    #         phases, [av.Dynamic.Vehicle.ANGLE_OF_ATTACK, av.Dynamic.Vehicle.Propulsion.THROTTLE]
-    #     )
-    #     self.climb.set_control_options(av.Dynamic.Vehicle.ANGLE_OF_ATTACK, rate_continuity=False)
-    #     self.climb.set_control_options(
-    #         av.Dynamic.Vehicle.Propulsion.THROTTLE, rate_continuity=False
-    #     )
-    #     self.cruise.set_control_options(av.Dynamic.Vehicle.ANGLE_OF_ATTACK, rate_continuity=False)
-    #     self.cruise.set_control_options(
-    #         av.Dynamic.Vehicle.Propulsion.THROTTLE, rate_continuity=False
-    #     )
+        # Link Phases
+        strong_couple = True
+        phases = ['climb', 'cruise']
+        self.traj.link_phases(
+            phases,
+            [
+                'time',
+                av.Dynamic.Vehicle.MASS,
+                av.Dynamic.Mission.DISTANCE,
+                Dynamic.Mission.ALTITUDE,
+                Dynamic.Mission.FLIGHT_PATH_ANGLE,
+                Dynamic.Mission.VELOCITY,
+            ],
+            connected=strong_couple,
+        )
+        self.traj.link_phases(
+            phases, [av.Dynamic.Vehicle.ANGLE_OF_ATTACK, av.Dynamic.Vehicle.Propulsion.THROTTLE]
+        )
+        self.climb.set_control_options(av.Dynamic.Vehicle.ANGLE_OF_ATTACK, rate_continuity=False)
+        self.climb.set_control_options(
+            av.Dynamic.Vehicle.Propulsion.THROTTLE, rate_continuity=False
+        )
+        self.cruise.set_control_options(av.Dynamic.Vehicle.ANGLE_OF_ATTACK, rate_continuity=False)
+        self.cruise.set_control_options(
+            av.Dynamic.Vehicle.Propulsion.THROTTLE, rate_continuity=False
+        )
 
-    #     self.climb.add_parameter(
-    #         Aircraft.Wing.AREA,
-    #         val=1370,
-    #         units='ft**2',
-    #     )
+        self.climb.add_parameter(
+            Aircraft.Wing.AREA,
+            val=1370,
+            units='ft**2',
+        )
 
-    #     self.cruise.add_parameter(
-    #         Aircraft.Wing.AREA,
-    #         val=1370,
-    #         units='ft**2',
-    #     )
+        self.cruise.add_parameter(
+            Aircraft.Wing.AREA,
+            val=1370,
+            units='ft**2',
+        )
 
-    #     # Objective Function
-    #     self.prob.model.add_objective(
-    #         f'traj.cruise.states:{Dynamic.Vehicle.MASS}',
-    #         index=-1,
-    #         ref=-2e5,
-    #     )
+        # Objective Function
+        self.prob.model.add_objective(
+            f'traj.cruise.states:{Dynamic.Vehicle.MASS}',
+            index=-1,
+            ref=-2e5,
+        )
 
-    #     aviary_options = self.aviary_options
-    #     prob = self.prob
-    #     # Configure problem name
-    #     prob.options['work_dir'] = 'test_climb_cruise_phase_' + self.time_stamp + '_out'
+        aviary_options = self.aviary_options
+        prob = self.prob
+        # Configure problem name
+        prob.options['work_dir'] = 'test_climb_cruise_phase_' + self.time_stamp + '_out'
 
-    #     for default_subsys in self.default_mission_subsystems:
-    #         subsystem_options = self.default_subsystem_options.get(default_subsys.name, {})
-    #         params = default_subsys.get_parameters(
-    #             aviary_inputs=aviary_options, subsystem_options=subsystem_options
-    #         )
+        for default_subsys in self.default_mission_subsystems:
+            subsystem_options = self.default_subsystem_options.get(default_subsys.name, {})
+            params = default_subsys.get_parameters(
+                aviary_inputs=aviary_options, subsystem_options=subsystem_options
+            )
 
-    #     self.traj = setup_trajectory_params(
-    #         prob.model, self.traj, aviary_options
-    #     )
+        self.traj = setup_trajectory_params(
+            prob.model, self.traj, aviary_options
+        )
 
-    #     # Optimizer Definition
-    #     driver = self.prob.driver = om.pyOptSparseDriver()
-    #     driver.options['optimizer'] = 'SNOPT'
-    #     # driver.opt_settings['max_iter'] = 30000
-    #     # driver.opt_settings['tol'] = 1e-6
-    #     # driver.opt_settings['print_level'] = 5
-    #     # driver.opt_settings['mu_strategy'] = 'adaptive'
+        # Optimizer Definition
+        driver = self.prob.driver = om.pyOptSparseDriver()
+        driver.options['optimizer'] = 'IPOPT'
+        driver.opt_settings['max_iter'] = 30000
+        driver.opt_settings['tol'] = 1e-6
+        driver.opt_settings['print_level'] = 5
+        driver.opt_settings['mu_strategy'] = 'adaptive'
 
-    #     # Constraint Definitions
-    #     prob.model.add_constraint(
-    #         'traj.climb.timeseries.dynamic_pressure', upper=225.0, units='lbf/ft**2', ref=250.0
-    #     )
-    #     climb.add_path_constraint(
-    #         Dynamic.Mission.ALTITUDE,
-    #         lower=self.alt_i_climb - 5,
-    #         upper=self.alt_f_climb * 1.1,
-    #         units='m',
-    #     )
-    #     climb.add_boundary_constraint(Dynamic.Mission.DISTANCE, loc='final', upper=150, units='NM')
-    #     climb.add_path_constraint(
-    #         Dynamic.Mission.FLIGHT_PATH_ANGLE, lower=-5.0, upper=25.0, units='deg'
-    #     )
-    #     climb.add_path_constraint(Dynamic.Mission.VELOCITY, lower=250, upper=500, units='kn')
-    #     cruise.add_path_constraint(
-    #         Dynamic.Mission.ALTITUDE,
-    #         lower=self.alt_f_climb * 0.9,
-    #         upper=self.alt_f_climb * 1.1,
-    #         units='m',
-    #     )
-    #     cruise.add_boundary_constraint(Dynamic.Mission.DISTANCE, loc='final', lower=250, units='NM')
-    #     cruise.add_path_constraint(
-    #         Dynamic.Mission.FLIGHT_PATH_ANGLE, lower=-5.0, upper=25.0, units='deg'
-    #     )
-    #     cruise.add_path_constraint(Dynamic.Mission.VELOCITY, lower=400, upper=500, units='kn')
+        # Constraint Definitions
+        prob.model.add_constraint(
+            'traj.climb.timeseries.dynamic_pressure', upper=225.0, units='lbf/ft**2', ref=250.0
+        )
+        climb.add_path_constraint(
+            Dynamic.Mission.ALTITUDE,
+            lower=self.alt_i_climb - 5,
+            upper=self.alt_f_climb * 1.1,
+            units='m',
+        )
+        climb.add_boundary_constraint(Dynamic.Mission.DISTANCE, loc='final', upper=150, units='NM')
+        climb.add_path_constraint(
+            Dynamic.Mission.FLIGHT_PATH_ANGLE, lower=-5.0, upper=25.0, units='deg'
+        )
+        climb.add_path_constraint(Dynamic.Mission.VELOCITY, lower=250, upper=500, units='kn')
+        cruise.add_path_constraint(
+            Dynamic.Mission.ALTITUDE,
+            lower=self.alt_f_climb * 0.9,
+            upper=self.alt_f_climb * 1.1,
+            units='m',
+        )
+        cruise.add_boundary_constraint(Dynamic.Mission.DISTANCE, loc='final', lower=250, units='NM')
+        cruise.add_path_constraint(
+            Dynamic.Mission.FLIGHT_PATH_ANGLE, lower=-5.0, upper=25.0, units='deg'
+        )
+        cruise.add_path_constraint(Dynamic.Mission.VELOCITY, lower=400, upper=500, units='kn')
 
-    #     # Problem Setup
-    #     setup_model_options(prob, aviary_options, engine_models=self.engines)
-    #     prob.setup(force_alloc_complex=True)
+        # Problem Setup
+        setup_model_options(prob, aviary_options, engine_models=self.engines)
+        prob.setup(force_alloc_complex=True)
 
-    #     # Initialize ODE
-    #     prob.set_val('traj.climb.t_initial', 0.0, units='s')
-    #     prob.set_val('traj.climb.t_duration', self.t_duration_climb, units='s')
-    #     prob.set_val(
-    #         'traj.climb.states:mass',
-    #         self.climb.interp(Dynamic.Vehicle.MASS, ys=[self.mass_i_climb, self.mass_f_climb]),
-    #         units='kg',
-    #     )
-    #     prob.set_val(
-    #         'traj.climb.states:distance',
-    #         self.climb.interp(
-    #             Dynamic.Mission.DISTANCE, ys=[self.distance_i_climb, self.distance_f_climb]
-    #         ),
-    #         units='m',
-    #     )
-    #     prob.set_val(
-    #         'traj.climb.states:altitude',
-    #         self.climb.interp(Dynamic.Mission.ALTITUDE, ys=[self.alt_i_climb, self.alt_f_climb]),
-    #         units='m',
-    #     )
-    #     prob.set_val(
-    #         'traj.climb.states:velocity',
-    #         self.climb.interp(Dynamic.Mission.VELOCITY, ys=[275.0, 450.0]),
-    #         units='knot',
-    #     )
-    #     prob.set_val(
-    #         'traj.climb.states:flight_path_angle',
-    #         self.climb.interp(Dynamic.Mission.FLIGHT_PATH_ANGLE, ys=[5.0, 0.0]),
-    #         units='deg',
-    #     )
-    #     prob.set_val(
-    #         'traj.climb.controls:angle_of_attack',
-    #         self.climb.interp(Dynamic.Vehicle.ANGLE_OF_ATTACK, ys=[8.0, 4.0]),
-    #         units='deg',
-    #     )
-    #     prob.set_val(
-    #         'traj.climb.controls:throttle',
-    #         self.climb.interp(Dynamic.Vehicle.Propulsion.THROTTLE, ys=[1.0, 1.0]),
-    #         units='unitless',
-    #     )
-    #     # Initialize Cruise ODE
-    #     prob.set_val('traj.cruise.t_initial', self.t_duration_climb, units='s')
-    #     prob.set_val('traj.cruise.t_duration', self.t_duration_cruise, units='s')
-    #     prob.set_val(
-    #         'traj.cruise.states:mass',
-    #         self.cruise.interp(Dynamic.Vehicle.MASS, ys=[self.mass_f_climb, self.mass_f_cruise]),
-    #         units='kg',
-    #     )
-    #     prob.set_val(
-    #         'traj.cruise.states:distance',
-    #         self.cruise.interp(
-    #             Dynamic.Mission.DISTANCE, ys=[self.distance_f_climb, self.distance_f_climb * 2]
-    #         ),
-    #         units='m',
-    #     )
-    #     prob.set_val(
-    #         'traj.cruise.states:altitude',
-    #         self.cruise.interp(Dynamic.Mission.ALTITUDE, ys=[self.alt_f_climb, self.alt_f_climb]),
-    #         units='m',
-    #     )
-    #     prob.set_val(
-    #         'traj.cruise.states:velocity',
-    #         self.cruise.interp(Dynamic.Mission.VELOCITY, ys=[450.0, 450.0]),
-    #         units='knot',
-    #     )
-    #     prob.set_val(
-    #         'traj.cruise.states:flight_path_angle',
-    #         self.cruise.interp(Dynamic.Mission.FLIGHT_PATH_ANGLE, ys=[0, 0]),
-    #         units='deg',
-    #     )
-    #     prob.set_val(
-    #         'traj.cruise.controls:angle_of_attack',
-    #         self.cruise.interp(Dynamic.Vehicle.ANGLE_OF_ATTACK, ys=[1.0, 1.0]),
-    #         units='deg',
-    #     )
-    #     prob.set_val(
-    #         'traj.cruise.controls:throttle',
-    #         self.cruise.interp(Dynamic.Vehicle.Propulsion.THROTTLE, ys=[1.0, 1.0]),
-    #         units='unitless',
-    #     )
+        # Initialize ODE
+        prob.set_val('traj.climb.t_initial', 0.0, units='s')
+        prob.set_val('traj.climb.t_duration', self.t_duration_climb, units='s')
+        prob.set_val(
+            'traj.climb.states:mass',
+            self.climb.interp(Dynamic.Vehicle.MASS, ys=[self.mass_i_climb, self.mass_f_climb]),
+            units='kg',
+        )
+        prob.set_val(
+            'traj.climb.states:distance',
+            self.climb.interp(
+                Dynamic.Mission.DISTANCE, ys=[self.distance_i_climb, self.distance_f_climb]
+            ),
+            units='m',
+        )
+        prob.set_val(
+            'traj.climb.states:altitude',
+            self.climb.interp(Dynamic.Mission.ALTITUDE, ys=[self.alt_i_climb, self.alt_f_climb]),
+            units='m',
+        )
+        prob.set_val(
+            'traj.climb.states:velocity',
+            self.climb.interp(Dynamic.Mission.VELOCITY, ys=[275.0, 450.0]),
+            units='knot',
+        )
+        prob.set_val(
+            'traj.climb.states:flight_path_angle',
+            self.climb.interp(Dynamic.Mission.FLIGHT_PATH_ANGLE, ys=[5.0, 0.0]),
+            units='deg',
+        )
+        prob.set_val(
+            'traj.climb.controls:angle_of_attack',
+            self.climb.interp(Dynamic.Vehicle.ANGLE_OF_ATTACK, ys=[8.0, 4.0]),
+            units='deg',
+        )
+        prob.set_val(
+            'traj.climb.controls:throttle',
+            self.climb.interp(Dynamic.Vehicle.Propulsion.THROTTLE, ys=[1.0, 1.0]),
+            units='unitless',
+        )
+        # Initialize Cruise ODE
+        prob.set_val('traj.cruise.t_initial', self.t_duration_climb, units='s')
+        prob.set_val('traj.cruise.t_duration', self.t_duration_cruise, units='s')
+        prob.set_val(
+            'traj.cruise.states:mass',
+            self.cruise.interp(Dynamic.Vehicle.MASS, ys=[self.mass_f_climb, self.mass_f_cruise]),
+            units='kg',
+        )
+        prob.set_val(
+            'traj.cruise.states:distance',
+            self.cruise.interp(
+                Dynamic.Mission.DISTANCE, ys=[self.distance_f_climb, self.distance_f_climb * 2]
+            ),
+            units='m',
+        )
+        prob.set_val(
+            'traj.cruise.states:altitude',
+            self.cruise.interp(Dynamic.Mission.ALTITUDE, ys=[self.alt_f_climb, self.alt_f_climb]),
+            units='m',
+        )
+        prob.set_val(
+            'traj.cruise.states:velocity',
+            self.cruise.interp(Dynamic.Mission.VELOCITY, ys=[450.0, 450.0]),
+            units='knot',
+        )
+        prob.set_val(
+            'traj.cruise.states:flight_path_angle',
+            self.cruise.interp(Dynamic.Mission.FLIGHT_PATH_ANGLE, ys=[0, 0]),
+            units='deg',
+        )
+        prob.set_val(
+            'traj.cruise.controls:angle_of_attack',
+            self.cruise.interp(Dynamic.Vehicle.ANGLE_OF_ATTACK, ys=[1.0, 1.0]),
+            units='deg',
+        )
+        prob.set_val(
+            'traj.cruise.controls:throttle',
+            self.cruise.interp(Dynamic.Vehicle.Propulsion.THROTTLE, ys=[1.0, 1.0]),
+            units='unitless',
+        )
 
-    #     # Run Optimizer
-    #     dm.run_problem(prob)
+        # Run Optimizer
+        dm.run_problem(prob)
 
-    #     prob.record('final')
-    #     prob.cleanup()
-    #     self.assertEqual(prob.driver.result['exit_status'], 'SUCCESS')
-    #     print(prob.get_val('traj.cruise.timeseries.mass', 'lbm')[-1])
-    #     return prob
+        prob.record('final')
+        prob.cleanup()
+        self.assertEqual(prob.driver.result['exit_status'], 'SUCCESS')
+        print(prob.get_val('traj.cruise.timeseries.mass', 'lbm')[-1])
+        return prob
 
 
-    # @require_pyoptsparse(optimizer='SNOPT')
-    # def test_descent(self):
-    #     """Descent-like phase test (WindAxisPhase with no_climb=True, in place of
-    #     olympus's DescentPhase).
-    #     """
-    #     # Phase Configuration
-    #     num_segments_descent = 10
-    #     descent_seg_ends, _ = dm.utils.lgl.lgl(num_segments_descent + 1)
+    @require_pyoptsparse(optimizer='IPOPT')
+    def test_descent(self):
+        """Descent-like phase test (WindAxisPhase with no_climb=True, in place of
+        olympus's DescentPhase).
+        """
+        # Phase Configuration
+        num_segments_descent = 10
+        descent_seg_ends, _ = dm.utils.lgl.lgl(num_segments_descent + 1)
 
-    #     # Create Phase Transcriptions
+        # Create Phase Transcriptions
 
-    #     transcription_descent = dm.Radau(
-    #         num_segments=num_segments_descent,
-    #         order=3,
-    #         compressed=True,
-    #         segment_ends=descent_seg_ends,
-    #     )
+        transcription_descent = dm.Radau(
+            num_segments=num_segments_descent,
+            order=3,
+            compressed=True,
+            segment_ends=descent_seg_ends,
+        )
 
-    #     # Create phase
+        # Create phase
 
-    #     descent_builder = WindAxisPhase(
-    #         'test_descent',
-    #         subsystems=self.default_mission_subsystems,
-    #         subsystem_options=self.default_subsystem_options,
-    #         transcription=transcription_descent,
-    #         user_options=(
-    #             {
-    #                 'altitude_ref': (self.alt_f_climb, 'm'),
-    #                 'altitude_initial': (self.alt_f_climb, 'm'),
-    #                 'altitude_final': (1, 'm'),
-    #                 'altitude_bounds': ((1, self.alt_f_climb), 'm'),
-    #                 'velocity_ref': (500.0, 'kn'),
-    #                 'velocity_initial': (450.0, 'kn'),
-    #                 'velocity_bounds': ((0, 1000), 'kn'),
-    #                 'distance_bounds': ((1, 250), 'NM'),
-    #                 'distance_ref': (50, 'NM'),
-    #                 'mass_ref': (self.mass_i_climb, 'kg'),
-    #                 'mass_initial': (self.mass_f_climb, 'kg'),
-    #                 'mass_bounds': ((self.mass_f_climb / 2, self.mass_f_climb), 'kg'),
-    #                 'flight_path_angle_bounds': ((-15.0, 10.0), 'deg'),
-    #                 'angle_of_attack_bounds': ((-1.0, 7.0), 'deg'),
-    #                 'flight_path_angle_ref': (57.2958, 'deg'),
-    #                 'no_climb': (True, 'unitless'),
-    #             }
-    #         ),
-    #     )
+        descent_builder = WindAxisPhase(
+            'test_descent',
+            subsystems=self.default_mission_subsystems,
+            subsystem_options=self.default_subsystem_options,
+            transcription=transcription_descent,
+            user_options=(
+                {
+                    'altitude_ref': (self.alt_f_climb, 'm'),
+                    'altitude_initial': (self.alt_f_climb, 'm'),
+                    'altitude_final': (1, 'm'),
+                    'altitude_bounds': ((1, self.alt_f_climb), 'm'),
+                    'velocity_ref': (500.0, 'kn'),
+                    'velocity_initial': (450.0, 'kn'),
+                    'velocity_bounds': ((0, 1000), 'kn'),
+                    'distance_bounds': ((1, 250), 'NM'),
+                    'distance_ref': (50, 'NM'),
+                    'mass_ref': (self.mass_i_climb, 'kg'),
+                    'mass_initial': (self.mass_f_climb, 'kg'),
+                    'mass_bounds': ((self.mass_f_climb / 2, self.mass_f_climb), 'kg'),
+                    'flight_path_angle_bounds': ((-15.0, 10.0), 'deg'),
+                    'angle_of_attack_bounds': ((-1.0, 7.0), 'deg'),
+                    'flight_path_angle_ref': (57.2958, 'deg'),
+                    'no_climb': (True, 'unitless'),
+                }
+            ),
+        )
 
-    #     ## Build Phase
-    #     # Create a dymos phase object from the phasebuilderbase object
-    #     self.descent = descent = descent_builder.build_phase(self.aviary_options)
+        ## Build Phase
+        # Create a dymos phase object from the phasebuilderbase object
+        self.descent = descent = descent_builder.build_phase(self.aviary_options)
 
-    #     # Apply boundary constraints
-    #     descent.set_state_options(Dynamic.Mission.DISTANCE, fix_initial=True)
+        # Apply boundary constraints
+        descent.set_state_options(Dynamic.Mission.DISTANCE, fix_initial=True)
 
-    #     # Define time options
-    #     descent.set_time_options(
-    #         fix_initial=True,
-    #         fix_duration=False,
-    #         units='s',
-    #         duration_bounds=(self.t_i_climb, self.t_f_climb),
-    #         duration_ref=self.t_duration_climb,
-    #     )
+        # Define time options
+        descent.set_time_options(
+            fix_initial=True,
+            fix_duration=False,
+            units='s',
+            duration_bounds=(self.t_i_climb, self.t_f_climb),
+            duration_ref=self.t_duration_climb,
+        )
 
-    #     # Add Phases to trajectory
-    #     self.traj.add_phase('descent', descent)
+        # Add Phases to trajectory
+        self.traj.add_phase('descent', descent)
 
-    #     self.descent.add_parameter(
-    #         Aircraft.Wing.AREA,
-    #         val=1370,
-    #         units='ft**2',
-    #     )
+        self.descent.add_parameter(
+            Aircraft.Wing.AREA,
+            val=1370,
+            units='ft**2',
+        )
 
-    #     # Objective Function
-    #     self.prob.model.add_objective(
-    #         f'traj.descent.states:{Dynamic.Vehicle.MASS}',
-    #         index=-1,
-    #         ref=-2e5,
-    #     )
+        # Objective Function
+        self.prob.model.add_objective(
+            f'traj.descent.states:{Dynamic.Vehicle.MASS}',
+            index=-1,
+            ref=-2e5,
+        )
 
-    #     aviary_options = self.aviary_options
-    #     prob = self.prob
-    #     # Configure problem name
-    #     prob.options['work_dir'] = 'test_descent_phase_' + self.time_stamp + '_out'
+        aviary_options = self.aviary_options
+        prob = self.prob
+        # Configure problem name
+        prob.options['work_dir'] = 'test_descent_phase_' + self.time_stamp + '_out'
 
-    #     for default_subsys in self.default_mission_subsystems:
-    #         subsystem_options = self.default_subsystem_options.get(default_subsys.name, {})
-    #         params = default_subsys.get_parameters(
-    #             aviary_inputs=aviary_options, subsystem_options=subsystem_options
-    #         )
+        for default_subsys in self.default_mission_subsystems:
+            subsystem_options = self.default_subsystem_options.get(default_subsys.name, {})
+            params = default_subsys.get_parameters(
+                aviary_inputs=aviary_options, subsystem_options=subsystem_options
+            )
 
-    #     self.traj = setup_trajectory_params(
-    #         prob.model, self.traj, aviary_options
-    #     )
+        self.traj = setup_trajectory_params(
+            prob.model, self.traj, aviary_options
+        )
 
-    #     # Optimizer Definition
-    #     driver = self.prob.driver = om.pyOptSparseDriver()
-    #     driver.options['optimizer'] = 'SNOPT'
-    #     # driver.opt_settings['max_iter'] = 100
-    #     # driver.opt_settings['tol'] = 1e-3
-    #     # driver.opt_settings['print_level'] = 5
-    #     # driver.opt_settings['mu_strategy'] = 'adaptive'
+        # Optimizer Definition
+        driver = self.prob.driver = om.pyOptSparseDriver()
+        driver.options['optimizer'] = 'IPOPT'
+        driver.opt_settings['max_iter'] = 100
+        driver.opt_settings['tol'] = 1e-3
+        driver.opt_settings['print_level'] = 5
+        driver.opt_settings['mu_strategy'] = 'adaptive'
 
-    #     # Problem Setup
-    #     setup_model_options(prob, aviary_options, engine_models=self.engines)
-    #     prob.setup(force_alloc_complex=True)
+        # Problem Setup
+        setup_model_options(prob, aviary_options, engine_models=self.engines)
+        prob.setup(force_alloc_complex=True)
 
-    #     # Initialize Descent ODE
-    #     prob.set_val('traj.descent.t_initial', 0.0, units='s')
-    #     prob.set_val('traj.descent.t_duration', self.t_duration_cruise, units='s')
-    #     prob.set_val(
-    #         'traj.descent.states:mass',
-    #         self.descent.interp(Dynamic.Vehicle.MASS, ys=[self.mass_f_climb, self.mass_f_climb]),
-    #         units='kg',
-    #     )
-    #     prob.set_val(
-    #         'traj.descent.states:distance',
-    #         self.descent.interp(Dynamic.Mission.DISTANCE, ys=[0, self.distance_f_climb * 4]),
-    #         units='m',
-    #     )
-    #     prob.set_val(
-    #         'traj.descent.states:altitude',
-    #         self.descent.interp(Dynamic.Mission.ALTITUDE, ys=[self.alt_f_climb, 1.0]),
-    #         units='m',
-    #     )
-    #     prob.set_val(
-    #         'traj.descent.states:velocity',
-    #         self.descent.interp(Dynamic.Mission.VELOCITY, ys=[450.0, 450.0]),
-    #         units='knot',
-    #     )
-    #     prob.set_val(
-    #         'traj.descent.states:flight_path_angle',
-    #         self.descent.interp(Dynamic.Mission.FLIGHT_PATH_ANGLE, ys=[0.0, -1.0]),
-    #         units='deg',
-    #     )
-    #     prob.set_val(
-    #         'traj.descent.controls:angle_of_attack',
-    #         self.descent.interp(Dynamic.Vehicle.ANGLE_OF_ATTACK, ys=[0.0, 0.0]),
-    #         units='deg',
-    #     )
-    #     prob.set_val(
-    #         'traj.descent.controls:throttle',
-    #         self.descent.interp(Dynamic.Vehicle.Propulsion.THROTTLE, ys=[0.00, 0.0]),
-    #         units='unitless',
-    #     )
+        # Initialize Descent ODE
+        prob.set_val('traj.descent.t_initial', 0.0, units='s')
+        prob.set_val('traj.descent.t_duration', self.t_duration_cruise, units='s')
+        prob.set_val(
+            'traj.descent.states:mass',
+            self.descent.interp(Dynamic.Vehicle.MASS, ys=[self.mass_f_climb, self.mass_f_climb]),
+            units='kg',
+        )
+        prob.set_val(
+            'traj.descent.states:distance',
+            self.descent.interp(Dynamic.Mission.DISTANCE, ys=[0, self.distance_f_climb * 4]),
+            units='m',
+        )
+        prob.set_val(
+            'traj.descent.states:altitude',
+            self.descent.interp(Dynamic.Mission.ALTITUDE, ys=[self.alt_f_climb, 1.0]),
+            units='m',
+        )
+        prob.set_val(
+            'traj.descent.states:velocity',
+            self.descent.interp(Dynamic.Mission.VELOCITY, ys=[450.0, 450.0]),
+            units='knot',
+        )
+        prob.set_val(
+            'traj.descent.states:flight_path_angle',
+            self.descent.interp(Dynamic.Mission.FLIGHT_PATH_ANGLE, ys=[0.0, -1.0]),
+            units='deg',
+        )
+        prob.set_val(
+            'traj.descent.controls:angle_of_attack',
+            self.descent.interp(Dynamic.Vehicle.ANGLE_OF_ATTACK, ys=[0.0, 0.0]),
+            units='deg',
+        )
+        prob.set_val(
+            'traj.descent.controls:throttle',
+            self.descent.interp(Dynamic.Vehicle.Propulsion.THROTTLE, ys=[0.00, 0.0]),
+            units='unitless',
+        )
 
-    #     # Run Optimizer
-    #     dm.run_problem(prob)
+        # Run Optimizer
+        dm.run_problem(prob)
 
-    #     prob.record('final')
-    #     prob.cleanup()
-    #     self.assertEqual(prob.driver.result['exit_status'], 'SUCCESS')
-    #     print(prob.get_val('traj.descent.timeseries.mass', 'lbm')[-1])
+        prob.record('final')
+        prob.cleanup()
+        self.assertEqual(prob.driver.result['exit_status'], 'SUCCESS')
+        print(prob.get_val('traj.descent.timeseries.mass', 'lbm')[-1])
 
-    #     return prob
+        return prob
 
-    # @require_pyoptsparse(optimizer='SNOPT')
-    # def test_mission(self):
-    #     """Climb+Cruise+Descent test, using three WindAxisPhase instances (with
-    #     no_descent=True, no flags, and no_climb=True respectively) in place of
-    #     olympus's ClimbPhase+CruisePhase+DescentPhase.
-    #     """
-    #     # Phase Configuration
-    #     num_segments_climb = 5
-    #     num_segments_cruise = 3
-    #     num_segments_descent = 5
-    #     climb_seg_ends, _ = dm.utils.lgl.lgl(num_segments_climb + 1)
-    #     descent_seg_ends, _ = dm.utils.lgl.lgl(num_segments_descent + 1)
-
-    #     # Create Phase Transcriptions
-    #     transcription_climb = dm.Radau(
-    #         num_segments=num_segments_climb,
-    #         order=3,
-    #         compressed=True,
-    #         segment_ends=climb_seg_ends,
-    #     )
-    #     transcription_cruise = dm.Radau(num_segments=num_segments_cruise, order=3, compressed=True)
-    #     transcription_descent = dm.Radau(
-    #         num_segments=num_segments_descent,
-    #         order=3,
-    #         compressed=True,
-    #         segment_ends=descent_seg_ends,
-    #     )
-
-    #     # Create phase
-    #     climb_builder = WindAxisPhase(
-    #         'test_climb',
-    #         subsystems=self.default_mission_subsystems,
-    #         subsystem_options=self.default_subsystem_options,
-    #         transcription=transcription_climb,
-    #         user_options=(
-    #             {
-    #                 'altitude_ref': (self.alt_f_climb, 'm'),
-    #                 'altitude_initial': (self.alt_i_climb, 'm'),
-    #                 'altitude_final': (self.alt_f_climb, 'm'),
-    #                 'altitude_bounds': ((self.alt_i_climb, self.alt_f_climb), 'm'),
-    #                 'flight_path_angle_bounds': ((-5.0, 25.0), 'deg'),
-    #                 'flight_path_angle_ref': (57.2958, 'deg'),
-    #                 'velocity_ref': (500.0, 'kn'),
-    #                 'velocity_final': (450.0, 'kn'),
-    #                 'velocity_bounds': ((250, 500), 'kn'),
-    #                 'distance_bounds': ((0, 150), 'NM'),
-    #                 'distance_ref': (170, 'NM'),
-    #                 'mass_bounds': ((self.mass_min_climb, self.mass_i_climb), 'kg'),
-    #                 'mass_initial': (self.mass_i_climb, 'kg'),
-    #                 'mass_ref': (self.mass_i_climb, 'kg'),
-    #                 'angle_of_attack_bounds': ((-1.0, 7.0), 'deg'),
-    #                 'no_descent': (True, 'unitless'),
-    #             }
-    #         ),
-    #     )
-    #     cruise_builder = WindAxisPhase(
-    #         'test_cruise',
-    #         subsystems=self.default_mission_subsystems,
-    #         subsystem_options=self.default_subsystem_options,
-    #         transcription=transcription_cruise,
-    #         user_options=(
-    #             {
-    #                 'altitude_ref': (self.alt_f_climb, 'm'),
-    #                 'altitude_initial': (self.alt_f_climb, 'm'),
-    #                 'velocity_ref': (500.0, 'kn'),
-    #                 'velocity_final': (450.0, 'kn'),
-    #                 'altitude_bounds': ((self.alt_f_climb * 0.9, self.alt_f_climb * 1.10), 'm'),
-    #                 'altitude_final': (self.alt_f_climb, 'm'),
-    #                 'velocity_bounds': ((400, 475), 'kn'),
-    #                 'distance_bounds': ((90, 600), 'NM'),
-    #                 'distance_ref': (600, 'NM'),
-    #                 'mass_ref': (self.mass_i_climb, 'kg'),
-    #                 'mass_bounds': ((self.mass_min_climb / 3, self.mass_i_climb), 'kg'),
-    #                 'flight_path_angle_bounds': ((-5.0, 25.0), 'deg'),
-    #                 'flight_path_angle_ref': (57.2958, 'deg'),
-    #                 'angle_of_attack_bounds': ((-1.0, 7.0), 'deg'),
-    #             }
-    #         ),
-    #     )
-    #     descent_builder = WindAxisPhase(
-    #         'test_descent',
-    #         subsystems=self.default_mission_subsystems,
-    #         subsystem_options=self.default_subsystem_options,
-    #         transcription=transcription_descent,
-    #         user_options=(
-    #             {
-    #                 'altitude_ref': (self.alt_f_climb, 'm'),
-    #                 'altitude_initial': (self.alt_f_climb, 'm'),
-    #                 'altitude_final': (1, 'm'),
-    #                 'altitude_bounds': ((1, self.alt_f_climb), 'm'),
-    #                 'altitude_constraint_ref': (self.alt_f_climb, 'm'),
-    #                 'velocity_ref': (500.0, 'kn'),
-    #                 'velocity_bounds': ((0, 1000), 'kn'),
-    #                 'distance_bounds': ((500, 700), 'NM'),
-    #                 'distance_ref': (700, 'NM'),
-    #                 'mass_ref': (self.mass_i_climb, 'kg'),
-    #                 'flight_path_angle_bounds': ((-15.0, 10.0), 'deg'),
-    #                 'flight_path_angle_ref': (57.2958, 'deg'),
-    #                 'angle_of_attack_bounds': ((-1.0, 7.0), 'deg'),
-    #                 'no_climb': (True, 'unitless'),
-    #             }
-    #         ),
-    #     )
-
-    #     ## Build Phases
-    #     # Create a dymos phase object from the phasebuilderbase object
-    #     self.climb = climb = climb_builder.build_phase(self.aviary_options)
-    #     self.cruise = cruise = cruise_builder.build_phase(self.aviary_options)
-    #     self.descent = descent = descent_builder.build_phase(self.aviary_options)
-
-    #     # Apply boundary constraints
-    #     climb.set_state_options(Dynamic.Vehicle.MASS, fix_initial=True)
-    #     climb.set_state_options(Dynamic.Mission.DISTANCE, fix_initial=True)
-
-    #     # Define time options
-    #     climb.set_time_options(
-    #         fix_initial=True,
-    #         fix_duration=False,
-    #         units='s',
-    #         duration_bounds=(self.t_i_climb, self.t_f_climb),
-    #         duration_ref=self.t_duration_climb,
-    #     )
-    #     cruise.set_time_options(
-    #         fix_initial=False,
-    #         fix_duration=False,
-    #         units='s',
-    #         duration_bounds=(self.t_duration_cruise * 0.15, self.t_duration_cruise),
-    #         duration_ref=self.t_duration_cruise,
-    #         initial_bounds=(self.t_duration_climb * 0.25, self.t_duration_climb * 2),
-    #     )
-    #     descent.set_time_options(
-    #         fix_initial=False,
-    #         fix_duration=False,
-    #         units='s',
-    #         duration_bounds=(self.t_duration_cruise * 0.15, self.t_duration_cruise),
-    #         duration_ref=self.t_duration_cruise,
-    #         initial_bounds=(self.t_duration_climb * 2, self.t_duration_climb * 3),
-    #     )
-
-    #     # Add Phases to trajectory
-    #     self.traj.add_phase('climb', climb)
-    #     self.traj.add_phase('cruise', cruise)
-    #     self.traj.add_phase('descent', descent)
-
-    #     # Link Phases
-    #     strong_couple = True
-    #     phases = ['climb', 'cruise', 'descent']
-    #     self.traj.link_phases(
-    #         phases,
-    #         [
-    #             'time',
-    #             av.Dynamic.Vehicle.MASS,
-    #             av.Dynamic.Mission.DISTANCE,
-    #             Dynamic.Mission.ALTITUDE,
-    #             Dynamic.Mission.FLIGHT_PATH_ANGLE,
-    #             Dynamic.Mission.VELOCITY,
-    #         ],
-    #         connected=strong_couple,
-    #     )
-
-    #     self.climb.add_parameter(
-    #         Aircraft.Wing.AREA,
-    #         val=1370,
-    #         units='ft**2',
-    #     )
-
-    #     self.cruise.add_parameter(
-    #         Aircraft.Wing.AREA,
-    #         val=1370,
-    #         units='ft**2',
-    #     )
-
-    #     self.descent.add_parameter(
-    #         Aircraft.Wing.AREA,
-    #         val=1370,
-    #         units='ft**2',
-    #     )
-
-    #     # Objective Function
-    #     self.prob.model.add_objective(
-    #         f'traj.descent.states:{Dynamic.Vehicle.MASS}',
-    #         index=-1,
-    #         ref=-2e5,
-    #     )
-
-    #     aviary_options = self.aviary_options
-    #     prob = self.prob
-    #     # Configure problem name
-    #     prob.options['work_dir'] = 'test_mission_phase_' + self.time_stamp + '_out'
-
-    #     for default_subsys in self.default_mission_subsystems:
-    #         subsystem_options = self.default_subsystem_options.get(default_subsys.name, {})
-    #         params = default_subsys.get_parameters(
-    #             aviary_inputs=aviary_options, subsystem_options=subsystem_options
-    #         )
-
-    #     self.traj = setup_trajectory_params(
-    #         prob.model, self.traj, aviary_options
-    #     )
-
-    #     # Optimizer Definition
-    #     driver = self.prob.driver = om.pyOptSparseDriver()
-    #     driver.options['optimizer'] = 'SNOPT'
-    #     # driver.opt_settings['max_iter'] = 500
-    #     # driver.opt_settings['tol'] = 1e-4
-    #     # driver.opt_settings['print_level'] = 5
-    #     # driver.opt_settings['mu_strategy'] = 'adaptive'
-
-    #     # Constraint Definitions
-    #     prob.model.add_constraint(
-    #         'traj.climb.timeseries.dynamic_pressure', upper=225.0, units='lbf/ft**2', ref=250.0
-    #     )
-    #     prob.model.add_constraint(
-    #         'traj.descent.timeseries.dynamic_pressure', upper=225.0, units='lbf/ft**2', ref=250.0
-    #     )
-
-    #     # Problem Setup
-    #     setup_model_options(prob, aviary_options, engine_models=self.engines)
-    #     prob.setup(force_alloc_complex=True)
-
-    #     # Initialize ODE
-    #     prob.set_val('traj.climb.t_initial', 0.0, units='s')
-    #     prob.set_val('traj.climb.t_duration', self.t_duration_climb, units='s')
-    #     prob.set_val(
-    #         'traj.climb.states:mass',
-    #         self.climb.interp(Dynamic.Vehicle.MASS, ys=[self.mass_i_climb, self.mass_f_climb]),
-    #         units='kg',
-    #     )
-    #     prob.set_val(
-    #         'traj.climb.states:distance',
-    #         self.climb.interp(
-    #             Dynamic.Mission.DISTANCE, ys=[self.distance_i_climb, self.distance_f_climb]
-    #         ),
-    #         units='m',
-    #     )
-    #     prob.set_val(
-    #         'traj.climb.states:altitude',
-    #         self.climb.interp(Dynamic.Mission.ALTITUDE, ys=[self.alt_i_climb, self.alt_f_climb]),
-    #         units='m',
-    #     )
-    #     prob.set_val(
-    #         'traj.climb.states:velocity',
-    #         self.climb.interp(Dynamic.Mission.VELOCITY, ys=[275.0, 450.0]),
-    #         units='knot',
-    #     )
-    #     prob.set_val(
-    #         'traj.climb.states:flight_path_angle',
-    #         self.climb.interp(Dynamic.Mission.FLIGHT_PATH_ANGLE, ys=[5.0, 0.0]),
-    #         units='deg',
-    #     )
-    #     prob.set_val(
-    #         'traj.climb.controls:angle_of_attack',
-    #         self.climb.interp(Dynamic.Vehicle.ANGLE_OF_ATTACK, ys=[8.0, 4.0]),
-    #         units='deg',
-    #     )
-    #     prob.set_val(
-    #         'traj.climb.controls:throttle',
-    #         self.climb.interp(Dynamic.Vehicle.Propulsion.THROTTLE, ys=[1.0, 1.0]),
-    #         units='unitless',
-    #     )
-    #     # Initialize Cruise ODE
-    #     prob.set_val('traj.cruise.t_initial', self.t_duration_climb, units='s')
-    #     prob.set_val('traj.cruise.t_duration', self.t_duration_cruise, units='s')
-    #     prob.set_val(
-    #         'traj.cruise.states:mass',
-    #         self.cruise.interp(Dynamic.Vehicle.MASS, ys=[self.mass_f_climb, self.mass_f_cruise]),
-    #         units='kg',
-    #     )
-    #     prob.set_val(
-    #         'traj.cruise.states:distance',
-    #         self.cruise.interp(
-    #             Dynamic.Mission.DISTANCE, ys=[self.distance_f_climb, self.distance_f_climb * 2]
-    #         ),
-    #         units='m',
-    #     )
-    #     prob.set_val(
-    #         'traj.cruise.states:altitude',
-    #         self.cruise.interp(Dynamic.Mission.ALTITUDE, ys=[self.alt_f_climb, self.alt_f_climb]),
-    #         units='m',
-    #     )
-    #     prob.set_val(
-    #         'traj.cruise.states:velocity',
-    #         self.cruise.interp(Dynamic.Mission.VELOCITY, ys=[450.0, 450.0]),
-    #         units='knot',
-    #     )
-    #     prob.set_val(
-    #         'traj.cruise.states:flight_path_angle',
-    #         self.cruise.interp(Dynamic.Mission.FLIGHT_PATH_ANGLE, ys=[1.0, 1.0]),
-    #         units='deg',
-    #     )
-    #     prob.set_val(
-    #         'traj.cruise.controls:angle_of_attack',
-    #         self.cruise.interp(Dynamic.Vehicle.ANGLE_OF_ATTACK, ys=[1.0, 1.0]),
-    #         units='deg',
-    #     )
-    #     prob.set_val(
-    #         'traj.cruise.controls:throttle',
-    #         self.cruise.interp(Dynamic.Vehicle.Propulsion.THROTTLE, ys=[1.0, 1.0]),
-    #         units='unitless',
-    #     )
-    #     # Initialize Descent ODE
-    #     prob.set_val('traj.descent.t_initial', self.t_duration_climb, units='s')
-    #     prob.set_val('traj.descent.t_duration', self.t_duration_cruise, units='s')
-    #     prob.set_val(
-    #         'traj.descent.states:mass',
-    #         self.descent.interp(Dynamic.Vehicle.MASS, ys=[self.mass_f_climb, self.mass_f_climb]),
-    #         units='kg',
-    #     )
-    #     prob.set_val(
-    #         'traj.descent.states:distance',
-    #         self.descent.interp(
-    #             Dynamic.Mission.DISTANCE, ys=[self.distance_f_climb * 2, self.distance_f_climb * 4]
-    #         ),
-    #         units='m',
-    #     )
-    #     prob.set_val(
-    #         'traj.descent.states:altitude',
-    #         self.descent.interp(Dynamic.Mission.ALTITUDE, ys=[self.alt_f_climb, 1.0]),
-    #         units='m',
-    #     )
-    #     prob.set_val(
-    #         'traj.descent.states:velocity',
-    #         self.descent.interp(Dynamic.Mission.VELOCITY, ys=[450.0, 450.0]),
-    #         units='knot',
-    #     )
-    #     prob.set_val(
-    #         'traj.descent.states:flight_path_angle',
-    #         self.descent.interp(Dynamic.Mission.FLIGHT_PATH_ANGLE, ys=[0.0, -1.0]),
-    #         units='deg',
-    #     )
-    #     prob.set_val(
-    #         'traj.descent.controls:angle_of_attack',
-    #         self.descent.interp(Dynamic.Vehicle.ANGLE_OF_ATTACK, ys=[0.0, 0.0]),
-    #         units='deg',
-    #     )
-    #     prob.set_val(
-    #         'traj.descent.controls:throttle',
-    #         self.descent.interp(Dynamic.Vehicle.Propulsion.THROTTLE, ys=[0.00, 0.0]),
-    #         units='unitless',
-    #     )
-
-    #     # Run Optimizer
-    #     dm.run_problem(prob)
-
-    #     prob.record('final')
-    #     prob.cleanup()
-    #     self.assertEqual(prob.driver.result['exit_status'], 'SUCCESS')
-    #     print(prob.get_val('traj.descent.timeseries.mass', 'lbm')[-1])
-
-    #     return prob
 
 
 if __name__ == '__main__':
