@@ -53,25 +53,26 @@ class BodyToWindAxes(om.ExplicitComponent):
         self.declare_partials(
             Dynamic.Vehicle.F_X_WIND,
             [
-                Dynamic.Vehicle.DRAG,
-                Dynamic.Vehicle.LIFT,
                 Dynamic.Vehicle.ANGLE_OF_ATTACK,
                 Dynamic.Vehicle.Propulsion.THRUST_TOTAL,
             ],
             rows=arange,
             cols=arange,
         )
+
+        self.declare_partials(Dynamic.Vehicle.F_X_WIND,Dynamic.Vehicle.DRAG, rows=arange, cols=arange, val=-1.0)
+
         self.declare_partials(
             Dynamic.Vehicle.F_Z_WIND,
             [
-                Dynamic.Vehicle.DRAG,
-                Dynamic.Vehicle.LIFT,
                 Dynamic.Vehicle.ANGLE_OF_ATTACK,
                 Dynamic.Vehicle.Propulsion.THRUST_TOTAL,
             ],
             rows=arange,
             cols=arange,
         )
+
+        self.declare_partials(Dynamic.Vehicle.F_Z_WIND,Dynamic.Vehicle.LIFT, rows=arange, cols=arange, val=-1.0)
 
     def compute(self, inputs, outputs):
         drag = inputs[Dynamic.Vehicle.DRAG]
@@ -86,12 +87,8 @@ class BodyToWindAxes(om.ExplicitComponent):
         alpha = inputs[Dynamic.Vehicle.ANGLE_OF_ATTACK]
         thrust = inputs[Dynamic.Vehicle.Propulsion.THRUST_TOTAL]
 
-        J[Dynamic.Vehicle.F_X_WIND, Dynamic.Vehicle.DRAG] = -1
-        J[Dynamic.Vehicle.F_X_WIND, Dynamic.Vehicle.LIFT] = 0
         J[Dynamic.Vehicle.F_X_WIND, Dynamic.Vehicle.ANGLE_OF_ATTACK] = -thrust * np.sin(alpha)
         J[Dynamic.Vehicle.F_X_WIND, Dynamic.Vehicle.Propulsion.THRUST_TOTAL] = np.cos(alpha)
 
-        J[Dynamic.Vehicle.F_Z_WIND, Dynamic.Vehicle.DRAG] = 0
-        J[Dynamic.Vehicle.F_Z_WIND, Dynamic.Vehicle.LIFT] = -1
         J[Dynamic.Vehicle.F_Z_WIND, Dynamic.Vehicle.ANGLE_OF_ATTACK] = -thrust * np.cos(alpha)
         J[Dynamic.Vehicle.F_Z_WIND, Dynamic.Vehicle.Propulsion.THRUST_TOTAL] = -np.sin(alpha)

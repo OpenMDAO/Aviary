@@ -64,9 +64,9 @@ class WindAxisODETestCase(unittest.TestCase):
         self.prob.set_val(Dynamic.Mission.ALTITUDE, np.array([15000.0, 25000.0]), units='ft')
         self.prob.set_val(Dynamic.Mission.VELOCITY, np.array([450.0, 480.0]), units='kn')
         self.prob.set_val(Dynamic.Vehicle.MASS, np.array([160000.0, 155000.0]), units='lbm')
-        self.prob.set_val(Dynamic.Vehicle.ANGLE_OF_ATTACK, np.full(nn, 2.0), units='deg')
+        self.prob.set_val(Dynamic.Vehicle.ANGLE_OF_ATTACK, np.array([1.0, 2.0]), units='deg')
         self.prob.set_val(
-            Dynamic.Mission.FLIGHT_PATH_ANGLE, np.full(nn, 0.02), units='rad'
+            Dynamic.Mission.FLIGHT_PATH_ANGLE, np.array([0.01, 0.02]), units='rad'
         )
 
         self.prob.run_model()

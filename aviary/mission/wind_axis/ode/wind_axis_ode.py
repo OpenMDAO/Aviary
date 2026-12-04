@@ -42,6 +42,7 @@ class WindAxisODE(_BaseODE):
                 },
                 weight={'val': np.ones(nn), 'units': 'lbm'},
                 vertical_load_factor={'val': np.ones(nn), 'units': 'unitless'},
+                has_diag_partials=True,
             ),
             promotes_inputs=[('lift', Dynamic.Vehicle.LIFT), ('weight', Dynamic.Vehicle.MASS)],
             promotes_outputs=['vertical_load_factor'],

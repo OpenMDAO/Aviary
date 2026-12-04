@@ -23,20 +23,23 @@ class CoefficientsToForcesTestCase(unittest.TestCase):
 
         prob.setup(check=False, force_alloc_complex=True)
 
-        prob.set_val(Dynamic.Atmosphere.DYNAMIC_PRESSURE, np.full(nn, 200.0), units='lbf/ft**2')
-        prob.set_val(Aircraft.Wing.AREA, 1200.0, units='ft**2')
-        prob.set_val('cfx', np.full(nn, -0.02))
-        prob.set_val('cfz', np.full(nn, -0.5))
+        q = np.array([150.0, 175.0, 200.0, 225.0, 250.0])
+        S = 1200.0
+        cfx = np.array([-0.01, -0.015, -0.02, -0.025, -0.03])
+        cfz = np.array([-0.4, -0.45, -0.5, -0.55, -0.6])
+
+        prob.set_val(Dynamic.Atmosphere.DYNAMIC_PRESSURE, q, units='lbf/ft**2')
+        prob.set_val(Aircraft.Wing.AREA, S, units='ft**2')
+        prob.set_val('cfx', cfx)
+        prob.set_val('cfz', cfz)
 
         prob.run_model()
 
-        q = 200.0
-        S = 1200.0
-        f_x_expected = -(-0.02 * q * S)
-        f_z_expected = -(-0.5 * q * S)
+        f_x_expected = -(cfx * q * S)
+        f_z_expected = -(cfz * q * S)
 
-        assert_near_equal(prob.get_val(Dynamic.Vehicle.F_X_WIND, units='lbf')[0], f_x_expected)
-        assert_near_equal(prob.get_val(Dynamic.Vehicle.F_Z_WIND, units='lbf')[0], f_z_expected)
+        assert_near_equal(prob.get_val(Dynamic.Vehicle.F_X_WIND, units='lbf'), f_x_expected)
+        assert_near_equal(prob.get_val(Dynamic.Vehicle.F_Z_WIND, units='lbf'), f_z_expected)
 
         partials = prob.check_partials(method='cs', out_stream=None)
         assert_check_partials(partials, atol=1e-10, rtol=1e-10)

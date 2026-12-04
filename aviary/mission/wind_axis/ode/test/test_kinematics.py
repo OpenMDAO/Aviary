@@ -21,21 +21,23 @@ class BodyToWindAxesTestCase(unittest.TestCase):
 
         prob.setup(check=False, force_alloc_complex=True)
 
-        prob.set_val(Dynamic.Vehicle.DRAG, np.full(nn, 1200.0), units='lbf')
-        prob.set_val(Dynamic.Vehicle.LIFT, np.full(nn, 15000.0), units='lbf')
-        prob.set_val(
-            Dynamic.Vehicle.Propulsion.THRUST_TOTAL, np.full(nn, 5000.0), units='lbf'
-        )
-        prob.set_val(Dynamic.Vehicle.ANGLE_OF_ATTACK, np.full(nn, 0.1), units='rad')
+        drag = np.array([1000.0, 1100.0, 1200.0, 1300.0, 1400.0])
+        lift = np.array([13000.0, 14000.0, 15000.0, 16000.0, 17000.0])
+        thrust = np.array([4000.0, 4500.0, 5000.0, 5500.0, 6000.0])
+        alpha = np.array([0.05, 0.075, 0.1, 0.125, 0.15])
+
+        prob.set_val(Dynamic.Vehicle.DRAG, drag, units='lbf')
+        prob.set_val(Dynamic.Vehicle.LIFT, lift, units='lbf')
+        prob.set_val(Dynamic.Vehicle.Propulsion.THRUST_TOTAL, thrust, units='lbf')
+        prob.set_val(Dynamic.Vehicle.ANGLE_OF_ATTACK, alpha, units='rad')
 
         prob.run_model()
 
-        alpha = 0.1
-        f_x_expected = -1200.0 + 5000.0 * np.cos(alpha)
-        f_z_expected = -15000.0 - 5000.0 * np.sin(alpha)
+        f_x_expected = -drag + thrust * np.cos(alpha)
+        f_z_expected = -lift - thrust * np.sin(alpha)
 
-        assert_near_equal(prob.get_val(Dynamic.Vehicle.F_X_WIND, units='lbf')[0], f_x_expected)
-        assert_near_equal(prob.get_val(Dynamic.Vehicle.F_Z_WIND, units='lbf')[0], f_z_expected)
+        assert_near_equal(prob.get_val(Dynamic.Vehicle.F_X_WIND, units='lbf'), f_x_expected)
+        assert_near_equal(prob.get_val(Dynamic.Vehicle.F_Z_WIND, units='lbf'), f_z_expected)
 
         partials = prob.check_partials(method='cs', out_stream=None)
         assert_check_partials(partials, atol=1e-10, rtol=1e-10)

@@ -131,6 +131,16 @@ class WindAxisPhaseOptions(AviaryOptionsDictionary):
             'be positive.',
         )
 
+        self.declare(
+            name='required_available_climb_rate',
+            default=None,
+            units='ft/min',
+            desc='Adds a constraint requiring Dynamic.Mission.ALTITUDE_RATE_MAX to be no '
+            'smaller than required_available_climb_rate. This helps to ensure that the '
+            'propulsion system is large enough to handle emergency maneuvers at all points '
+            'throughout the flight envelope. Default value is None for no constraint.',
+        )
+
 
 @register
 class WindAxisPhase(PhaseBuilder):
@@ -234,6 +244,19 @@ class WindAxisPhase(PhaseBuilder):
             output_name=Dynamic.Atmosphere.DYNAMIC_PRESSURE,
             units='lbf/ft**2',
         )
+
+        required_available_climb_rate = user_options.get_val(
+            'required_available_climb_rate', units='ft/min'
+        )
+        if required_available_climb_rate is not None:
+            # TODO: this should be altitude rate max
+            phase.add_boundary_constraint(
+                Dynamic.Mission.ALTITUDE_RATE,
+                loc='final',
+                lower=required_available_climb_rate,
+                units='ft/min',
+                ref=1,
+            )
 
         return phase
 
