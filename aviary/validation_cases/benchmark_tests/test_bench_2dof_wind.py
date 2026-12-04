@@ -10,7 +10,7 @@ class TwoDOFWindConfiguratorTest(unittest.TestCase):
     """Smoke test: run the wind-axis (generalized forces) EOM through the full pipeline."""
 
     def test_2dof_wind_configurator(self):
-        prob = AviaryProblem(verbosity=0)
+        prob = AviaryProblem(verbosity=2)
 
         # FwFm is a pure-FLOPS deck (it has FLOPS geometry inputs like fuselage length
         # set directly). Since every wind-axis phase uses tabular_cruise aero, geometry
@@ -30,17 +30,17 @@ class TwoDOFWindConfiguratorTest(unittest.TestCase):
         prob.load_inputs(aviary_inputs)
 
         prob.check_and_preprocess_inputs()
-        prob.add_pre_mission_systems()
-        prob.add_phases()
-        prob.add_post_mission_systems()
 
-        prob.link_phases()
-        prob.add_driver('SLSQP')
+        prob.build_model()
+
+        prob.add_driver('SNOPT')
+        prob.driver.opt_settings['iSumm'] = 6
+        prob.driver.opt_settings['iPrint'] = 9
         prob.add_design_variables()
         prob.add_objective()
 
         prob.setup()
-        prob.set_initial_guesses()
+
         prob.run_aviary_problem()
 
 
