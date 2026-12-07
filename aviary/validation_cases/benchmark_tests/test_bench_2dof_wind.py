@@ -7,12 +7,15 @@ from aviary.variable_info.enums import EquationsOfMotion, LegacyCode
 from aviary.variable_info.variables import Aircraft, Settings
 from aviary.models.missions.two_dof_wind_default import phase_info
 
+from openmdao.utils.testing_utils import use_tempdirs
+
+@use_tempdirs
 class TwoDOFWindConfiguratorTest(unittest.TestCase):
     """Smoke test: run the wind-axis (generalized forces) EOM through the full pipeline."""
 
     def test_2dof_wind_configurator(self):
         local_phase_info = deepcopy(phase_info)
-        prob = AviaryProblem(verbosity=2)
+        prob = AviaryProblem(verbosity=0)
 
         # FwFm is a pure-FLOPS deck (it has FLOPS geometry inputs like fuselage length
         # set directly). Since every wind-axis phase uses tabular_cruise aero, geometry
@@ -49,7 +52,7 @@ class TwoDOFWindConfiguratorTest(unittest.TestCase):
         local_phase_info = deepcopy(phase_info)
         local_phase_info['pre_mission']['include_takeoff'] = True
 
-        prob = AviaryProblem(verbosity=2)
+        prob = AviaryProblem(verbosity=0)
 
         # FwFm is a pure-FLOPS deck (it has FLOPS geometry inputs like fuselage length
         # set directly). Since every wind-axis phase uses tabular_cruise aero, geometry
