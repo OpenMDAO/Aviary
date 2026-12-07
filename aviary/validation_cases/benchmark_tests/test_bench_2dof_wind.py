@@ -36,13 +36,14 @@ class TwoDOFWindConfiguratorTest(unittest.TestCase):
         prob.add_driver('SNOPT')
         prob.driver.opt_settings['iSumm'] = 6
         prob.driver.opt_settings['iPrint'] = 9
+        prob.driver.opt_settings['Major iterations limit'] = 100
         prob.add_design_variables()
         prob.add_objective()
 
         prob.setup()
 
         prob.run_aviary_problem()
-        prob.model.list_vars(units=True, print_arrays=True)
+        # prob.model.list_vars(units=True, print_arrays=True)
 
         self.assertEqual(prob.driver.result['exit_status'], 'SUCCESS')
 
