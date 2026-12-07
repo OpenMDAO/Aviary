@@ -3,6 +3,7 @@ import os
 import openmdao.api as om
 import numpy as np
 import pandas as pd
+from pathlib import Path
 
 from aviary.subsystems.subsystem_builder import SubsystemBuilder
 from aviary.subsystems.propulsion.propulsion_mission import PropulsionMission
@@ -43,11 +44,12 @@ class AeroPropBuilder(SubsystemBuilder):
 
 
 class AeroPropSurrogate(AeroPropBuilder):
-    def __init__(self, name=None, meta_data=None, aeroprop_model=None):
+    def __init__(self, name=None, meta_data=None, aeroprop_model=None, surrogate_cache_path: Path = Path('./')):
         super().__init__(name=name, meta_data=meta_data)
         if aeroprop_model is None:
             raise UserWarning('Missing Aeroprop Model')
         self.aeroprop_model = aeroprop_model
+        self.surrogate_cache_path = str(surrogate_cache_path)
 
     def build_mission(
             self,
@@ -60,6 +62,7 @@ class AeroPropSurrogate(AeroPropBuilder):
             num_nodes=num_nodes,
             aviary_options=aviary_inputs,
             aeroprop_model=self.aeroprop_model,
+            surrogate_cache_path=self.surrogate_cache_path
         )
 
 class AeroPropMission(om.Group):
@@ -74,7 +77,7 @@ class AeroPropMission(om.Group):
 
         self.options.declare('aeroprop_model', types=list, desc='Paths to Aeroprop csv')
         self.options.declare(
-            'surrogate_coef_caches',
+            'surrogate_cache_path',
             types=str,
             desc='KrigingSurrogate trained weights cache directory',
             default='./',
@@ -125,7 +128,7 @@ class AeroPropMission(om.Group):
             surrogate=om.KrigingSurrogate(
                 lapack_driver='gesdd',
                 eval_rmse=True,
-                training_cache=os.path.join(self.options['surrogate_coef_caches'], 'cfx_weights'),
+                training_cache=os.path.join(self.options['surrogate_cache_path'], 'cfx_weights'),
             ),
             # surrogate=om.ResponseSurface(),
         )
@@ -137,7 +140,7 @@ class AeroPropMission(om.Group):
             surrogate=om.KrigingSurrogate(
                 lapack_driver='gesdd',
                 eval_rmse=True,
-                training_cache=os.path.join(self.options['surrogate_coef_caches'], 'cfz_weights'),
+                training_cache=os.path.join(self.options['surrogate_cache_path'], 'cfz_weights'),
             ),
             # surrogate=om.ResponseSurface(),
         )
@@ -163,25 +166,5 @@ class AeroPropMission(om.Group):
                 'cfz',
                 Aircraft.Wing.AREA,
             ],
-            promotes_outputs=[Dynamic.Wind.F_X_WIND, Dynamic.Wind.F_Z_WIND],
-        )
-
-        engines = build_engine_deck(aviary_options, 'dummy_engine')
-        preprocess_propulsion(aviary_options, [engines])
-
-        prop = PropulsionMission(
-            num_nodes=nn, aviary_options=aviary_options, engine_models=[engines]
-        )
-
-        # Determine how much fuel the engine is using at this condition.
-        # TBD: Add this to the surrogate model
-        self.add_subsystem(
-            'prop',
-            prop,
-            promotes_inputs=[
-                Dynamic.Vehicle.Propulsion.THROTTLE,
-                Dynamic.Atmosphere.MACH,
-                Dynamic.Mission.ALTITUDE,
-            ],
-            promotes_outputs=[Dynamic.Vehicle.Propulsion.FUEL_FLOW_RATE_NEGATIVE_TOTAL],
+            promotes_outputs=[Dynamic.Vehicle.F_X_WIND, Dynamic.Vehicle.F_Z_WIND],
         )

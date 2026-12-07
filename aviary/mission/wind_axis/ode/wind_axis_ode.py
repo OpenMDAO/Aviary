@@ -12,18 +12,18 @@ class WindAxisODE(_BaseODE):
 
     def setup(self):
         nn = self.options['num_nodes']
-        subsystem_options = self.options['subsystem_options']
+        subsystems = self.options['subsystems']
 
         self.add_atmosphere()  # defaults to SpeedType.TAS
 
         ode_sub = self.add_subsystems_and_solver()
 
-        # If forces from propulsion and Aero are described in the wind axis, 
+        # If forces from propulsion and Aero are described in the wind axis,
         # we don't need to perform a coordinate system transformation.
         # If forces are provided as Lift / Drag / Thrust, we do need to rotate.
-        wind_axis_forces_provided = False 
-        
-        for subsystem in subsystem_options:
+        wind_axis_forces_provided = False
+
+        for subsystem in subsystems:
             if isinstance(subsystem, AeroPropBuilder):
                 wind_axis_forces_provided = True
                 break
