@@ -52,6 +52,6 @@ MPH_TO_KTS = (0.868976, 'unitless')
 # 1/0.868976 = 1.15077976837
 KTS_TO_MPH = (1.15079, 'unitless')
 
-# knots to ft/s conversion (not used yet)
+# knots to ft/s conversion
 # From NIST, 1 ft = 0.3048 m. 1 knot = 1852/3600 m/s = 0.514444444/0.3048 = 1.6878099 ft/s
 KTS_TO_FTPS = (1.68781, 'unitless')
