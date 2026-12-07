@@ -69,13 +69,15 @@ phase_info = {
             # target_range, before climb or descent cover any distance at all. That
             # made the problem unconditionally infeasible regardless of initial guess
             # or phase discretization. Lower bound must leave room for climb+descent.
-            'time_duration_bounds': ((10.0, 400.0), 'min'),
+            # Upper bound raised to comfortably exceed the ~228 min (1713 NM) cruise
+            # needed for the 2000 NM target_range.
+            'time_duration_bounds': ((10.0, 1000.0), 'min'),
             'altitude_ref': (35000.0, 'ft'),
             'altitude_final': (35000.0, 'ft'),
             'velocity_ref': (500.0, 'kn'),
             'velocity_initial': (450.0, 'kn'),
             'velocity_final': (450.0, 'kn'),
-            'distance_ref': (600.0, 'NM'),
+            'distance_ref': (1883.0, 'NM'),
             'mass_ref': (145454.0, 'lbm'),
             'flight_path_angle_ref': (15, 'deg'),
             'angle_of_attack_bounds': ((-5.0, 25.0), 'deg'),
@@ -86,18 +88,18 @@ phase_info = {
             'altitude_bounds': ((34900.0, 35100.0), 'ft'),
             'flight_path_angle_bounds': ((-15.0, 10.0), 'deg'),
             'velocity_bounds': ((449, 451), 'kn'),
-            'distance_bounds': ((0, 700), 'NM'),
+            'distance_bounds': ((0, 2000), 'NM'),
         },
         'initial_guesses': {
             # 'mass': (136000.0, 'lbm'),
             # 'altitude': ([10.0e3, 1.0e3], 'ft'),
             # 'throttle': ([0.0, 0.0], 'unitless'),
-            # Dynamically consistent with the time guess below: ~413 NM in ~3304 s
+            # Dynamically consistent with the time guess below: ~1713 NM in ~13704 s
             # at the pinned ~450 kn cruise speed.
-            'distance': ([170, 583], 'NM'),
-            'time': ([2400.0, 3304.0], 's'),
+            'distance': ([170, 1883], 'NM'),
+            'time': ([2400.0, 13704.0], 's'),
             'flight_path_angle': ([0.0, 0.0], 'deg'),
-            'mass': ([173400.0, 172600.0], 'lbm'),
+            'mass': ([173400.0, 170082.0], 'lbm'),
             # Trim angle of attack and throttle (lift ~= weight, thrust ~= drag)
             # at cruise altitude/speed for this aero deck.
             'angle_of_attack': ([4.3, 4.3], 'deg'),
@@ -119,7 +121,10 @@ phase_info = {
             # that alone forces >= 110 min (825 NM) of cruise, more than this
             # mission's entire 700 NM target_range. Loosened to fit a short-range
             # mission; cruise/descent split is otherwise left to the optimizer.
-            'time_initial_bounds': ((40.0, 450.0), 'min'),
+            # Upper bound raised in step with cruise's own duration upper bound above
+            # (climb max ~60 min + cruise max 1000 min) so it doesn't clip the ~268
+            # min descent start needed for the 2000 NM target_range.
+            'time_initial_bounds': ((40.0, 1100.0), 'min'),
             'time_duration_bounds': ((20.0, 80.0), 'min'),
             'altitude_ref': (35000.0, 'ft'),
             'altitude_final': (30, 'ft'),
@@ -127,7 +132,7 @@ phase_info = {
             'velocity_ref': (500.0, 'kn'),
             'velocity_initial': (450.0, 'kn'),
             'velocity_final': (250.0, 'kn'),
-            'distance_ref': (700.0, 'NM'),
+            'distance_ref': (2000.0, 'NM'),
             'mass_ref': (145454.0, 'lbm'),
             'flight_path_angle_ref': (15, 'deg'),
             'no_climb': (True, 'unitless'),
@@ -135,23 +140,23 @@ phase_info = {
             'altitude_bounds': ((0, 35000.0), 'ft'),
             'flight_path_angle_bounds': ((-15.0, 10.0), 'deg'),
             'velocity_bounds': ((250, 450), 'kn'),
-            'distance_bounds': ((0, 700), 'NM'),
+            'distance_bounds': ((0, 2000), 'NM'),
         },
         'initial_guesses': {
             # Dynamically consistent with the time guess below: ~117 NM in 1200 s
             # at an average speed of ~350 kn (450 -> 250 kn).
-            'distance': ([583, 700], 'NM'),
-            'time': ([5704.0, 1200.0], 's'),
+            'distance': ([1883, 2000], 'NM'),
+            'time': ([16104.0, 1200.0], 's'),
             # Starts near 0 to match the continuous hand-off from cruise (which is
             # pinned near level flight) rather than jumping immediately to the
             # descent angle.
             'flight_path_angle': ([0.0, -2.2], 'deg'),
-            'mass': ([172400.0, 170600.0], 'lbm'),
+            'mass': ([170082.0, 168282.0], 'lbm'),
             # Near-trim angle of attack; idle throttle since descent is largely
             # driven by gravity rather than thrust.
             'angle_of_attack': ([4.0, 5.0], 'deg'),
             'throttle': ([0.05, 0.05], 'unitless'),
         },
     },
-    'post_mission': {'include_landing': False, 'target_range': (700.0, 'nmi')},
+    'post_mission': {'include_landing': False, 'target_range': (2000.0, 'nmi')},
 }
