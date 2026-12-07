@@ -231,7 +231,7 @@ class MultiMissionTestcase(unittest.TestCase):
         om.clear_reports()
         _clear_problem_names()  # need to reset these to simulate separate runs
 
-    @require_pyoptsparse(optimizer='SNOPT')
+    @require_pyoptsparse(optimizer='IPOPT')
     def test_multimission(self):
         prob = multi_mission_example()
 
@@ -270,7 +270,7 @@ class MultiMissionTestcase(unittest.TestCase):
             with self.subTest(var=var_name):
                 assert_near_equal(expected, actual, tolerance=1e-3)
 
-    @require_pyoptsparse(optimizer='IPOPT')
+    @require_pyoptsparse(optimizer='SNOPT')
     def test_multimission_with_external_subsystem(self):
         prob = multi_mission_with_external_subsystem()
 
