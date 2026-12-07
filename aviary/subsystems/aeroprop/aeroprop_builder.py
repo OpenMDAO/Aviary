@@ -13,6 +13,7 @@ from aviary.subsystems.propulsion.utils import build_engine_deck
 
 from aviary.utils.aviary_values import AviaryValues
 from aviary.variable_info.variables import Aircraft, Dynamic, Mission
+from aviary.mission.wind_axis.ode.coeff_force import CoefficientsToForces
 
 _default_name = 'aeroprop'
 
@@ -24,30 +25,42 @@ class AeroPropBuilder(SubsystemBuilder):
 
         super().__init__(name=name, meta_data=meta_data)
 
-    def mission_inputs(self, **kwargs):
+    def mission_inputs(
+            self,
+            aviary_inputs: AviaryValues | None = None,
+            user_options: dict | None = None,
+            subsystem_options: dict | None = None,
+        ):
         return ['*']
 
-    def mission_outputs(self, **kwargs):
+    def mission_outputs(
+            self,
+            aviary_inputs: AviaryValues | None = None,
+            user_options: dict | None = None,
+            subsystem_options: dict | None = None,
+        ):
         return ['*']
 
 
 class AeroPropSurrogate(AeroPropBuilder):
-    def __init__(self, name=None, meta_data=None, aeroprop_model=None, **kwargs):
+    def __init__(self, name=None, meta_data=None, aeroprop_model=None):
         super().__init__(name=name, meta_data=meta_data)
         if aeroprop_model is None:
             raise UserWarning('Missing Aeroprop Model')
         self.aeroprop_model = aeroprop_model
 
-    def build_pre_mission(self, aviary_inputs, **kwargs):
-        raise NotImplementedError
-
-    def build_mission(self, num_nodes, aviary_inputs, **kwargs):
+    def build_mission(
+            self,
+            num_nodes: int,
+            aviary_inputs: AviaryValues | None = None,
+            user_options: dict | None = None,
+            subsystem_options: dict | None = None,
+        ):
         return AeroPropMission(
             num_nodes=num_nodes,
             aviary_options=aviary_inputs,
             aeroprop_model=self.aeroprop_model,
         )
-
 
 class AeroPropMission(om.Group):
     def initialize(self):
@@ -141,6 +154,18 @@ class AeroPropMission(om.Group):
             promotes_outputs=['cfx', 'cfz'],
         )
 
+        self.add_subsystem(
+            'coeff_to_forces',
+            CoefficientsToForces(num_nodes=nn),
+            promotes_inputs=[
+                Dynamic.Atmosphere.DYNAMIC_PRESSURE,
+                'cfx',
+                'cfz',
+                Aircraft.Wing.AREA,
+            ],
+            promotes_outputs=[Dynamic.Wind.F_X_WIND, Dynamic.Wind.F_Z_WIND],
+        )
+
         engines = build_engine_deck(aviary_options, 'dummy_engine')
         preprocess_propulsion(aviary_options, [engines])
 
@@ -148,6 +173,8 @@ class AeroPropMission(om.Group):
             num_nodes=nn, aviary_options=aviary_options, engine_models=[engines]
         )
 
+        # Determine how much fuel the engine is using at this condition.
+        # TBD: Add this to the surrogate model
         self.add_subsystem(
             'prop',
             prop,

@@ -18,14 +18,17 @@ class WindAxisODE(_BaseODE):
 
         ode_sub = self.add_subsystems_and_solver()
 
-        use_wind=False # force information is provided in the wind-axis frame
-
+        # If forces from propulsion and Aero are described in the wind axis, 
+        # we don't need to perform a coordinate system transformation.
+        # If forces are provided as Lift / Drag / Thrust, we do need to rotate.
+        wind_axis_forces_provided = False 
+        
         for subsystem in subsystem_options:
             if isinstance(subsystem, AeroPropBuilder):
-                use_wind = True
+                wind_axis_forces_provided = True
                 break
 
-        if use_wind is False:
+        if wind_axis_forces_provided is False:
             # we need to rotate the coordinate system into wind-axis
             ode_sub.add_subsystem(
                 'kinematics',
