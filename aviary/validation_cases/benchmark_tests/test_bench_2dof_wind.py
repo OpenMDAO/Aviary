@@ -42,6 +42,7 @@ class TwoDOFWindConfiguratorTest(unittest.TestCase):
         prob.setup()
 
         prob.run_aviary_problem()
+        prob.model.list_vars(units=True, print_arrays=True)
 
         self.assertEqual(prob.driver.result['exit_status'], 'SUCCESS')
 
