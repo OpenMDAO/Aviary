@@ -3,6 +3,7 @@ from copy import deepcopy
 import numpy as np
 import openmdao.api as om
 
+from aviary.mission.energy_state.phases.build_takeoff import Takeoff
 from aviary.mission.problem_configurator import ProblemConfiguratorBase
 from aviary.mission.utils import process_guess_var
 from aviary.mission.wind_axis.phases.wind_axis_phase import WindAxisPhase
@@ -87,6 +88,18 @@ class TwoDOFWindProblemConfigurator(ProblemConfiguratorBase):
         aviary_group : AviaryGroup
             Aviary model that owns this configurator.
         """
+        takeoff_options = Takeoff(
+            airport_altitude=0.0,  # ft
+        )
+
+        # Build and add takeoff subsystem
+        takeoff = takeoff_options.build_phase(False)
+        aviary_group.add_subsystem(
+            'takeoff',
+            takeoff,
+            promotes_inputs=['aircraft:*', 'mission:*'],
+            promotes_outputs=['mission:*'],
+        )
 
     def get_phase_builder(self, aviary_group, phase_name, phase_options):
         """
@@ -198,8 +211,14 @@ class TwoDOFWindProblemConfigurator(ProblemConfiguratorBase):
         # Boundary conditions for the first phase.
         phase = aviary_group.traj._phases[phases[0]]
 
-        phase.set_state_options(Dynamic.Mission.DISTANCE, fix_initial=True)
-        phase.set_state_options(Dynamic.Vehicle.MASS, fix_initial=True)
+        # Currently expects Distance to be an input.
+        phase.set_state_options(Dynamic.Mission.DISTANCE, input_initial=True, fix_initial=False)
+
+        if aviary_group.pre_mission_info['include_takeoff']:
+            # Allow these to connect to outputs in the pre-mission takeoff system.
+            phase.set_state_options(Dynamic.Mission.ALTITUDE, input_initial=True, fix_initial=False)
+            phase.set_state_options(Dynamic.Mission.VELOCITY, input_initial=True, fix_initial=False)
+            phase.set_state_options(Dynamic.Vehicle.MASS, input_initial=True, fix_initial=False)
 
     def check_trajectory(self, aviary_group):
         """
@@ -224,50 +243,53 @@ class TwoDOFWindProblemConfigurator(ProblemConfiguratorBase):
         aviary_group : AviaryGroup
             Aviary model that owns this configurator.
         """
-        # Since there is no takeoff subsystem, we need Mission.Takeoff.FINAL_MASS to
-        # source the mass at the beginning of the first flight phase. It is more robust
-        # to use a constraint rather than connecting it directly.
-        first_flight_phase_name = list(aviary_group.mission_info.keys())[0]
-        first_flight_phase = aviary_group.traj._phases[first_flight_phase_name]
-        first_flight_phase.set_state_options(
-            Dynamic.Vehicle.MASS, fix_initial=False, input_initial=False
-        )
+        if aviary_group.pre_mission_info['include_takeoff']:
+            self._add_post_mission_takeoff_systems(aviary_group)
+        else:
+            # Since there is no takeoff subsystem, we need Mission.Takeoff.FINAL_MASS to
+            # source the mass at the beginning of the first flight phase. It is more robust
+            # to use a constraint rather than connecting it directly.
+            first_flight_phase_name = list(aviary_group.mission_info.keys())[0]
+            first_flight_phase = aviary_group.traj._phases[first_flight_phase_name]
+            first_flight_phase.set_state_options(
+                Dynamic.Vehicle.MASS, fix_initial=False, input_initial=False
+            )
 
-        # Calculate how much fuel is burned in taxi and takeoff
-        aviary_group.add_subsystem(
-            'takeoff_mass_comp',
-            om.ExecComp(
-                'takeoff_mass = gross_mass - taxi_out_fuel_burn - takeoff_fuel_burn',
-                takeoff_mass={'units': 'lbm'},
-                gross_mass={'units': 'lbm'},
-                taxi_out_fuel_burn={'units': 'lbm'},
-                takeoff_fuel_burn={'units': 'lbm'},
-            ),
-            promotes_inputs=[
-                ('gross_mass', Mission.GROSS_MASS),
-                ('taxi_out_fuel_burn', Mission.Taxi.FUEL_MASS_TAXI_OUT),
-                ('takeoff_fuel_burn', Mission.Takeoff.FUEL_MASS),
-            ],
-            promotes_outputs=[('takeoff_mass', Mission.Takeoff.FINAL_MASS)],
-        )
+            # Calculate how much fuel is burned in taxi and takeoff
+            aviary_group.add_subsystem(
+                'takeoff_mass_comp',
+                om.ExecComp(
+                    'takeoff_mass = gross_mass - taxi_out_fuel_burn - takeoff_fuel_burn',
+                    takeoff_mass={'units': 'lbm'},
+                    gross_mass={'units': 'lbm'},
+                    taxi_out_fuel_burn={'units': 'lbm'},
+                    takeoff_fuel_burn={'units': 'lbm'},
+                ),
+                promotes_inputs=[
+                    ('gross_mass', Mission.GROSS_MASS),
+                    ('taxi_out_fuel_burn', Mission.Taxi.FUEL_MASS_TAXI_OUT),
+                    ('takeoff_fuel_burn', Mission.Takeoff.FUEL_MASS),
+                ],
+                promotes_outputs=[('takeoff_mass', Mission.Takeoff.FINAL_MASS)],
+            )
 
-        # connect summary mass to the initial guess of mass in the first phase
-        eq = aviary_group.add_subsystem(
-            f'link_{first_flight_phase_name}_mass',
-            om.EQConstraintComp(),
-            promotes_inputs=[('rhs:mass', Mission.Takeoff.FINAL_MASS)],
-        )
+            # connect summary mass to the initial guess of mass in the first phase
+            eq = aviary_group.add_subsystem(
+                f'link_{first_flight_phase_name}_mass',
+                om.EQConstraintComp(),
+                promotes_inputs=[('rhs:mass', Mission.Takeoff.FINAL_MASS)],
+            )
 
-        eq.add_eq_output(
-            'mass', eq_units='lbm', normalize=False, ref=100000.0, add_constraint=True
-        )
+            eq.add_eq_output(
+                'mass', eq_units='lbm', normalize=False, ref=100000.0, add_constraint=True
+            )
 
-        aviary_group.connect(
-            f'traj.{first_flight_phase_name}.states:mass',
-            f'link_{first_flight_phase_name}_mass.lhs:mass',
-            src_indices=[0],
-            flat_src_indices=True,
-        )
+            aviary_group.connect(
+                f'traj.{first_flight_phase_name}.states:mass',
+                f'link_{first_flight_phase_name}_mass.lhs:mass',
+                src_indices=[0],
+                flat_src_indices=True,
+            )
 
     def add_objective(self, aviary_group):
         """
@@ -278,6 +300,30 @@ class TwoDOFWindProblemConfigurator(ProblemConfiguratorBase):
         aviary_group : AviaryGroup
             Aviary model that owns this configurator.
         """
+
+    def _add_post_mission_takeoff_systems(self, aviary_group):
+        """
+        Adds residual and constraint components for the mach and alpha connections from takeoff
+        to the first flight phase.
+        """
+        first_flight_phase_name = list(aviary_group.mission_info.keys())[0]
+        phase_options = aviary_group.mission_info[first_flight_phase_name]['user_options']
+
+        aviary_group.connect(
+            Mission.Takeoff.FINAL_MASS, f'traj.{first_flight_phase_name}.initial_states:mass'
+        )
+        aviary_group.connect(
+            Mission.Takeoff.GROUND_DISTANCE,
+            f'traj.{first_flight_phase_name}.initial_states:distance',
+        )
+        aviary_group.connect(
+            Mission.Takeoff.FINAL_ALTITUDE,
+            f'traj.{first_flight_phase_name}.initial_states:altitude',
+        )
+        aviary_group.connect(
+            Mission.Takeoff.FINAL_VELOCITY,
+            f'traj.{first_flight_phase_name}.initial_states:velocity',
+        )
 
     def set_phase_initial_guesses(
         self, aviary_group, phase_name, phase_idx, phase, guesses, target_prob, parent_prefix
