@@ -368,11 +368,11 @@ class TwoDOFWindProblemConfigurator(ProblemConfiguratorBase):
             initial = wrapped_convert_units(options['time_initial'], 's')
             if initial is None:
                 initial_bounds = wrapped_convert_units(options['time_initial_bounds'], 's')
-                initial = np.mean(initial_bounds[0])
+                initial = np.mean(initial_bounds)
             duration = wrapped_convert_units(options['time_duration'], 's')
             if duration is None:
                 duration_bounds = wrapped_convert_units(options['time_duration_bounds'], 's')
-                duration = np.mean(duration_bounds[0])
+                duration = np.mean(duration_bounds)
 
             guess_dict['time'] = ([initial, duration], 's')
 
