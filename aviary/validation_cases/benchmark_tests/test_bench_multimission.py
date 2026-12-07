@@ -211,7 +211,7 @@ def multi_mission_with_external_subsystem():
         ref=1,
     )
 
-    prob.add_driver('SNPOT', max_iter=70)
+    prob.add_driver('SNOPT', max_iter=70)
     prob.add_design_variables()
 
     prob.setup()
