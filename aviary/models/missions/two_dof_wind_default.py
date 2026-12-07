@@ -15,7 +15,7 @@ phase_info = {
     'climb': {
         'subsystem_options': _aero_subsystem_options,
         'user_options': {
-            'num_segments': 5,
+            'num_segments': 7,
             'order': 3,
             'time_initial': (0.0, 'min'),
             'time_duration_bounds': ((20.0, 40.0), 'min'),
@@ -32,7 +32,7 @@ phase_info = {
             'no_descent': (True, 'unitless'),
             'angle_of_attack_bounds': ((-5.0, 25.0), 'deg'),
             'altitude_bounds': ((0.0, 35000.0), 'ft'),
-            'flight_path_angle_bounds': ((0.0, 10.0), 'deg'),
+            'flight_path_angle_bounds': ((0.0, 15.0), 'deg'),
             'velocity_bounds': ((150, 450), 'kn'),
             'distance_bounds': ((0, 1000), 'NM'),
         },
@@ -48,7 +48,7 @@ phase_info = {
     'cruise': {
         'subsystem_options': _aero_subsystem_options,
         'user_options': {
-            'num_segments': 5,
+            'num_segments': 2,
             'order': 3,
             'time_initial_bounds': ((20.0, 80.0), 'min'),
             'time_duration_bounds': ((200.0, 800.0), 'min'),
@@ -78,7 +78,7 @@ phase_info = {
     'descent': {
         'subsystem_options': _aero_subsystem_options,
         'user_options': {
-            'num_segments': 5,
+            'num_segments': 7,
             'order': 3,
             'time_initial_bounds': ((150.0, 450.0), 'min'),
             'time_duration_bounds': ((20.0, 400.0), 'min'),
