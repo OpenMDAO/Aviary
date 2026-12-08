@@ -22,9 +22,9 @@ class GearboxPreMission(om.Group):
             'gearbox_RPM',
             om.ExecComp(
                 'RPM_out = RPM_in / gear_ratio',
-                RPM_out={'val': 0.0, 'units': 'rpm'},
+                RPM_out={'val': 1.0, 'units': 'rpm'},
                 gear_ratio={'val': 1.0, 'units': 'unitless'},
-                RPM_in={'val': 0.0, 'units': 'rpm'},
+                RPM_in={'val': 1.0, 'units': 'rpm'},
                 has_diag_partials=True,
             ),
             promotes_inputs=[
