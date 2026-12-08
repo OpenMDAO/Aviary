@@ -1195,7 +1195,7 @@ class BWBLoadSpeeds(om.ExplicitComponent):
     """
     Computation of load speeds (such as maximum operating equivalent airspeed,
     velocity used in Gust Load Factor calculation at cruise conditions, maximum
-    maneuver load factor, and minimum dive velocity).
+    maneuver load factor, and minimum dive velocity) for BWB.
     """
 
     def initialize(self):
@@ -1587,7 +1587,7 @@ class BWBLoadSpeeds(om.ExplicitComponent):
 
 
 class BWBLoadFactors(om.ExplicitComponent):
-    """Computation of structural ultimate load factor."""
+    """Computation of structural ultimate load factor for BWB."""
 
     def initialize(self):
         add_aviary_option(self, Aircraft.Design.SMOOTH_MASS_DISCONTINUITIES)
