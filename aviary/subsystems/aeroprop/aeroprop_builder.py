@@ -42,6 +42,29 @@ class AeroPropBuilder(SubsystemBuilder):
         ):
         return ['*']
 
+    def get_parameters(
+            self,
+            aviary_inputs: AviaryValues | None = None,
+            user_options: dict | None = None,
+            subsystem_options: dict | None = None,
+        ):
+        # Aircraft.Wing.AREA is a static aircraft-level value (used by
+        # CoefficientsToForces to scale cfx/cfz into forces). mission_inputs'
+        # wildcard promotion only wires it up inside this subsystem's own ODE
+        # group; without declaring it here too, it never gets connected to the
+        # aircraft-level value and silently stays at its OpenMDAO default of 0.
+        val = 0.0
+        if aviary_inputs is not None and Aircraft.Wing.AREA in aviary_inputs:
+            val = aviary_inputs.get_val(Aircraft.Wing.AREA, units='ft**2')
+
+        return {
+            Aircraft.Wing.AREA: {
+                'val': val,
+                'units': 'ft**2',
+                'static_target': True,
+            },
+        }
+
 
 class AeroPropSurrogate(AeroPropBuilder):
     def __init__(self, name=None, meta_data=None, aeroprop_model=None, surrogate_cache_path: Path = Path('./')):
