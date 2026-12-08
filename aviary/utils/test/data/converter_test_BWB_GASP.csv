@@ -46,7 +46,7 @@ aircraft:design:type,BWB,unitless
 aircraft:design:wing_loading,70.0,lbf/ft**2
 aircraft:electrical:system_mass_per_passenger,11.45,lbm
 aircraft:engine:additional_mass_fraction,0.04373,unitless
-aircraft:engine:gearbox:shaft_power_design,0.0,unitless
+aircraft:engine:gearbox:shaft_power_design,0.0,hp
 aircraft:engine:global_throttle,True,unitless
 aircraft:engine:mass_scaler,1.0,unitless
 aircraft:engine:mass_specific,0.178884,lbm/lbf
@@ -67,7 +67,7 @@ aircraft:fuel:fuel_system_mass_scaler,1.0,unitless
 aircraft:fuel:unusable_fuel_mass_coefficient,12.0,unitless
 aircraft:fuel:volume_margin,10.0,unitless
 aircraft:fuel:wing_fuel_fraction,0.45,unitless
-aircraft:furnishings:mass_scaler,40.0,lbm
+aircraft:furnishings:mass_coefficient,40.0,lbm
 aircraft:fuselage:aftbody_mass_per_unit_area,5.0,lbm/ft**2
 aircraft:fuselage:aisle_width,22.0,inch
 aircraft:fuselage:delta_diameter,5.0,ft
