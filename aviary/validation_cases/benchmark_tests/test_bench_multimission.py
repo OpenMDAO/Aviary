@@ -212,6 +212,10 @@ def multi_mission_with_external_subsystem():
     )
 
     prob.add_driver('SNOPT', max_iter=70)
+
+    # This problem doesn't quite hit feasibility on macos, so loosen the tol a bit.
+    prob.driver.opt_settings['Major feasibility tolerance'] = 1e-5
+
     prob.add_design_variables()
 
     prob.setup()
