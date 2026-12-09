@@ -336,9 +336,12 @@ class TestTakeoffToEngineFailureTest(unittest.TestCase):
         # )
 
         varnames = [
+            av.Aircraft.Design.GROSS_MASS,
+            av.Aircraft.Fuel.DENSITY,
             av.Aircraft.Wing.AREA,
             av.Aircraft.Wing.ASPECT_RATIO,
             av.Aircraft.Wing.SPAN,
+            av.Mission.Takeoff.LIFT_COEFFICIENT_MAX,
         ]
         av.set_aviary_input_defaults(takeoff.model, varnames, aviary_options)
 
@@ -362,7 +365,7 @@ class TestTakeoffToEngineFailureTest(unittest.TestCase):
 
         takeoff.run_model()
 
-        takeoff.model.traj.phases.takeoff_climb_gradient_to_obstacle.ode_iter_group.segment_prop_group.ode_all.takeoff_eom.list_vars(print_arrays=True)
+        # takeoff.model.traj.phases.takeoff_climb_gradient_to_obstacle.ode_iter_group.segment_prop_group.ode_all.takeoff_eom.list_vars(print_arrays=True)
 
         # vars = takeoff.model.list_vars(print_arrays=True, units=True, prom_name=True, return_format='dict', out_stream=None)
 

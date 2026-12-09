@@ -3,8 +3,8 @@ from copy import deepcopy
 import numpy as np
 import openmdao.api as om
 
-from aviary.mission.energy_state.phases.build_landing import Landing
-from aviary.mission.energy_state.phases.build_takeoff import Takeoff
+from aviary.mission.energy_state.phases.simplified_landing_phase import Landing
+from aviary.mission.energy_state.phases.simplified_takeoff_phase import Takeoff
 from aviary.mission.energy_state.phases.energy_phase import EnergyPhase
 from aviary.mission.phase_builder import PhaseBuilder
 from aviary.mission.problem_configurator import ProblemConfiguratorBase

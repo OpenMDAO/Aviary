@@ -89,7 +89,7 @@ from aviary.utils.preprocessors import (
 # ODEs
 # TODO: check and see if this works with both sides, or just GASP
 from aviary.mission.base_ode import BaseODE
-from aviary.mission.energy_state.ode.energy_state_ODE import EnergyStateODE
+from aviary.mission.energy_state.ode.energy_state_ode import EnergyStateODE
 from aviary.mission.energy_state.ode.landing_ode import LandingODE as DetailedLandingODE
 from aviary.mission.energy_state.ode.landing_ode import FlareODE as DetailedFlareODE
 from aviary.mission.energy_state.ode.takeoff_ode import TakeoffODE as DetailedTakeoffODE
@@ -114,12 +114,12 @@ from aviary.mission.phase_builder import PhaseBuilder
 from aviary.mission.energy_state.phases.energy_phase import (
     EnergyPhase as EnergyStatePhaseBuilder,
 )
-from aviary.mission.energy_state.phases.build_landing import (
+from aviary.mission.energy_state.phases.simplified_landing_phase import (
     Landing as EnergyStateLandingPhaseBuilder,
 )
 
 # note that this is only for simplified right now
-from aviary.mission.energy_state.phases.build_takeoff import (
+from aviary.mission.energy_state.phases.simplified_takeoff_phase import (
     Takeoff as EnergyStateTakeoffPhaseBuilder,
 )
 from aviary.mission.energy_state.phases.detailed_landing_phases import (

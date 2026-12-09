@@ -14,7 +14,6 @@ class TestBalancedField(unittest.TestCase):
     """Test takeoff phase builder."""
 
     def test_balanced_field_2(self):
-        # TODO: Why doesn't aviary options respect keys() and values() if its dict-like?
         aviary_options = inputs.deepcopy()
 
         # This builder can be used for both takeoff and landing phases
