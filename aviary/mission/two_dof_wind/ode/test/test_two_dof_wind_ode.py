@@ -18,6 +18,7 @@ from aviary.variable_info.variables import Aircraft, Dynamic, Settings
 from aviary.constants import GRAV_EARTH
 from scipy.optimize import root
 
+
 @use_tempdirs
 class TwoDOFWindODETestCase(unittest.TestCase):
     """Test the two-degrees-of-freedom, wind-axis ODE."""
@@ -61,16 +62,12 @@ class TwoDOFWindODETestCase(unittest.TestCase):
         self.prob.setup(check=False, force_alloc_complex=True)
 
         nn = 2
-        self.prob.set_val(
-            Dynamic.Vehicle.Propulsion.THROTTLE, np.full(nn, 0.8), units='unitless'
-        )
+        self.prob.set_val(Dynamic.Vehicle.Propulsion.THROTTLE, np.full(nn, 0.8), units='unitless')
         self.prob.set_val(Dynamic.Mission.ALTITUDE, np.array([15000.0, 25000.0]), units='ft')
         self.prob.set_val(Dynamic.Mission.VELOCITY, np.array([450.0, 480.0]), units='kn')
         self.prob.set_val(Dynamic.Vehicle.MASS, np.array([160000.0, 155000.0]), units='lbm')
         self.prob.set_val(Dynamic.Vehicle.ANGLE_OF_ATTACK, np.array([1.0, 2.0]), units='deg')
-        self.prob.set_val(
-            Dynamic.Mission.FLIGHT_PATH_ANGLE, np.array([0.01, 0.02]), units='rad'
-        )
+        self.prob.set_val(Dynamic.Mission.FLIGHT_PATH_ANGLE, np.array([0.01, 0.02]), units='rad')
 
         self.prob.run_model()
 
@@ -78,6 +75,7 @@ class TwoDOFWindODETestCase(unittest.TestCase):
             out_stream=None, method='cs', excludes=['*params*', '*aero*']
         )
         assert_check_partials(partial_data, atol=1e-8, rtol=1e-8)
+
 
 # Numeric gravitational acceleration used by TwoDOFWindEOM by default (Mission.GRAVITY's
 # default value, which is GRAV_EARTH), expressed in the units used by the EOM.
@@ -208,6 +206,7 @@ class TestTwoDOFWindODE(unittest.TestCase):
         self.assertAlmostEqual(displacement, expected_distance, delta=10.0)
         self.assertAlmostEqual(travel_time, expected_duration, delta=0.1)
         self.assertAlmostEqual(max_height, expected_max_alt, delta=0.1)
+
 
 if __name__ == '__main__':
     unittest.main()

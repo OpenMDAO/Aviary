@@ -38,6 +38,7 @@ from aviary.variable_info.enums import Verbosity
 from aviary.variable_info.functions import setup_model_options, setup_trajectory_params
 from aviary.variable_info.variables import Aircraft, Dynamic, Settings
 
+
 @use_tempdirs
 class TestTwoDOFWindPhases(unittest.TestCase):
     """Tests for individual phases using the wind axis force decomposition.
@@ -189,8 +190,7 @@ class TestTwoDOFWindPhases(unittest.TestCase):
                 aviary_inputs=aviary_options, subsystem_options=subsystem_options
             )
 
-        self.traj = setup_trajectory_params(
-            prob.model, self.traj, aviary_options)
+        self.traj = setup_trajectory_params(prob.model, self.traj, aviary_options)
 
         # Optimizer Definition
         driver = self.prob.driver = om.pyOptSparseDriver()
@@ -261,7 +261,6 @@ class TestTwoDOFWindPhases(unittest.TestCase):
         self.assertEqual(self.prob.driver.result['exit_status'], 'SUCCESS')
 
         return self.prob
-
 
     @require_pyoptsparse(optimizer='IPOPT')
     def test_climb_cruise_phases(self):
@@ -423,9 +422,7 @@ class TestTwoDOFWindPhases(unittest.TestCase):
                 aviary_inputs=aviary_options, subsystem_options=subsystem_options
             )
 
-        self.traj = setup_trajectory_params(
-            prob.model, self.traj, aviary_options
-        )
+        self.traj = setup_trajectory_params(prob.model, self.traj, aviary_options)
 
         # Optimizer Definition
         driver = self.prob.driver = om.pyOptSparseDriver()
@@ -556,7 +553,6 @@ class TestTwoDOFWindPhases(unittest.TestCase):
         print(prob.get_val('traj.cruise.timeseries.mass', 'lbm')[-1])
         return prob
 
-
     @require_pyoptsparse(optimizer='IPOPT')
     def test_descent(self):
         """Descent-like phase test (TwoDOFWindPhase with no_climb=True, in place of
@@ -647,9 +643,7 @@ class TestTwoDOFWindPhases(unittest.TestCase):
                 aviary_inputs=aviary_options, subsystem_options=subsystem_options
             )
 
-        self.traj = setup_trajectory_params(
-            prob.model, self.traj, aviary_options
-        )
+        self.traj = setup_trajectory_params(prob.model, self.traj, aviary_options)
 
         # Optimizer Definition
         driver = self.prob.driver = om.pyOptSparseDriver()
@@ -711,7 +705,6 @@ class TestTwoDOFWindPhases(unittest.TestCase):
         print(prob.get_val('traj.descent.timeseries.mass', 'lbm')[-1])
 
         return prob
-
 
 
 if __name__ == '__main__':

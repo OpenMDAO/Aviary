@@ -234,7 +234,9 @@ class TestTwoDOFWindEOM(unittest.TestCase):
 
         def compute(self, inputs, outputs, discrete_inputs=None, discrete_outputs=None):
             sin_gamma = np.sin(inputs[Dynamic.Mission.FLIGHT_PATH_ANGLE])
-            outputs[Dynamic.Vehicle.F_X_WIND] = inputs[Dynamic.Vehicle.MASS] * grav_english * sin_gamma
+            outputs[Dynamic.Vehicle.F_X_WIND] = (
+                inputs[Dynamic.Vehicle.MASS] * grav_english * sin_gamma
+            )
             cos_gamma = np.cos(inputs[Dynamic.Mission.FLIGHT_PATH_ANGLE])
             outputs[Dynamic.Vehicle.F_Z_WIND] = (
                 -inputs[Dynamic.Vehicle.MASS] * grav_english * cos_gamma

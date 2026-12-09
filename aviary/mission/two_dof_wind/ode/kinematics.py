@@ -75,7 +75,9 @@ class BodyToWindAxes(om.ExplicitComponent):
             cols=arange,
         )
 
-        self.declare_partials(Dynamic.Vehicle.F_X_WIND,Dynamic.Vehicle.DRAG, rows=arange, cols=arange, val=-1.0)
+        self.declare_partials(
+            Dynamic.Vehicle.F_X_WIND, Dynamic.Vehicle.DRAG, rows=arange, cols=arange, val=-1.0
+        )
 
         self.declare_partials(
             Dynamic.Vehicle.F_Z_WIND,
@@ -87,7 +89,9 @@ class BodyToWindAxes(om.ExplicitComponent):
             cols=arange,
         )
 
-        self.declare_partials(Dynamic.Vehicle.F_Z_WIND,Dynamic.Vehicle.LIFT, rows=arange, cols=arange, val=-1.0)
+        self.declare_partials(
+            Dynamic.Vehicle.F_Z_WIND, Dynamic.Vehicle.LIFT, rows=arange, cols=arange, val=-1.0
+        )
 
     def compute(self, inputs, outputs):
         drag = inputs[Dynamic.Vehicle.DRAG]

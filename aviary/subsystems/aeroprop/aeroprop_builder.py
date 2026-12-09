@@ -27,27 +27,27 @@ class AeroPropBuilder(SubsystemBuilder):
         super().__init__(name=name, meta_data=meta_data)
 
     def mission_inputs(
-            self,
-            aviary_inputs: AviaryValues | None = None,
-            user_options: dict | None = None,
-            subsystem_options: dict | None = None,
-        ):
+        self,
+        aviary_inputs: AviaryValues | None = None,
+        user_options: dict | None = None,
+        subsystem_options: dict | None = None,
+    ):
         return ['*']
 
     def mission_outputs(
-            self,
-            aviary_inputs: AviaryValues | None = None,
-            user_options: dict | None = None,
-            subsystem_options: dict | None = None,
-        ):
+        self,
+        aviary_inputs: AviaryValues | None = None,
+        user_options: dict | None = None,
+        subsystem_options: dict | None = None,
+    ):
         return ['*']
 
     def get_parameters(
-            self,
-            aviary_inputs: AviaryValues | None = None,
-            user_options: dict | None = None,
-            subsystem_options: dict | None = None,
-        ):
+        self,
+        aviary_inputs: AviaryValues | None = None,
+        user_options: dict | None = None,
+        subsystem_options: dict | None = None,
+    ):
         # Aircraft.Wing.AREA is a static aircraft-level value (used by
         # CoefficientsToForces to scale cfx/cfz into forces). mission_inputs'
         # wildcard promotion only wires it up inside this subsystem's own ODE
@@ -67,7 +67,13 @@ class AeroPropBuilder(SubsystemBuilder):
 
 
 class AeroPropSurrogate(AeroPropBuilder):
-    def __init__(self, name=None, meta_data=None, aeroprop_model=None, surrogate_cache_path: Path = Path('./')):
+    def __init__(
+        self,
+        name=None,
+        meta_data=None,
+        aeroprop_model=None,
+        surrogate_cache_path: Path = Path('./'),
+    ):
         super().__init__(name=name, meta_data=meta_data)
         if aeroprop_model is None:
             raise UserWarning('Missing Aeroprop Model')
@@ -75,18 +81,19 @@ class AeroPropSurrogate(AeroPropBuilder):
         self.surrogate_cache_path = str(surrogate_cache_path)
 
     def build_mission(
-            self,
-            num_nodes: int,
-            aviary_inputs: AviaryValues | None = None,
-            user_options: dict | None = None,
-            subsystem_options: dict | None = None,
-        ):
+        self,
+        num_nodes: int,
+        aviary_inputs: AviaryValues | None = None,
+        user_options: dict | None = None,
+        subsystem_options: dict | None = None,
+    ):
         return AeroPropMission(
             num_nodes=num_nodes,
             aviary_options=aviary_inputs,
             aeroprop_model=self.aeroprop_model,
-            surrogate_cache_path=self.surrogate_cache_path
+            surrogate_cache_path=self.surrogate_cache_path,
         )
+
 
 class AeroPropMission(om.Group):
     def initialize(self):

@@ -7,6 +7,7 @@ from aviary.mission.two_dof_wind.ode.two_dof_wind_eom import TwoDOFWindEOM
 from aviary.variable_info.variables import Dynamic
 from aviary.subsystems.aeroprop.aeroprop_builder import AeroPropBuilder
 
+
 class TwoDOFWindODE(_BaseODE):
     """Provide an ODE for the two-degrees-of-freedom, wind-axis formulation."""
 

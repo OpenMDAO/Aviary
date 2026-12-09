@@ -322,7 +322,7 @@ class AviaryGroup(om.Group):
         elif mission_method in _PROBLEM_CONFIGURATORS:
             self.configurator = _PROBLEM_CONFIGURATORS[mission_method]()
         else:
-            allowed = ', '.join(e.value for e in EquationsOfMotion)
+            allowed = ', '.join(e.value for e in EquationsOfMotion if e is not CUSTOM)
             raise ValueError(f'settings:equations_of_motion must be one of: {allowed}, or custom')
 
         # TODO this should be a preprocessor step if it is required here
