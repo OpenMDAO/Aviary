@@ -36,8 +36,8 @@
     <link rel="stylesheet" type="text/css" href="../../../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-thebe.css?v=4fa983c6" />
     <link rel="stylesheet" type="text/css" href="../../../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=3683e473" />
     <link rel="stylesheet" type="text/css" href="../../../_static/version_switcher.css?v=516df71e" />
+    <link rel="stylesheet" type="text/css" href="../../../_static/custom.css?v=3683e473" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../../../_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
@@ -2045,9 +2045,9 @@
 
         <span class="k">if</span> <span class="n">phase_info</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="c1"># model phase_info only contains mission information, recreate the whole thing here</span>
-            <span class="n">phase_info</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mission_info</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-            <span class="n">phase_info</span><span class="p">[</span><span class="s1">'pre_mission'</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">pre_mission_info</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-            <span class="n">phase_info</span><span class="p">[</span><span class="s1">'post_mission'</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">post_mission_info</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+            <span class="n">phase_info</span> <span class="o">=</span> <span class="n">deepcopy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mission_info</span><span class="p">)</span>
+            <span class="n">phase_info</span><span class="p">[</span><span class="s1">'pre_mission'</span><span class="p">]</span> <span class="o">=</span> <span class="n">deepcopy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">pre_mission_info</span><span class="p">)</span>
+            <span class="n">phase_info</span><span class="p">[</span><span class="s1">'post_mission'</span><span class="p">]</span> <span class="o">=</span> <span class="n">deepcopy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">post_mission_info</span><span class="p">)</span>
 
         <span class="c1"># update passenger count and cargo masses</span>
         <span class="n">mass_method</span> <span class="o">=</span> <span class="n">inputs</span><span class="o">.</span><span class="n">get_val</span><span class="p">(</span><span class="n">Settings</span><span class="o">.</span><span class="n">MASS_METHOD</span><span class="p">)</span>
@@ -2114,6 +2114,11 @@
 
         <span class="c1"># reset the AviaryProblem to run the new mission</span>
         <span class="n">off_design_prob</span><span class="o">.</span><span class="n">load_inputs</span><span class="p">(</span><span class="n">inputs</span><span class="p">,</span> <span class="n">phase_info</span><span class="p">,</span> <span class="n">verbosity</span><span class="o">=</span><span class="n">verbosity</span><span class="p">)</span>
+
+        <span class="c1"># bring engine models and external subsystems to the new mission</span>
+        <span class="n">off_design_prob</span><span class="o">.</span><span class="n">load_external_subsystems</span><span class="p">(</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">engine_models</span> <span class="o">+</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">external_subsystems</span>
+        <span class="p">)</span>
 
         <span class="c1"># Update inputs that are specific to problem type</span>
         <span class="c1"># Some OFF_DESIGN_MIN_FUEL problem changes had to happen before load_inputs, all OFF_DESIGN_MAX_RANGE problem</span>
@@ -2274,9 +2279,9 @@
         <span class="n">equations_of_motion</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">aviary_inputs</span><span class="o">.</span><span class="n">get_val</span><span class="p">(</span><span class="n">Settings</span><span class="o">.</span><span class="n">EQUATIONS_OF_MOTION</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">equations_of_motion</span> <span class="ow">is</span> <span class="n">EquationsOfMotion</span><span class="o">.</span><span class="n">ENERGY_STATE</span><span class="p">:</span>
             <span class="c1"># make a copy of the phase_info to avoid modifying the original.</span>
-            <span class="n">phase_info</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mission_info</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-            <span class="n">phase_info</span><span class="p">[</span><span class="s1">'pre_mission'</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">pre_mission_info</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
-            <span class="n">phase_info</span><span class="p">[</span><span class="s1">'post_mission'</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">post_mission_info</span><span class="o">.</span><span class="n">copy</span><span class="p">()</span>
+            <span class="n">phase_info</span> <span class="o">=</span> <span class="n">deepcopy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">mission_info</span><span class="p">)</span>
+            <span class="n">phase_info</span><span class="p">[</span><span class="s1">'pre_mission'</span><span class="p">]</span> <span class="o">=</span> <span class="n">deepcopy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">pre_mission_info</span><span class="p">)</span>
+            <span class="n">phase_info</span><span class="p">[</span><span class="s1">'post_mission'</span><span class="p">]</span> <span class="o">=</span> <span class="n">deepcopy</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">post_mission_info</span><span class="p">)</span>
             <span class="c1"># This checks if the 'cruise' phase exists, then automatically extends duration bounds</span>
             <span class="c1"># of the cruise stage to allow for the longer off design missions.</span>
             <span class="k">if</span> <span class="n">phase_info</span><span class="p">[</span><span class="s1">'cruise'</span><span class="p">]:</span>
