@@ -1475,9 +1475,9 @@ class AviaryProblem(om.Problem):
 
         if phase_info is None:
             # model phase_info only contains mission information, recreate the whole thing here
-            phase_info = self.model.mission_info.copy()
-            phase_info['pre_mission'] = self.model.pre_mission_info.copy()
-            phase_info['post_mission'] = self.model.post_mission_info.copy()
+            phase_info = deepcopy(self.model.mission_info)
+            phase_info['pre_mission'] = deepcopy(self.model.pre_mission_info)
+            phase_info['post_mission'] = deepcopy(self.model.post_mission_info)
 
         # update passenger count and cargo masses
         mass_method = inputs.get_val(Settings.MASS_METHOD)
@@ -1544,6 +1544,11 @@ class AviaryProblem(om.Problem):
 
         # reset the AviaryProblem to run the new mission
         off_design_prob.load_inputs(inputs, phase_info, verbosity=verbosity)
+
+        # bring engine models and external subsystems to the new mission
+        off_design_prob.load_external_subsystems(
+            self.model.engine_models + self.model.external_subsystems
+        )
 
         # Update inputs that are specific to problem type
         # Some OFF_DESIGN_MIN_FUEL problem changes had to happen before load_inputs, all OFF_DESIGN_MAX_RANGE problem
@@ -1701,9 +1706,9 @@ class AviaryProblem(om.Problem):
         equations_of_motion = self.model.aviary_inputs.get_val(Settings.EQUATIONS_OF_MOTION)
         if equations_of_motion is EquationsOfMotion.ENERGY_STATE:
             # make a copy of the phase_info to avoid modifying the original.
-            phase_info = self.model.mission_info.copy()
-            phase_info['pre_mission'] = self.model.pre_mission_info.copy()
-            phase_info['post_mission'] = self.model.post_mission_info.copy()
+            phase_info = deepcopy(self.model.mission_info)
+            phase_info['pre_mission'] = deepcopy(self.model.pre_mission_info)
+            phase_info['post_mission'] = deepcopy(self.model.post_mission_info)
             # This checks if the 'cruise' phase exists, then automatically extends duration bounds
             # of the cruise stage to allow for the longer off design missions.
             if phase_info['cruise']:
