@@ -75,7 +75,9 @@ def create_vehicle(vehicle_deck='', meta_data=CoreMetaData, verbosity=None):
 
     # TODO setting defaults for variables needed outside OM problem during load_inputs()
     aircraft_values.set_val(Settings.PROBLEM_TYPE, val=ProblemType.SIZING)
-    aircraft_values.set_val(Aircraft.CrewPayload.Design.NUM_PASSENGERS, val=0)
+    aircraft_values.set_val(
+        Aircraft.CrewPayload.Design.NUM_PASSENGERS, val=0
+    )  # BUG this breaks the preprocessor, which sees this and thinks the user provided this value
     aircraft_values.set_val(Mission.RESERVE_FUEL_MASS_ADDITIONAL, val=0, units='lbm')
     aircraft_values.set_val(Mission.RESERVE_FUEL_MARGIN, val=0)
     # these are used in initialization_guessing()
