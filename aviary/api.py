@@ -93,10 +93,10 @@ from aviary.mission.energy_state.ode.energy_state_ode import EnergyStateODE
 from aviary.mission.energy_state.ode.landing_ode import LandingODE as DetailedLandingODE
 from aviary.mission.energy_state.ode.landing_ode import FlareODE as DetailedFlareODE
 from aviary.mission.energy_state.ode.takeoff_ode import TakeoffODE as DetailedTakeoffODE
-from aviary.mission.energy_state.phases.simplified_takeoff import (
+from aviary.mission.energy_state.ode.simplified_takeoff_ode import (
     TakeoffGroup as EnergyStateSimplifiedTakeoff,
 )
-from aviary.mission.energy_state.phases.simplified_landing import (
+from aviary.mission.energy_state.ode.simplified_landing_ode import (
     LandingGroup as EnergyStateSimplifiedLanding,
 )
 from aviary.mission.two_dof.ode.two_dof_ode import TwoDOFODE

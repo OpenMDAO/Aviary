@@ -4,115 +4,52 @@ import openmdao.api as om
 from openmdao.utils.assert_utils import assert_check_partials, assert_near_equal
 from openmdao.utils.testing_utils import use_tempdirs
 
-from aviary.mission.energy_state.phases.simplified_landing import LandingCalc, LandingGroup
-from aviary.variable_info.variables import Aircraft, Dynamic, Mission
+from aviary.mission.energy_state.phases.simplified_landing_phase import Landing
+from aviary.utils.aviary_values import AviaryValues
+from aviary.variable_info.functions import setup_model_options
+from aviary.variable_info.variables import Aircraft, Mission
 
 
 @use_tempdirs
-class LandingCalcTest(unittest.TestCase):
-    """Test computation in LandingCalc class (the simplified landing)."""
+class LandingPhaseTest(unittest.TestCase):
+    """Test landing phase builder."""
 
-    def setUp(self):
-        self.prob = om.Problem()
-        self.prob.model.add_subsystem(
-            'landing',
-            LandingCalc(),
-            promotes=['*'],
+    def test_case1(self):
+        landing_options = Landing()
+
+        use_detailed = False
+        landing = landing_options.build_phase(use_detailed=use_detailed)
+
+        prob = om.Problem()
+        prob.model = landing
+        prob.model.set_input_defaults(Mission.FINAL_MASS, val=150000.0, units='lbm')
+        prob.model.set_input_defaults(Mission.Landing.INITIAL_ALTITUDE, val=0, units='ft')
+        prob.model.set_input_defaults(Aircraft.Wing.AREA, val=1370.0, units='ft**2')
+        prob.model.set_input_defaults(Mission.Landing.LIFT_COEFFICIENT_MAX, val=3, units='unitless')
+
+        options = AviaryValues()
+        options.set_val(Mission.SEA_LEVEL_DENSITY, 0.0023769, units='slug/ft**3')
+        setup_model_options(prob, options)
+        prob.setup(force_alloc_complex=True)
+
+        prob.set_val(
+            Mission.FINAL_MASS,
+            val=150_000,
         )
 
-        self.prob.model.set_input_defaults(Mission.FINAL_MASS, val=152800.0, units='lbm')
-        self.prob.model.set_input_defaults(Dynamic.Atmosphere.DENSITY, val=1.225, units='kg/m**3')
-        self.prob.model.set_input_defaults(Aircraft.Wing.AREA, val=1370.0, units='ft**2')
-        self.prob.model.set_input_defaults(
-            Mission.Landing.LIFT_COEFFICIENT_MAX, val=3, units='unitless'
-        )
+        prob.run_model()
 
-    def test_case_1(self):
-        self.prob.setup(check=False, force_alloc_complex=True)
-        self.prob.run_model()
-
-        tol = 1e-5
-
-        expected_values = {
-            Mission.Landing.GROUND_DISTANCE: (6403.64963504, 'ft'),
-            Mission.Landing.INITIAL_VELOCITY: (136.22914933, 'kn'),
-        }
-
-        for var_name, (expected, units) in expected_values.items():
-            with self.subTest(var=var_name):
-                actual = self.prob.get_val(var_name, units=units)
-                assert_near_equal(actual, expected, tol)
-
-        partial_data = self.prob.check_partials(out_stream=None, method='cs')
-        assert_check_partials(partial_data, atol=1e-12, rtol=1e-12)
-
-    def test_case_alt_gravity(self):
-        self.prob.model_options['*'] = {Mission.GRAVITY: (10, 'm/s**2')}
-
-        self.prob.setup(check=False, force_alloc_complex=True)
-        self.prob.run_model()
-
-        tol = 1e-5
-
-        expected_values = {
-            Mission.Landing.GROUND_DISTANCE: (6480.61482263, 'ft'),
-            Mission.Landing.INITIAL_VELOCITY: (137.56580613, 'kn'),
-        }
-
-        for var_name, (expected, units) in expected_values.items():
-            with self.subTest(var=var_name):
-                actual = self.prob.get_val(var_name, units=units)
-                assert_near_equal(actual, expected, tol)
-
-        partial_data = self.prob.check_partials(out_stream=None, method='cs')
-        assert_check_partials(partial_data, atol=1e-12, rtol=1e-12)
-
-
-@use_tempdirs
-class LandingGroupTest(unittest.TestCase):
-    """Test the computation of LandingGroup."""
-
-    def setUp(self):
-        self.prob = om.Problem()
-        self.prob.model.add_subsystem(
-            'land',
-            LandingGroup(),
-            promotes=['*'],
-        )
-
-        self.prob.model.set_input_defaults(Dynamic.Mission.VELOCITY, val=100, units='knot')
-        self.prob.model.set_input_defaults(Mission.FINAL_MASS, val=152800.0, units='lbm')
-        self.prob.model.set_input_defaults(Mission.Landing.INITIAL_ALTITUDE, val=35, units='ft')
-        self.prob.model.set_input_defaults(Aircraft.Wing.AREA, val=1370.0, units='ft**2')
-        self.prob.model.set_input_defaults(
-            Mission.Landing.LIFT_COEFFICIENT_MAX, val=3, units='unitless'
-        )
-
-        self.prob.setup(check=False, force_alloc_complex=True)
-
-    def test_case_1(self):
-        self.prob.run_model()
-
-        tol = 1e-5
-
-        expected_values = {
-            Mission.Landing.GROUND_DISTANCE: (6407.65299289, 'ft'),
-            Mission.Landing.INITIAL_VELOCITY: (136.29923391, 'kn'),
-        }
-
-        for var_name, (expected, units) in expected_values.items():
-            with self.subTest(var=var_name):
-                actual = self.prob.get_val(var_name, units=units)
-                assert_near_equal(actual, expected, tol)
-
-        partial_data = self.prob.check_partials(
-            out_stream=None, excludes=['*.standard_atmosphere'], method='cs'
+        partial_data = prob.check_partials(
+            out_stream=None, method='cs', compact_print=False, excludes=['*atmosphere*']
         )
         assert_check_partials(partial_data, atol=1e-12, rtol=1e-12)
+
+        tol = 1e-6
+        assert_near_equal(prob[Mission.Landing.GROUND_DISTANCE], 6332.13214907, tol)
+        assert_near_equal(
+            prob.get_val(Mission.Landing.INITIAL_VELOCITY, units='kn'), 134.97550621, tol
+        )
 
 
 if __name__ == '__main__':
     unittest.main()
-    # test = LandingCalcTest()
-    # test.setUp()
-    # test.test_case_alt_gravity()
