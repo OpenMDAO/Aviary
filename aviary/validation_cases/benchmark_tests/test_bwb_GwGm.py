@@ -123,4 +123,5 @@ class ProblemPhaseTestCase(unittest.TestCase):
 if __name__ == '__main__':
     # unittest.main()
     z = ProblemPhaseTestCase()
-    z.bench_test_bwb_GwGm_SNOPT()
+    # z.bench_test_bwb_GwGm_SNOPT()
+    z.bench_test_bwb_GwGm_IPOPT()
