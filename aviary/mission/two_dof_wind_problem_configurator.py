@@ -6,7 +6,7 @@ import openmdao.api as om
 from aviary.mission.energy_state.phases.build_takeoff import Takeoff
 from aviary.mission.problem_configurator import ProblemConfiguratorBase
 from aviary.mission.utils import process_guess_var
-from aviary.mission.wind_axis.phases.wind_axis_phase import WindAxisPhase
+from aviary.mission.two_dof_wind.phases.two_dof_wind_phase import TwoDOFWindPhase
 from aviary.utils.utils import wrapped_convert_units
 from aviary.variable_info.enums import LegacyCode
 from aviary.variable_info.variables import Aircraft, Dynamic, Mission
@@ -121,7 +121,7 @@ class TwoDOFWindProblemConfigurator(ProblemConfiguratorBase):
         PhaseBuilder
             Phase builder for requested phase.
         """
-        return WindAxisPhase
+        return TwoDOFWindPhase
 
     def set_phase_options(self, aviary_group, phase_name, phase_idx, phase, user_options, comm):
         """

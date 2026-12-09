@@ -1,4 +1,4 @@
-"""Test the accuracy of the WindAxisEOM on prescribed trajectories.
+"""Test the accuracy of the TwoDOFWindEOM on prescribed trajectories.
 
 This uses a suite of artificial, analytically derived trajectories which
 provide so-called "oracles" for comparison against.
@@ -12,17 +12,17 @@ import numpy as np
 import openmdao.api as om
 from openmdao.utils import assert_utils
 
-from aviary.mission.wind_axis.ode.wind_axis_eom import WindAxisEOM
+from aviary.mission.two_dof_wind.ode.two_dof_wind_eom import TwoDOFWindEOM
 from aviary.utils.test_utils.IO_test_util import check_prob_outputs
 from aviary.variable_info.functions import add_aviary_input, add_aviary_output
 from aviary.variable_info.variables import Dynamic, Mission
-# from aviary.utils.test_utils.wind_axis_eom_traj_plotter import _plot_trajectory
+# from aviary.utils.test_utils.two_dof_wind_eom_traj_plotter import _plot_trajectory
 
-# WindAxisEOM sources gravity via the standard Aviary option mechanism
+# TwoDOFWindEOM sources gravity via the standard Aviary option mechanism
 # (Mission.GRAVITY) rather than a hardcoded constant, so pull the default
 # value directly from the component to guarantee the oracles below use
 # exactly the same gravitational acceleration as the component under test.
-grav_english = WindAxisEOM(num_nodes=1).options[Mission.GRAVITY][0]
+grav_english = TwoDOFWindEOM(num_nodes=1).options[Mission.GRAVITY][0]
 
 # Parameters used to shape the "oracle" test trajectories.
 _VL = 82.3  # ft/s
@@ -80,7 +80,7 @@ def _setup_load_outputs(component: om.ExplicitComponent):
     )
 
 
-class TestWindAxisEoM(unittest.TestCase):
+class TestTwoDOFWindEOM(unittest.TestCase):
     class _Trajectory(om.ExplicitComponent):
         """Define common parameters for an oracle trajectory."""
 
@@ -599,7 +599,7 @@ class TestWindAxisEoM(unittest.TestCase):
             'ignore',
             'invalid value encountered in divide',
             RuntimeWarning,
-            'aviary.mission.wind_axis.ode.wind_axis_eom',
+            'aviary.mission.two_dof_wind.ode.two_dof_wind_eom',
             178,
         )
         warnings.filterwarnings(
@@ -613,7 +613,7 @@ class TestWindAxisEoM(unittest.TestCase):
     def setUp(self) -> None:
         self._fixture_problem = om.Problem(reports=False)
         self._fixture_problem.model.add_subsystem(
-            'eom', WindAxisEOM(num_nodes=_NODES), promotes=['*']
+            'eom', TwoDOFWindEOM(num_nodes=_NODES), promotes=['*']
         )
 
         self._fixture_problem.setup(force_alloc_complex=True)

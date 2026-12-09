@@ -1,22 +1,22 @@
-"""Tests for the wind-axis phase builder.
+"""Tests for the two-degrees-of-freedom, wind-axis phase builder.
 
 Olympus's version of this test file exercised three distinct phase-builder
 classes (``ClimbPhase``, ``CruisePhase``, ``DescentPhase``), each with its own
 ODE class (``ClimbODE``, ``WindAxesODE``). Aviary collapses all of that into a
-single ``WindAxisPhase`` builder on top of a single ``WindAxisODE`` class.
+single ``TwoDOFWindPhase`` builder on top of a single ``TwoDOFWindODE`` class.
 Climb-like, cruise-like, and descent-like behavior are now obtained purely
-through the ``no_descent``/``no_climb`` user_options on ``WindAxisPhase``:
+through the ``no_descent``/``no_climb`` user_options on ``TwoDOFWindPhase``:
 
-- olympus ``ClimbPhase``   -> ``WindAxisPhase`` with ``no_descent=True``
-- olympus ``CruisePhase``  -> ``WindAxisPhase`` with neither flag set
-- olympus ``DescentPhase`` -> ``WindAxisPhase`` with ``no_climb=True``
+- olympus ``ClimbPhase``   -> ``TwoDOFWindPhase`` with ``no_descent=True``
+- olympus ``CruisePhase``  -> ``TwoDOFWindPhase`` with neither flag set
+- olympus ``DescentPhase`` -> ``TwoDOFWindPhase`` with ``no_climb=True``
 
 The ``vertical_load_factor`` ExecComp that used to live only in olympus's
-``ClimbODE`` now lives unconditionally in ``WindAxisODE`` under the same
+``ClimbODE`` now lives unconditionally in ``TwoDOFWindODE`` under the same
 subsystem name, so paths like ``traj.climb.rhs_all.vertical_load_factor``
 still resolve. Likewise, the ``dynamic_pressure`` timeseries output that used
 to be added only by olympus's ``ClimbPhase``/``DescentPhase`` is now added
-unconditionally by ``WindAxisPhase.build_phase``.
+unconditionally by ``TwoDOFWindPhase.build_phase``.
 """
 
 import unittest
@@ -28,7 +28,7 @@ import scipy.constants as _units
 from openmdao.utils.testing_utils import require_pyoptsparse, use_tempdirs
 
 import aviary.api as av
-from aviary.mission.wind_axis.phases.wind_axis_phase import WindAxisPhase
+from aviary.mission.two_dof_wind.phases.two_dof_wind_phase import TwoDOFWindPhase
 from aviary.subsystems.propulsion.utils import build_engine_deck
 from aviary.utils.aviary_values import AviaryValues
 from aviary.utils.preprocessors import preprocess_propulsion
@@ -39,11 +39,11 @@ from aviary.variable_info.functions import setup_model_options, setup_trajectory
 from aviary.variable_info.variables import Aircraft, Dynamic, Settings
 
 @use_tempdirs
-class TestWindAxisPhases(unittest.TestCase):
+class TestTwoDOFWindPhases(unittest.TestCase):
     """Tests for individual phases using the wind axis force decomposition.
 
     Climb-like, cruise-like, and descent-like phases are all instances of the
-    same ``WindAxisPhase`` builder, differentiated only by their user_options
+    same ``TwoDOFWindPhase`` builder, differentiated only by their user_options
     (``no_descent``/``no_climb``) -- see module docstring.
     """
 
@@ -104,7 +104,7 @@ class TestWindAxisPhases(unittest.TestCase):
 
     @require_pyoptsparse(optimizer='IPOPT')
     def test_climb_phase(self):
-        """Climb-like phase test (WindAxisPhase with no_descent=True, in place of
+        """Climb-like phase test (TwoDOFWindPhase with no_descent=True, in place of
         olympus's ClimbPhase).
         """
         # Phase Configuration
@@ -120,7 +120,7 @@ class TestWindAxisPhases(unittest.TestCase):
         )
 
         # Create phase
-        builder_object = WindAxisPhase(
+        builder_object = TwoDOFWindPhase(
             'test_climb',
             subsystems=self.default_mission_subsystems,
             subsystem_options=self.default_subsystem_options,
@@ -265,9 +265,9 @@ class TestWindAxisPhases(unittest.TestCase):
 
     @require_pyoptsparse(optimizer='IPOPT')
     def test_climb_cruise_phases(self):
-        """Climb+cruise phases test (WindAxisPhase with no_descent=True for the
+        """Climb+cruise phases test (TwoDOFWindPhase with no_descent=True for the
         climb-like leg, in place of olympus's ClimbPhase, and a plain
-        WindAxisPhase for the cruise-like leg, in place of olympus's
+        TwoDOFWindPhase for the cruise-like leg, in place of olympus's
         CruisePhase).
         """
 
@@ -284,7 +284,7 @@ class TestWindAxisPhases(unittest.TestCase):
         transcription_cruise = dm.Radau(num_segments=num_segments_cruise, order=3, compressed=True)
 
         # Create phase
-        climb_builder = WindAxisPhase(
+        climb_builder = TwoDOFWindPhase(
             'test_climb',
             subsystems=self.default_mission_subsystems,
             subsystem_options=self.default_subsystem_options,
@@ -306,7 +306,7 @@ class TestWindAxisPhases(unittest.TestCase):
                 }
             ),
         )
-        cruise_builder = WindAxisPhase(
+        cruise_builder = TwoDOFWindPhase(
             'test_cruise',
             subsystems=self.default_mission_subsystems,
             subsystem_options=self.default_subsystem_options,
@@ -559,7 +559,7 @@ class TestWindAxisPhases(unittest.TestCase):
 
     @require_pyoptsparse(optimizer='IPOPT')
     def test_descent(self):
-        """Descent-like phase test (WindAxisPhase with no_climb=True, in place of
+        """Descent-like phase test (TwoDOFWindPhase with no_climb=True, in place of
         olympus's DescentPhase).
         """
         # Phase Configuration
@@ -577,7 +577,7 @@ class TestWindAxisPhases(unittest.TestCase):
 
         # Create phase
 
-        descent_builder = WindAxisPhase(
+        descent_builder = TwoDOFWindPhase(
             'test_descent',
             subsystems=self.default_mission_subsystems,
             subsystem_options=self.default_subsystem_options,

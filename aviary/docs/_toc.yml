@@ -57,6 +57,7 @@ parts:
         - file: user_guide_unreviewed/subsystems/battery_subsystem_example
     - file: user_guide_unreviewed/features/overriding
     - file: user_guide_unreviewed/FLOPS_based_detailed_takeoff_and_landing
+    - file: user_guide/two_dof_wind_missions
     - file: user_guide_unreviewed/reserve_missions
     - file: user_guide_unreviewed/multi_mission
     - file: user_guide_unreviewed/off_design_missions

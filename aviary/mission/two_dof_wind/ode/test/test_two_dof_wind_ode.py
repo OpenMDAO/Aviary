@@ -7,7 +7,7 @@ import openmdao.api as om
 from openmdao.utils.assert_utils import assert_check_partials
 from openmdao.utils.testing_utils import use_tempdirs, require_pyoptsparse
 
-from aviary.mission.wind_axis.ode.wind_axis_ode import WindAxisODE
+from aviary.mission.two_dof_wind.ode.two_dof_wind_ode import TwoDOFWindODE
 from aviary.subsystems.propulsion.utils import build_engine_deck
 from aviary.utils.aviary_values import AviaryValues
 from aviary.utils.functions import get_path
@@ -16,12 +16,11 @@ from aviary.variable_info.enums import Verbosity
 from aviary.variable_info.functions import setup_model_options
 from aviary.variable_info.variables import Aircraft, Dynamic, Settings
 from aviary.constants import GRAV_EARTH
-from aviary.mission.wind_axis.ode.wind_axis_ode import WindAxisODE
 from scipy.optimize import root
 
 @use_tempdirs
-class WindAxisODETestCase(unittest.TestCase):
-    """Test the wind-axis ODE."""
+class TwoDOFWindODETestCase(unittest.TestCase):
+    """Test the two-degrees-of-freedom, wind-axis ODE."""
 
     def setUp(self):
         self.prob = om.Problem()
@@ -49,7 +48,7 @@ class WindAxisODETestCase(unittest.TestCase):
             }
         }
 
-        self.sys = self.prob.model = WindAxisODE(
+        self.sys = self.prob.model = TwoDOFWindODE(
             num_nodes=2,
             aviary_options=aviary_options,
             subsystems=default_mission_subsystems,
@@ -58,7 +57,7 @@ class WindAxisODETestCase(unittest.TestCase):
 
         setup_model_options(self.prob, aviary_options)
 
-    def test_wind_axis_ode(self):
+    def test_two_dof_wind_ode(self):
         self.prob.setup(check=False, force_alloc_complex=True)
 
         nn = 2
@@ -80,13 +79,13 @@ class WindAxisODETestCase(unittest.TestCase):
         )
         assert_check_partials(partial_data, atol=1e-8, rtol=1e-8)
 
-# Numeric gravitational acceleration used by WindAxisEOM by default (Mission.GRAVITY's
+# Numeric gravitational acceleration used by TwoDOFWindEOM by default (Mission.GRAVITY's
 # default value, which is GRAV_EARTH), expressed in the units used by the EOM.
 _GRAV_ENGLISH = om.convert_units(*GRAV_EARTH, 'ft/s**2')
 
 
 @use_tempdirs
-class TestWindAxisODE(unittest.TestCase):
+class TestTwoDOFWindODE(unittest.TestCase):
     """Verify the EOM + kinematics combination reproduces ballistic motion."""
 
     @staticmethod
@@ -103,7 +102,7 @@ class TestWindAxisODE(unittest.TestCase):
 
     @require_pyoptsparse(optimizer='IPOPT')
     def test_ballistic(self):
-        """A WindAxisODE phase with no aero/propulsion subsystems (hence zero
+        """A TwoDOFWindODE phase with no aero/propulsion subsystems (hence zero
         lift/drag/thrust) reduces to a textbook ballistic trajectory. Maximizing
         the distance traveled subject to an altitude floor should match the
         closed-form projectile-motion solution.
@@ -119,7 +118,7 @@ class TestWindAxisODE(unittest.TestCase):
         traj = prob.model.add_subsystem('traj', dm.Trajectory())
         transcription = dm.Radau(num_segments=6, order=3, compressed=True)
         ballistic = dm.Phase(
-            ode_class=WindAxisODE,
+            ode_class=TwoDOFWindODE,
             transcription=transcription,
             ode_init_kwargs={
                 'aviary_options': AviaryValues(),

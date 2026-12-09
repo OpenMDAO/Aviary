@@ -7,7 +7,7 @@ from aviary.variable_info.functions import add_aviary_option
 from aviary.variable_info.variables import Dynamic, Mission
 
 
-class WindAxisEOM(om.ExplicitComponent):
+class TwoDOFWindEOM(om.ExplicitComponent):
     """Provide relations between states and state rates for 3DOF flight.
 
     This `ExplicitComponent` provides the core of ODEs used for mission

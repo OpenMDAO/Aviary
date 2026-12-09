@@ -7,13 +7,13 @@ from aviary.mission.initial_guess_builders import (
     InitialGuessState,
 )
 from aviary.mission.phase_builder import PhaseBuilder, register
-from aviary.mission.wind_axis.ode.wind_axis_ode import WindAxisODE
+from aviary.mission.two_dof_wind.ode.two_dof_wind_ode import TwoDOFWindODE
 from aviary.utils.aviary_options_dict import AviaryOptionsDictionary
 from aviary.utils.aviary_values import AviaryValues
 from aviary.variable_info.variables import Dynamic
 
 
-class WindAxisPhaseOptions(AviaryOptionsDictionary):
+class TwoDOFWindPhaseOptions(AviaryOptionsDictionary):
     """Define options for states, controls, and others.
 
     Default bounds for states and controls represent wide bands around
@@ -143,8 +143,8 @@ class WindAxisPhaseOptions(AviaryOptionsDictionary):
 
 
 @register
-class WindAxisPhase(PhaseBuilder):
-    """Provide a single, collapsed phase builder for the wind-axis formulation.
+class TwoDOFWindPhase(PhaseBuilder):
+    """Provide a single, collapsed phase builder for the two-degrees-of-freedom, wind-axis formulation.
 
     This builder serves the role of what would otherwise be separate climb, cruise,
     and descent phase builders. Which behavior is active (allowing climb, descent,
@@ -152,9 +152,9 @@ class WindAxisPhase(PhaseBuilder):
     user options rather than through distinct phase classes.
     """
 
-    default_name = 'wind_axis_phase'
-    default_ode_class = WindAxisODE
-    default_options_class = WindAxisPhaseOptions
+    default_name = 'two_dof_wind_phase'
+    default_ode_class = TwoDOFWindODE
+    default_options_class = TwoDOFWindPhaseOptions
 
     _initial_guesses_meta_data_ = {}
 
@@ -279,27 +279,27 @@ class WindAxisPhase(PhaseBuilder):
 
 
 # Adding initial guess metadata
-WindAxisPhase._add_initial_guess_meta_data(
+TwoDOFWindPhase._add_initial_guess_meta_data(
     InitialGuessIntegrationVariable(), desc='initial guess for time options'
 )
-WindAxisPhase._add_initial_guess_meta_data(
+TwoDOFWindPhase._add_initial_guess_meta_data(
     InitialGuessState('altitude'), desc='initial guess for altitude state'
 )
-WindAxisPhase._add_initial_guess_meta_data(
+TwoDOFWindPhase._add_initial_guess_meta_data(
     InitialGuessState('mass'), desc='initial guess for mass state'
 )
-WindAxisPhase._add_initial_guess_meta_data(
+TwoDOFWindPhase._add_initial_guess_meta_data(
     InitialGuessState('distance'), desc='initial guess for distance state'
 )
-WindAxisPhase._add_initial_guess_meta_data(
+TwoDOFWindPhase._add_initial_guess_meta_data(
     InitialGuessState('velocity'), desc='initial guess for velocity state'
 )
-WindAxisPhase._add_initial_guess_meta_data(
+TwoDOFWindPhase._add_initial_guess_meta_data(
     InitialGuessState('flight_path_angle'), desc='initial guess for flight path angle state'
 )
-WindAxisPhase._add_initial_guess_meta_data(
+TwoDOFWindPhase._add_initial_guess_meta_data(
     InitialGuessControl('angle_of_attack'), desc='initial guess for angle of attack control'
 )
-WindAxisPhase._add_initial_guess_meta_data(
+TwoDOFWindPhase._add_initial_guess_meta_data(
     InitialGuessControl('throttle'), desc='initial guess for throttle control'
 )

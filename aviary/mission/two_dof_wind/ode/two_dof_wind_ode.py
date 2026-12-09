@@ -2,13 +2,13 @@ import numpy as np
 import openmdao.api as om
 
 from aviary.mission.base_ode import BaseODE as _BaseODE
-from aviary.mission.wind_axis.ode.kinematics import BodyToWindAxes
-from aviary.mission.wind_axis.ode.wind_axis_eom import WindAxisEOM
+from aviary.mission.two_dof_wind.ode.kinematics import BodyToWindAxes
+from aviary.mission.two_dof_wind.ode.two_dof_wind_eom import TwoDOFWindEOM
 from aviary.variable_info.variables import Dynamic
 from aviary.subsystems.aeroprop.aeroprop_builder import AeroPropBuilder
 
-class WindAxisODE(_BaseODE):
-    """Provide an ODE for the wind-axis formulation."""
+class TwoDOFWindODE(_BaseODE):
+    """Provide an ODE for the two-degrees-of-freedom, wind-axis formulation."""
 
     def setup(self):
         nn = self.options['num_nodes']
@@ -63,7 +63,7 @@ class WindAxisODE(_BaseODE):
 
         ode_sub.add_subsystem(
             'wind_eom',
-            WindAxisEOM(num_nodes=nn),
+            TwoDOFWindEOM(num_nodes=nn),
             promotes_inputs=[
                 Dynamic.Vehicle.F_X_WIND,
                 Dynamic.Vehicle.F_Z_WIND,

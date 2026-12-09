@@ -84,7 +84,7 @@ class EquationsOfMotion(Enum):
     ENERGY_STATE = 'energy_state'
     TWO_DEGREES_OF_FREEDOM = '2DOF'
     SOLVED_2DOF = 'solved_2DOF'
-    TWO_DOF_WIND = '2DOF_wind'
+    TWO_DOF_WIND = 'two_dof_wind'
     CUSTOM = 'custom'
 
 

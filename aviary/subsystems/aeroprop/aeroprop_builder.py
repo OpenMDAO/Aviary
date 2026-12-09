@@ -14,7 +14,7 @@ from aviary.subsystems.propulsion.utils import build_engine_deck
 
 from aviary.utils.aviary_values import AviaryValues
 from aviary.variable_info.variables import Aircraft, Dynamic, Mission
-from aviary.mission.wind_axis.ode.coeff_force import CoefficientsToForces
+from aviary.mission.two_dof_wind.ode.coeff_force import CoefficientsToForces
 
 _default_name = 'aeroprop'
 

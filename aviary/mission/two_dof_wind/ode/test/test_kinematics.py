@@ -5,7 +5,7 @@ import openmdao.api as om
 from openmdao.utils.assert_utils import assert_check_partials, assert_near_equal
 from openmdao.utils.testing_utils import use_tempdirs
 
-from aviary.mission.wind_axis.ode.kinematics import BodyToWindAxes
+from aviary.mission.two_dof_wind.ode.kinematics import BodyToWindAxes
 from aviary.variable_info.variables import Dynamic
 
 
@@ -41,6 +41,30 @@ class BodyToWindAxesTestCase(unittest.TestCase):
 
         partials = prob.check_partials(method='cs', out_stream=None)
         assert_check_partials(partials, atol=1e-10, rtol=1e-10)
+
+    def test_sign_convention(self):
+        """Pin the documented F_X_WIND/F_Z_WIND sign convention.
+
+        x_w points forward (positive F_X_WIND means net forward force), and z_w
+        points down (positive lift gives negative F_Z_WIND).
+        """
+        nn = 1
+
+        prob = om.Problem()
+        prob.model.add_subsystem('kinematics', BodyToWindAxes(num_nodes=nn), promotes=['*'])
+        prob.setup(check=False)
+
+        # Thrust-dominated level flight: T * cos(alpha) > D, alpha = 0.
+        prob.set_val(Dynamic.Vehicle.DRAG, [1000.0], units='lbf')
+        prob.set_val(Dynamic.Vehicle.LIFT, [15000.0], units='lbf')
+        prob.set_val(Dynamic.Vehicle.Propulsion.THRUST_TOTAL, [5000.0], units='lbf')
+        prob.set_val(Dynamic.Vehicle.ANGLE_OF_ATTACK, [0.0], units='rad')
+
+        prob.run_model()
+
+        self.assertGreater(prob.get_val(Dynamic.Vehicle.F_X_WIND, units='lbf')[0], 0.0)
+        # Positive lift must enter F_Z_WIND negatively (down-positive axis).
+        self.assertLess(prob.get_val(Dynamic.Vehicle.F_Z_WIND, units='lbf')[0], 0.0)
 
 
 if __name__ == '__main__':

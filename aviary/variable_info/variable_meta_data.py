@@ -7292,7 +7292,11 @@ add_meta_data(
         'FLOPS': None,
     },
     units='lbf',
-    desc='Current net force on the vehicle along the wind X axis',
+    desc=(
+        'Current net force on the vehicle along the wind X axis (x_w), which points '
+        'forward along the velocity vector. Positive is forward, e.g. thrust along '
+        'the velocity vector is positive and drag is negative.'
+    ),
     multivalue=True,
 )
 
@@ -7304,7 +7308,11 @@ add_meta_data(
         'FLOPS': None,
     },
     units='lbf',
-    desc='Current net force on the vehicle along the wind Z axis',
+    desc=(
+        'Current net force on the vehicle along the wind Z axis (z_w), which points '
+        'down, perpendicular to velocity in the vertical plane. Positive is down, so '
+        'lift enters negatively: at level trim (lift = weight), this force is -weight.'
+    ),
     multivalue=True,
 )
 

@@ -5,7 +5,17 @@ from aviary.variable_info.variables import Aircraft, Dynamic
 
 
 class CoefficientsToForces(om.ExplicitComponent):
-    """Convert coefficients of lift and drag to forces."""
+    """Convert net force coefficients from an aeropropulsive deck into wind-axis forces.
+
+        F_X_WIND = -cfx * q * S
+        F_Z_WIND = -cfz * q * S
+
+    The deck's `cfx`/`cfz` convention is the **opposite** of Aviary's wind-axis
+    convention: `cfx` is drag-positive (aft) and `cfz` is lift-positive (up), whereas
+    `F_X_WIND` is forward-positive and `F_Z_WIND` is down-positive (see
+    `TwoDOFWindEOM`/`BodyToWindAxes`). This component negates both to convert from the
+    deck's convention to Aviary's.
+    """
 
     def initialize(self):
         self.options.declare('num_nodes', types=int)
@@ -28,23 +38,31 @@ class CoefficientsToForces(om.ExplicitComponent):
             'cfx',
             val=np.zeros(nn),
             units='unitless',
-            desc='Body x-force coefficient',
+            desc=(
+                'Net x-force coefficient from the deck, drag-positive (aft) -- the '
+                'opposite sign convention from the forward-positive F_X_WIND output.'
+            ),
         )
         self.add_input(
             'cfz',
             val=np.zeros(nn),
             units='unitless',
-            desc='Body z-force coefficient',
+            desc=(
+                'Net z-force coefficient from the deck, lift-positive (up) -- the '
+                'opposite sign convention from the down-positive F_Z_WIND output.'
+            ),
         )
         self.add_output(
             Dynamic.Vehicle.F_X_WIND,
             units='lbf',
             val=np.zeros(self.options['num_nodes']),
+            desc='Force along the wind X axis (forward-positive); see class docstring.',
         )
         self.add_output(
             Dynamic.Vehicle.F_Z_WIND,
             units='lbf',
             val=np.zeros(self.options['num_nodes']),
+            desc='Force along the wind Z axis (down-positive); see class docstring.',
         )
 
     def setup_partials(self):
