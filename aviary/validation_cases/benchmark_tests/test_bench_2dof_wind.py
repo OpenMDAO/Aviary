@@ -177,7 +177,7 @@ class TwoDOFWindConfiguratorTest(unittest.TestCase):
 
         prob.build_model()
 
-        prob.add_driver('SNOPT', max_iter=100)
+        prob.add_driver('SNOPT', max_iter=200)
         prob.add_design_variables()
         prob.add_objective()
 
