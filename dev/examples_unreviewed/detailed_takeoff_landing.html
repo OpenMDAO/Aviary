@@ -37,8 +37,8 @@
     <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-thebe.css?v=4fa983c6" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../_static/version_switcher.css?v=516df71e" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3683e473" />
+    <link rel="stylesheet" type="text/css" href="../_static/version_switcher.css?v=516df71e" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
@@ -1018,36 +1018,36 @@ Aviary internally handles the connections for Mach and altitude between the phas
   mission:constraints:excess_fuel_mass_capacity, inds=[0]
 </pre></div>
 </div>
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Total number of variables............................:      271
-                     variables with only lower bounds:      154
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Total number of variables............................:      343
+                     variables with only lower bounds:      226
                 variables with lower and upper bounds:       47
                      variables with only upper bounds:        0
-Total number of equality constraints.................:      259
+Total number of equality constraints.................:      331
 Total number of inequality constraints...............:       46
         inequality constraints with only lower bounds:        2
    inequality constraints with lower and upper bounds:       44
         inequality constraints with only upper bounds:        0
 </pre></div>
 </div>
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Number of Iterations....: 58
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Number of Iterations....: 67
 
                                    (scaled)                 (unscaled)
-Objective...............:   1.0885410723647048e+02    1.0885410723647048e+02
-Dual infeasibility......:   4.2620564764047516e-08    4.2620564764047516e-08
-Constraint violation....:   4.5246414022888834e-11    4.5246414022888834e-11
-Variable bound violation:   5.2826549801210376e-09    5.2826549801210376e-09
-Complementarity.........:   9.5409604943618630e-08    9.5409604943618630e-08
-Overall NLP error.......:   9.5409604943618630e-08    9.5409604943618630e-08
+Objective...............:   1.0885410719633323e+02    1.0885410719633323e+02
+Dual infeasibility......:   3.5152925748072050e-07    3.5152925748072050e-07
+Constraint violation....:   3.5125694945274216e-10    3.5125694945274216e-10
+Variable bound violation:   8.1136135587911440e-09    8.1136135587911440e-09
+Complementarity.........:   1.4426662196929451e-07    1.4426662196929451e-07
+Overall NLP error.......:   3.5152925748072050e-07    3.5152925748072050e-07
 
 
-Number of objective function evaluations             = 64
-Number of objective gradient evaluations             = 56
-Number of equality constraint evaluations            = 64
-Number of inequality constraint evaluations          = 64
-Number of equality constraint Jacobian evaluations   = 61
-Number of inequality constraint Jacobian evaluations = 61
+Number of objective function evaluations             = 75
+Number of objective gradient evaluations             = 65
+Number of equality constraint evaluations            = 75
+Number of inequality constraint evaluations          = 75
+Number of equality constraint Jacobian evaluations   = 70
+Number of inequality constraint Jacobian evaluations = 70
 Number of Lagrangian Hessian evaluations             = 0
-Total seconds in IPOPT                               = 18.722
+Total seconds in IPOPT                               = 22.602
 
 EXIT: Optimal Solution Found.
 </pre></div>
@@ -1129,7 +1129,7 @@ rotate VELOCITY End  : 132.28
 rotate Time Start    : 21.94
 rotate Time End      : 22.85
 *****    Phase: BC    *****
-BC ALTITUDE Start: -0.00
+BC ALTITUDE Start: 0.00
 BC ALTITUDE End  : 50.00
 BC DISTANCE Start: 2604.45
 BC DISTANCE End  : 3746.51
@@ -1447,36 +1447,36 @@ Warning: Sizing mission does not include a target range.
   mission:constraints:excess_fuel_mass_capacity, inds=[0]
 </pre></div>
 </div>
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Total number of variables............................:      146
-                     variables with only lower bounds:       45
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Total number of variables............................:      191
+                     variables with only lower bounds:       90
                 variables with lower and upper bounds:       54
                      variables with only upper bounds:        0
-Total number of equality constraints.................:      146
+Total number of equality constraints.................:      191
 Total number of inequality constraints...............:       62
         inequality constraints with only lower bounds:        2
    inequality constraints with lower and upper bounds:       60
         inequality constraints with only upper bounds:        0
 </pre></div>
 </div>
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Number of Iterations....: 37
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Number of Iterations....: 43
 
                                    (scaled)                 (unscaled)
-Objective...............:   6.8303854417863761e+01    6.8303854417863761e+01
-Dual infeasibility......:   5.3134602244252122e-07    5.3134602244252122e-07
-Constraint violation....:   2.8421709430404007e-13    2.8421709430404007e-13
+Objective...............:   6.8303854426040985e+01    6.8303854426040985e+01
+Dual infeasibility......:   1.7228407042938045e-03    1.7228407042938045e-03
+Constraint violation....:   6.1414960125763104e-12    6.1414960125763104e-12
 Variable bound violation:   0.0000000000000000e+00    0.0000000000000000e+00
-Complementarity.........:   9.0929925579619140e-08    9.0929925579619140e-08
-Overall NLP error.......:   5.3134602244252122e-07    5.3134602244252122e-07
+Complementarity.........:   9.0909090909090954e-08    9.0909090909090954e-08
+Overall NLP error.......:   2.8365994954374096e-07    1.7228407042938045e-03
 
 
-Number of objective function evaluations             = 47
+Number of objective function evaluations             = 59
 Number of objective gradient evaluations             = 19
-Number of equality constraint evaluations            = 47
-Number of inequality constraint evaluations          = 47
-Number of equality constraint Jacobian evaluations   = 39
-Number of inequality constraint Jacobian evaluations = 39
+Number of equality constraint evaluations            = 59
+Number of inequality constraint evaluations          = 59
+Number of equality constraint Jacobian evaluations   = 45
+Number of inequality constraint Jacobian evaluations = 45
 Number of Lagrangian Hessian evaluations             = 0
-Total seconds in IPOPT                               = 6.624
+Total seconds in IPOPT                               = 8.136
 
 EXIT: Optimal Solution Found.
 </pre></div>

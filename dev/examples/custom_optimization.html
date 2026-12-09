@@ -37,8 +37,8 @@
     <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-thebe.css?v=4fa983c6" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../_static/version_switcher.css?v=516df71e" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3683e473" />
+    <link rel="stylesheet" type="text/css" href="../_static/version_switcher.css?v=516df71e" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
@@ -650,7 +650,7 @@
 <span class="n">prob</span><span class="o">.</span><span class="n">build_model</span><span class="p">()</span>
 
 <span class="c1"># Selecting optimizer and iteration limit are optional</span>
-<span class="n">prob</span><span class="o">.</span><span class="n">add_driver</span><span class="p">(</span><span class="s1">'SLSQP'</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">25</span><span class="p">)</span>
+<span class="n">prob</span><span class="o">.</span><span class="n">add_driver</span><span class="p">(</span><span class="s1">'SLSQP'</span><span class="p">,</span> <span class="n">max_iter</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
 
 <span class="c1"># Add the default design variables needed to size the aircraft</span>
 <span class="n">prob</span><span class="o">.</span><span class="n">add_design_variables</span><span class="p">()</span>
@@ -696,9 +696,9 @@
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Aircraft Sizing and Mission Performance
 ---------------
-Mission Zero Fuel Mass = 98702.87 lbm
-Mission Fuel Mass = 12668.99 lbm
-Takeoff Gross Weight = 111371.86 lbm
+Mission Zero Fuel Mass = 98702.89 lbm
+Mission Fuel Mass = 12668.98 lbm
+Takeoff Gross Weight = 111371.87 lbm
 
 Design Variables
 ---------------
@@ -812,13 +812,13 @@ Wing Aspect Ratio = 12.0
 <div class="cell_output docutils container">
 <div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Aircraft Sizing and Mission Performance
 ---------------
-Mission Zero Fuel Mass = 98807.34 lbm
+Mission Zero Fuel Mass = 98807.49 lbm
 Mission Fuel Mass = 12669.23 lbm
-Takeoff Gross Weight = 111476.58 lbm
+Takeoff Gross Weight = 111476.72 lbm
 
 Design Variables
 ---------------
-Wing Area (started at 1220) = 1160.06 ft^2
+Wing Area (started at 1220) = 1160.09 ft^2
 Wing Span (started at 118.75) = 117.99 ft
 Engine Scale Factor (started at 1) = 0.769
 

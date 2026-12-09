@@ -37,8 +37,8 @@
     <link rel="stylesheet" type="text/css" href="../_static/mystnb.11b39860a7a0cbfd473a3ad8a317855267ff0bd372690045ca344a6b62be495e.css" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-thebe.css?v=4fa983c6" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx-design.min.css?v=6a604523" />
-    <link rel="stylesheet" type="text/css" href="../_static/version_switcher.css?v=516df71e" />
     <link rel="stylesheet" type="text/css" href="../_static/custom.css?v=3683e473" />
+    <link rel="stylesheet" type="text/css" href="../_static/version_switcher.css?v=516df71e" />
   
   <!-- So that users can add custom icons -->
   <script defer src="../_static/scripts/fontawesome.js?digest=55c26ed414f5f8a31ebb"></script>
@@ -766,7 +766,7 @@ Number of Iterations....: 0
 
                                    (scaled)                 (unscaled)
 Objective...............:   5.1722886909006149e+00    5.1722886909006149e+00
-Dual infeasibility......:   1.1801070997311252e+00    1.1801070997311252e+00
+Dual infeasibility......:   1.1801070997311278e+00    1.1801070997311278e+00
 Constraint violation....:   1.2513860757844089e+00    1.2513860757844089e+00
 Variable bound violation:   0.0000000000000000e+00    0.0000000000000000e+00
 Complementarity.........:   2.9553974865183619e+01    2.9553974865183619e+01
@@ -780,7 +780,7 @@ Number of inequality constraint evaluations          = 1
 Number of equality constraint Jacobian evaluations   = 1
 Number of inequality constraint Jacobian evaluations = 1
 Number of Lagrangian Hessian evaluations             = 0
-Total seconds in IPOPT                               = 1.710
+Total seconds in IPOPT                               = 1.606
 
 EXIT: Maximum Number of Iterations Exceeded.
 </pre></div>
@@ -885,9 +885,9 @@ Aviary run failed. See the dashboard for more details.
       <th>output)</th>
       <th>Ram Drag (lbf</th>
       <th>output).1</th>
-      <th>Fuel Flow (lb/h</th>
+      <th>Fuel Flow (lbm/h</th>
       <th>output).2</th>
-      <th>NOx Rate (lb/h</th>
+      <th>NOx Rate (lbm/h</th>
       <th>output).3</th>
     </tr>
   </thead>
@@ -1377,11 +1377,11 @@ done
   'mission:takeoff:lift_over_drag  17.354  unitless
 </pre></div>
 </div>
-<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Total number of variables............................:      141
-                     variables with only lower bounds:      138
+<div class="output stream highlight-myst-ansi notranslate"><div class="highlight"><pre><span></span>Total number of variables............................:      186
+                     variables with only lower bounds:      183
                 variables with lower and upper bounds:        3
                      variables with only upper bounds:        0
-Total number of equality constraints.................:      139
+Total number of equality constraints.................:      184
 Total number of inequality constraints...............:       61
         inequality constraints with only lower bounds:        1
    inequality constraints with lower and upper bounds:       60
@@ -1392,7 +1392,7 @@ Number of Iterations....: 0
 
                                    (scaled)                 (unscaled)
 Objective...............:   3.9800875570924603e+00    3.9800875570924603e+00
-Dual infeasibility......:   1.2497499453513496e+00    1.2497499453513496e+00
+Dual infeasibility......:   1.6841127553527859e+00    1.6841127553527859e+00
 Constraint violation....:   9.9716707102046731e-01    9.9716707102046731e-01
 Variable bound violation:   0.0000000000000000e+00    0.0000000000000000e+00
 Complementarity.........:   7.9560101797999998e+00    7.9560101797999998e+00
@@ -1406,7 +1406,7 @@ Number of inequality constraint evaluations          = 1
 Number of equality constraint Jacobian evaluations   = 1
 Number of inequality constraint Jacobian evaluations = 1
 Number of Lagrangian Hessian evaluations             = 0
-Total seconds in IPOPT                               = 0.565
+Total seconds in IPOPT                               = 0.600
 
 EXIT: Maximum Number of Iterations Exceeded.
 </pre></div>
