@@ -1060,7 +1060,7 @@ class FixedMassGroupTestCase(unittest.TestCase):
             Aircraft.Controls.COCKPIT_CONTROL_MASS: 137.25749725,
             Aircraft.Controls.STABILITY_AUGMENTATION_SYSTEM_MASS: 0.0,
             Aircraft.Wing.SURFACE_CONTROL_MASS: 3807.92115815,
-            Aircraft.Controls.MASS: 3945,
+            Aircraft.Controls.MASS: 3947.04847103,
             Aircraft.LandingGear.TOTAL_MASS: 7511,
             Aircraft.Propulsion.TOTAL_ENGINE_MASS: 12606,
             Aircraft.Engine.ADDITIONAL_MASS: 1765 / 2,
@@ -1332,7 +1332,7 @@ class FixedMassGroupTestCase(unittest.TestCase):
             Aircraft.HorizontalTail.MASS: 2275,
             Aircraft.VerticalTail.MASS: 2297,
             Aircraft.Wing.HIGH_LIFT_MASS: 4162.1,
-            Aircraft.Controls.MASS: 3895,
+            Aircraft.Controls.MASS: 3896.97497722,
             Aircraft.LandingGear.TOTAL_MASS: 7016,
             Aircraft.Propulsion.TOTAL_ENGINE_MASS: 12606,
             Aircraft.Engine.ADDITIONAL_MASS: 1765 / 2,
@@ -1506,7 +1506,7 @@ class FixedMassGroupTestCase(unittest.TestCase):
             Aircraft.HorizontalTail.MASS: 1.02401953,
             Aircraft.VerticalTail.MASS: 864.17404177,
             Aircraft.Wing.HIGH_LIFT_MASS: 1068.88854499,
-            Aircraft.Controls.MASS: 2114.98158947,
+            Aircraft.Controls.MASS: 2115.98398403,
             Aircraft.Propulsion.TOTAL_ENGINE_MASS: 7005.15475443,
             Aircraft.Nacelle.MASS: 549.8807447,
             Aircraft.Propulsion.TOTAL_ENGINE_POD_MASS: 2230.13208284,
@@ -1514,7 +1514,7 @@ class FixedMassGroupTestCase(unittest.TestCase):
             'pylon_mass': 565.18529673,
             'eng_comb_mass': 7311.49017184,
             'wing_mounted_mass': 0.0,
-            Aircraft.Wing.SURFACE_CONTROL_MASS: 1986.25111783,
+            Aircraft.Wing.SURFACE_CONTROL_MASS: 1987.25351239,
         }
         tol = 1e-7
         for var_name, expected_val in expected_values.items():

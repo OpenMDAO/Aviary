@@ -43,3 +43,22 @@ TSLS_DEGR = 518.67
 
 # fuel properties
 DENSITY_JET_A = (6.7, 'lbm/galUS')
+
+# mph to knots conversion
+# From NIST, 1 mph = 0.44704 m/s, 1 knot = 1852/3600 m/s. So Knots = MPH * 0.44704 / (1852/3600) =  0.8689762419
+MPH_TO_KTS = (0.868976, 'unitless')
+
+# knots to mph conversion
+# 1/0.868976 = 1.15077976837
+KTS_TO_MPH = (1.15079, 'unitless')
+
+# knots to ft/s conversion
+# From NIST, 1 ft = 0.3048 m. 1 knot = 1852/3600 m/s = 0.514444444/0.3048 = 1.6878099 ft/s
+KTS_TO_FTPS = (1.68781, 'unitless')
+
+# NASA ISA sea-level speed of sound, knots
+SEA_LEVEL_SOS_KN = (661.7, 'kn')
+
+# ISA temperature–density relationship: T/T_0 = simga^{1/4.2559}
+# ISA density ratio: simga = (V_EAS/Mach/667.1)^{2/(1 + 1/4.2559)}
+SEA_LEVEL_DEN_RATIO_POWER = (1.61949, 'unitless')
