@@ -286,7 +286,7 @@ class LoadSpeeds(om.ExplicitComponent):
                 min_dive_vel = min_dive_vel_1
 
             else:
-                if min_dive_vel < max_struct_speed_kts:  # note: this creates a discontinuity
+                if min_dive_vel < max_struct_speed_kts:
                     min_dive_vel = max_struct_speed_kts
                     dmin_dive_vel_dwing_loading = 0
                     dmin_dive_vel_dmax_struct_speed_mph = (
@@ -440,17 +440,17 @@ class LoadParameters(om.ExplicitComponent):
                 )
 
         else:
-            if density_ratio >= 0.53281:  # note: this creates a discontinuity
+            if density_ratio >= 0.53281:
                 V9 = vel_c
-                if density_ratio > 1:  # note: this creates a discontinuity
+                if density_ratio > 1:
                     V9 = sos * max_mach
                     density_ratio = 1.0
 
-            else:  # note: this creates a discontinuity
+            else:
                 density_ratio = 0.53281
                 V9 = vel_c
 
-            if CATD < 3.0 and density_ratio <= 0.6820:  # note: this creates a discontinuity
+            if CATD < 3.0 and density_ratio <= 0.6820:
                 density_ratio = 0.6820
 
         outputs[Aircraft.Design.MAX_MACH] = max_mach
@@ -490,7 +490,7 @@ class LoadParameters(om.ExplicitComponent):
             )
             max_mach = max_mach_1
         else:
-            if max_mach > 0.90:  # note: this creates a discontinuity
+            if max_mach > 0.90:
                 max_mach = 0.90
                 dmax_mach_dmax_airspeed = 0.0
 
@@ -577,25 +577,25 @@ class LoadParameters(om.ExplicitComponent):
                 )
                 density_ratio = density_ratio_1
         else:
-            if density_ratio >= 0.53281:  # note: this creates a discontinuity
+            if density_ratio >= 0.53281:
                 dV9_dvel_c = 1.0
                 dV9_dmax_airspeed = 0.0
 
-                if density_ratio > 1:  # note: this creates a discontinuity
+                if density_ratio > 1:
                     density_ratio = 1.0
 
                     dV9_dvel_c = 0.0
                     dV9_dmax_airspeed = sos * dmax_mach_dmax_airspeed
                     ddensity_ratio_dmax_airspeed = 0.0
 
-            else:  # note: this creates a discontinuity
+            else:
                 density_ratio = 0.53281
 
                 dV9_dvel_c = 1.0
                 dV9_dmax_airspeed = 0.0
                 ddensity_ratio_dmax_airspeed = 0.0
 
-            if CATD < 3.0 and density_ratio <= 0.6820:  # note: this creates a discontinuity
+            if CATD < 3.0 and density_ratio <= 0.6820:
                 density_ratio = 0.6820
                 ddensity_ratio_dmax_airspeed = 0.0
 
@@ -676,6 +676,7 @@ class LoadFactors(om.ExplicitComponent):
         add_aviary_option(self, Aircraft.Design.SMOOTH_MASS_DISCONTINUITIES)
         add_aviary_option(self, Aircraft.Design.ULF_CALCULATED_FROM_MANEUVER)
         add_aviary_option(self, Mission.SEA_LEVEL_DENSITY, units='slug/ft**3')
+        add_aviary_option(self, Mission.GRAVITY, units='ft/s**2')
 
     def setup(self):
         add_aviary_input(self, Aircraft.Design.WING_LOADING, units='lbf/ft**2')
@@ -705,6 +706,7 @@ class LoadFactors(om.ExplicitComponent):
         self.declare_partials(Aircraft.Wing.ULTIMATE_LOAD_FACTOR, '*')
 
     def compute(self, inputs, outputs):
+        gravity = self.options[Mission.GRAVITY][0]
         wing_loading = inputs[Aircraft.Design.WING_LOADING]
         density_ratio = inputs['density_ratio']
         V9 = inputs['V9']
@@ -718,7 +720,7 @@ class LoadFactors(om.ExplicitComponent):
         rho_sea_level = self.options[Mission.SEA_LEVEL_DENSITY][0]
 
         mass_ratio = (
-            2.0 * wing_loading / (density_ratio * rho_sea_level * avg_chord * Cl_alpha * 32.2)
+            2.0 * wing_loading / (density_ratio * rho_sea_level * avg_chord * Cl_alpha * gravity)
         )
         k_load_factor = 0.88 * mass_ratio / (5.3 + mass_ratio)
         # Note about 498.: the conversion factor incorporating sea-level air density and knots-to-ft/s conversion
@@ -737,7 +739,7 @@ class LoadFactors(om.ExplicitComponent):
             ) + cruise_load_factor * sigmoidX(cruise_load_factor / dive_load_factor, 1, 0.01)
 
         else:
-            if cruise_load_factor > dive_load_factor:  # note: this creates a discontinuity
+            if cruise_load_factor > dive_load_factor:
                 gust_load_factor = cruise_load_factor
 
         ULF = 1.5 * max_maneuver_factor
@@ -749,7 +751,7 @@ class LoadFactors(om.ExplicitComponent):
             )
 
         else:
-            if gust_load_factor > max_maneuver_factor:  # note: this creates a discontinuity
+            if gust_load_factor > max_maneuver_factor:
                 ULF = 1.5 * gust_load_factor
 
         if ULF_from_maneuver is True:
@@ -758,6 +760,7 @@ class LoadFactors(om.ExplicitComponent):
         outputs[Aircraft.Wing.ULTIMATE_LOAD_FACTOR] = ULF
 
     def compute_partials(self, inputs, partials):
+        gravity = self.options[Mission.GRAVITY][0]
         wing_loading = inputs[Aircraft.Design.WING_LOADING]
         density_ratio = inputs['density_ratio']
         V9 = inputs['V9']
@@ -771,7 +774,7 @@ class LoadFactors(om.ExplicitComponent):
         rho_sea_level = self.options[Mission.SEA_LEVEL_DENSITY][0]
 
         mass_ratio = (
-            2.0 * wing_loading / (density_ratio * rho_sea_level * avg_chord * Cl_alpha * 32.2)
+            2.0 * wing_loading / (density_ratio * rho_sea_level * avg_chord * Cl_alpha * gravity)
         )
         k_load_factor = 0.88 * mass_ratio / (5.3 + mass_ratio)
         c_fac = 2 / (rho_sea_level * KTS_TO_FTPS[0])
@@ -782,16 +785,22 @@ class LoadFactors(om.ExplicitComponent):
         gust_load_factor = dive_load_factor
 
         dmass_ratio_dwing_loading = 2.0 / (
-            density_ratio * rho_sea_level * avg_chord * Cl_alpha * 32.2
+            density_ratio * rho_sea_level * avg_chord * Cl_alpha * gravity
         )
         dmass_ratio_ddensity_ratio = (
-            -2.0 * wing_loading / (density_ratio**2 * rho_sea_level * avg_chord * Cl_alpha * 32.2)
+            -2.0
+            * wing_loading
+            / (density_ratio**2 * rho_sea_level * avg_chord * Cl_alpha * gravity)
         )
         dmass_ratio_davg_chord = (
-            -2.0 * wing_loading / (density_ratio * rho_sea_level * avg_chord**2 * Cl_alpha * 32.2)
+            -2.0
+            * wing_loading
+            / (density_ratio * rho_sea_level * avg_chord**2 * Cl_alpha * gravity)
         )
         dmass_ratio_dCl_alpha = (
-            -2.0 * wing_loading / (density_ratio * rho_sea_level * avg_chord * Cl_alpha**2 * 32.2)
+            -2.0
+            * wing_loading
+            / (density_ratio * rho_sea_level * avg_chord * Cl_alpha**2 * gravity)
         )
 
         dk_load_factor_dwing_loading = dquotient(
@@ -981,7 +990,7 @@ class LoadFactors(om.ExplicitComponent):
             )
             gust_load_factor = gust_load_factor_1
         else:
-            if cruise_load_factor > dive_load_factor:  # note: this creates a discontinuity
+            if cruise_load_factor > dive_load_factor:
                 gust_load_factor = cruise_load_factor
 
                 dgust_load_factor_dwing_loading = dcruise_load_factor_dwing_loading
@@ -1114,7 +1123,7 @@ class LoadFactors(om.ExplicitComponent):
             )
             dULF_dmin_dive_vel = 0.0
         else:
-            if gust_load_factor > max_maneuver_factor:  # note: this creates a discontinuity
+            if gust_load_factor > max_maneuver_factor:
                 dULF_dmax_maneuver_factor = 0.0
                 dULF_dwing_loading = 1.5 * dgust_load_factor_dwing_loading
                 dULF_ddensity_ratio = 1.5 * dgust_load_factor_ddensity_ratio
@@ -1195,7 +1204,7 @@ class BWBLoadSpeeds(om.ExplicitComponent):
     """
     Computation of load speeds (such as maximum operating equivalent airspeed,
     velocity used in Gust Load Factor calculation at cruise conditions, maximum
-    maneuver load factor, and minimum dive velocity) for BWB.
+    maneuver load factor, and minimum dive velocity).
     """
 
     def initialize(self):
@@ -1538,7 +1547,7 @@ class BWBLoadSpeeds(om.ExplicitComponent):
                 )
                 min_dive_vel = min_dive_vel_1
             else:
-                if min_dive_vel < max_struct_speed_kts:  # note: this creates a discontinuity
+                if min_dive_vel < max_struct_speed_kts:
                     min_dive_vel = max_struct_speed_kts
                     dmin_dive_vel_dgross_mass = 0
                     dmin_dive_vel_dexp_wing_area = 0
@@ -1587,13 +1596,14 @@ class BWBLoadSpeeds(om.ExplicitComponent):
 
 
 class BWBLoadFactors(om.ExplicitComponent):
-    """Computation of structural ultimate load factor for BWB."""
+    """Computation of structural ultimate load factor."""
 
     def initialize(self):
         add_aviary_option(self, Aircraft.Design.SMOOTH_MASS_DISCONTINUITIES)
         add_aviary_option(self, Aircraft.Design.ULF_CALCULATED_FROM_MANEUVER)
         add_aviary_option(self, Settings.VERBOSITY)
         add_aviary_option(self, Mission.SEA_LEVEL_DENSITY, units='slug/ft**3')
+        add_aviary_option(self, Mission.GRAVITY, units='ft/s**2')
 
     def setup(self):
         add_aviary_input(self, Aircraft.Design.GROSS_MASS, units='lbm')
@@ -1623,6 +1633,7 @@ class BWBLoadFactors(om.ExplicitComponent):
         self.declare_partials(Aircraft.Wing.ULTIMATE_LOAD_FACTOR, '*')
 
     def compute(self, inputs, outputs):
+        gravity = self.options[Mission.GRAVITY][0]
         verbosity = self.options[Settings.VERBOSITY]
         ULF_from_maneuver = self.options[Aircraft.Design.ULF_CALCULATED_FROM_MANEUVER]
         max_maneuver_factor = inputs['max_maneuver_factor']
@@ -1649,7 +1660,9 @@ class BWBLoadFactors(om.ExplicitComponent):
             rho_sea_level = self.options[Mission.SEA_LEVEL_DENSITY][0]
 
             mass_ratio = (
-                2.0 * wing_loading / (density_ratio * rho_sea_level * avg_chord * Cl_alpha * 32.2)
+                2.0
+                * wing_loading
+                / (density_ratio * rho_sea_level * avg_chord * Cl_alpha * gravity)
             )
             k_load_factor = 0.88 * mass_ratio / (5.3 + mass_ratio)
             c_fac = 2 / (rho_sea_level * KTS_TO_FTPS[0])
@@ -1687,6 +1700,7 @@ class BWBLoadFactors(om.ExplicitComponent):
         outputs[Aircraft.Wing.ULTIMATE_LOAD_FACTOR] = ULF
 
     def compute_partials(self, inputs, partials):
+        gravity = self.options[Mission.GRAVITY][0]
         ULF_from_maneuver = self.options[Aircraft.Design.ULF_CALCULATED_FROM_MANEUVER]
 
         if ULF_from_maneuver:
@@ -1717,7 +1731,9 @@ class BWBLoadFactors(om.ExplicitComponent):
             rho_sea_level = self.options[Mission.SEA_LEVEL_DENSITY][0]
 
             mass_ratio = (
-                2.0 * wing_loading / (density_ratio * rho_sea_level * avg_chord * Cl_alpha * 32.2)
+                2.0
+                * wing_loading
+                / (density_ratio * rho_sea_level * avg_chord * Cl_alpha * gravity)
             )
             k_load_factor = 0.88 * mass_ratio / (5.3 + mass_ratio)
             c_fac = 2 / (rho_sea_level * KTS_TO_FTPS[0])
@@ -1731,27 +1747,27 @@ class BWBLoadFactors(om.ExplicitComponent):
             dmass_ratio_dgross_mass = (
                 2.0
                 * dwing_loading_dgross_mass
-                / (density_ratio * rho_sea_level * avg_chord * Cl_alpha * 32.2)
+                / (density_ratio * rho_sea_level * avg_chord * Cl_alpha * gravity)
             )
             dmass_ratio_dexp_wing_area = (
                 2.0
                 * dwing_loading_dexp_wing_area
-                / (density_ratio * rho_sea_level * avg_chord * Cl_alpha * 32.2)
+                / (density_ratio * rho_sea_level * avg_chord * Cl_alpha * gravity)
             )
             dmass_ratio_ddensity_ratio = (
                 -2.0
                 * wing_loading
-                / (density_ratio**2 * rho_sea_level * avg_chord * Cl_alpha * 32.2)
+                / (density_ratio**2 * rho_sea_level * avg_chord * Cl_alpha * gravity)
             )
             dmass_ratio_davg_chord = (
                 -2.0
                 * wing_loading
-                / (density_ratio * rho_sea_level * avg_chord**2 * Cl_alpha * 32.2)
+                / (density_ratio * rho_sea_level * avg_chord**2 * Cl_alpha * gravity)
             )
             dmass_ratio_dCl_alpha = (
                 -2.0
                 * wing_loading
-                / (density_ratio * rho_sea_level * avg_chord * Cl_alpha**2 * 32.2)
+                / (density_ratio * rho_sea_level * avg_chord * Cl_alpha**2 * gravity)
             )
 
             dk_load_factor_dgross_mass = dquotient(

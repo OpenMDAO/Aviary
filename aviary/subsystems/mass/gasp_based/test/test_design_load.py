@@ -579,6 +579,10 @@ class LiftCurveSlopeAtCruiseTest(unittest.TestCase):
 # this is the large single aisle 1 V3 test case
 class LoadFactorsTestCase1(unittest.TestCase):
     def setUp(self):
+        options = AviaryValues()
+        options.set_val(Aircraft.Design.ULF_CALCULATED_FROM_MANEUVER, val=False, units='unitless')
+        options.set_val(Mission.GRAVITY, val=32.2, units='ft/s**2')
+
         self.prob = om.Problem()
         self.prob.model.add_subsystem('factors', LoadFactors(), promotes=['*'])
 
@@ -602,6 +606,8 @@ class LoadFactorsTestCase1(unittest.TestCase):
             Aircraft.Design.LIFT_CURVE_SLOPE, val=7.1765, units='1/rad'
         )  # bug fixed value and original value
 
+        setup_model_options(self.prob, options)
+
         self.prob.setup(check=False, force_alloc_complex=True)
 
     def test_case1(self):
@@ -619,6 +625,7 @@ class LoadFactorsTestCase2(unittest.TestCase):
     def setUp(self):
         options = AviaryValues()
         options.set_val(Aircraft.Design.ULF_CALCULATED_FROM_MANEUVER, val=True, units='unitless')
+        options.set_val(Mission.GRAVITY, val=32.2, units='ft/s**2')
 
         self.prob = om.Problem()
         self.prob.model.add_subsystem('factors', LoadFactors(), promotes=['*'])
@@ -659,6 +666,7 @@ class LoadFactorsTestCase3smooth(unittest.TestCase):
     def setUp(self):
         options = AviaryValues()
         options.set_val(Aircraft.Design.SMOOTH_MASS_DISCONTINUITIES, val=True, units='unitless')
+        options.set_val(Mission.GRAVITY, val=32.2, units='ft/s**2')
 
         self.prob = om.Problem()
         self.prob.model.add_subsystem(
@@ -706,6 +714,7 @@ class LoadFactorsTestCase4smooth(unittest.TestCase):
     def setUp(self):
         options = AviaryValues()
         options.set_val(Aircraft.Design.ULF_CALCULATED_FROM_MANEUVER, val=True, units='unitless')
+        options.set_val(Mission.GRAVITY, val=32.2, units='ft/s**2')
 
         self.prob = om.Problem()
         self.prob.model.add_subsystem(
@@ -750,6 +759,7 @@ class DesignLoadGroupTestCase1(unittest.TestCase):
     def setUp(self):
         options = AviaryValues()
         options.set_val(Aircraft.Design.CRUISE_ALTITUDE, val=37500, units='ft')
+        options.set_val(Mission.GRAVITY, val=32.2, units='ft/s**2')
 
         self.prob = om.Problem()
 
@@ -793,6 +803,7 @@ class DesignLoadGroupTestCase2smooth(unittest.TestCase):
         options = AviaryValues()
         options.set_val(Aircraft.Design.SMOOTH_MASS_DISCONTINUITIES, val=True, units='unitless')
         options.set_val(Aircraft.Design.CRUISE_ALTITUDE, val=37500, units='ft')
+        options.set_val(Mission.GRAVITY, val=32.2, units='ft/s**2')
 
         self.prob = om.Problem()
 
@@ -1318,6 +1329,7 @@ class BWBLoadFactorsTestCaseNonsmooth(unittest.TestCase):
 
         opts = {
             Mission.SEA_LEVEL_DENSITY: (0.0023769, 'slug/ft**3'),
+            Mission.GRAVITY: (32.2, 'ft/s**2'),
         }
         self.prob.model.add_subsystem('factors', BWBLoadFactors(**opts), promotes=['*'])
 
@@ -1389,6 +1401,7 @@ class BWBLoadFactorsTestCaseSmooth(unittest.TestCase):
         self.options.set_val(
             Aircraft.Design.SMOOTH_MASS_DISCONTINUITIES, val=True, units='unitless'
         )
+        self.options.set_val(Mission.GRAVITY, val=32.2, units='ft/s**2')
 
         prob = self.prob = om.Problem()
         prob.model.add_subsystem('factors', BWBLoadFactors(), promotes=['*'])
@@ -1420,6 +1433,7 @@ class BWBDesignLoadGroupTestCaseNonsmooth(unittest.TestCase):
     def setUp(self):
         options = AviaryValues()
         options.set_val(Aircraft.Design.CRUISE_ALTITUDE, val=37500, units='ft')
+        options.set_val(Mission.GRAVITY, val=32.2, units='ft/s**2')
 
         prob = self.prob = om.Problem()
 
@@ -1457,6 +1471,7 @@ class BWBDesignLoadGroupTestCaseSmooth(unittest.TestCase):
         options.set_val(Aircraft.Design.SMOOTH_MASS_DISCONTINUITIES, val=True, units='unitless')
         options.set_val(Aircraft.Design.CRUISE_ALTITUDE, val=37500, units='ft')
         options.set_val(Mission.SEA_LEVEL_DENSITY, val=0.0023769, units='slug/ft**3')
+        options.set_val(Mission.GRAVITY, val=32.2, units='ft/s**2')
 
         prob = self.prob = om.Problem()
 

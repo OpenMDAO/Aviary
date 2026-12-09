@@ -2813,6 +2813,7 @@ class BWBStructMassTestCase(unittest.TestCase):
         options.set_val(Aircraft.VerticalTail.VOLUME_COEFFICIENT, 0.015, units='unitless')
         options.set_val(Aircraft.HorizontalTail.MOMENT_RATIO, 0.5463, units='unitless')
         options.set_val(Aircraft.VerticalTail.MOMENT_RATIO, 5.2615, units='unitless')
+        options.set_val(Mission.GRAVITY, val=32.2, units='ft/s**2')
         options.set_val(Settings.VERBOSITY, 0)
 
         prob = self.prob = om.Problem()
@@ -3143,7 +3144,7 @@ class BWBStructMassTestCase(unittest.TestCase):
         assert_near_equal(prob[Aircraft.HorizontalTail.MASS], 1.02395879, tol)
         assert_near_equal(prob[Aircraft.VerticalTail.MASS], 864.1216559, tol)
         assert_near_equal(prob[Aircraft.Wing.HIGH_LIFT_MASS], 971.82476285, tol)
-        assert_near_equal(prob[Aircraft.Controls.MASS], 2113.80289199, tol)
+        assert_near_equal(prob[Aircraft.Controls.MASS], 2113.84915266, tol)
         assert_near_equal(prob[Aircraft.Propulsion.TOTAL_ENGINE_MASS], 7005.15475443, tol)
         assert_near_equal(prob[Aircraft.Nacelle.MASS], 303.61439936, tol)
         assert_near_equal(prob[Aircraft.Propulsion.TOTAL_ENGINE_POD_MASS], 1686.626, tol)
@@ -3151,11 +3152,11 @@ class BWBStructMassTestCase(unittest.TestCase):
         assert_near_equal(prob[Aircraft.Wing.ENGINE_POSITION_MASS_SCALER], 1.05, tol)
         assert_near_equal(prob[Aircraft.Design.SYSTEMS_AND_EQUIPMENT_MASS], 21884.07605032, tol)
         assert_near_equal(prob[Mission.OPERATING_ITEMS_MASS], 5961.79463002, tol)
-        assert_near_equal(prob[Aircraft.Wing.SURFACE_CONTROL_MASS], 1985.07242034, tol)
+        assert_near_equal(prob[Aircraft.Wing.SURFACE_CONTROL_MASS], 1985.11868101, tol)
         # BWBWingMassGroup
-        assert_near_equal(prob[Aircraft.Wing.MASS], 6955.04566171, tol)
+        assert_near_equal(prob[Aircraft.Wing.MASS], 6955.22946195, tol)
         assert_near_equal(prob[Aircraft.Strut.MASS], 0, tol)
-        assert_near_equal(prob[Aircraft.Wing.FOLD_MASS], 107.76099341, tol)
+        assert_near_equal(prob[Aircraft.Wing.FOLD_MASS], 107.7638412, tol)
         # FuelMassGroup
         # FuelSysAndFullFuselageMass
         assert_near_equal(prob[Aircraft.Propulsion.TOTAL_ENGINE_POD_MASS], 1686.62563123, tol)
@@ -3168,7 +3169,7 @@ class BWBStructMassTestCase(unittest.TestCase):
         # FuelMass
         assert_near_equal(prob['fuel_mass'], 35268.69174097, tol)
         assert_near_equal(prob[Aircraft.Propulsion.MASS], 8669.33480387, tol)
-        assert_near_equal(prob['fuel_mass_min'], 20268.69174097, tol)
+        assert_near_equal(prob['fuel_mass_min'], 20268.46544266, tol)
         # FuelAndOEMOutputs
         assert_near_equal(prob['OEM_wingfuel_mass'], 69018.69174097, tol)
         assert_near_equal(prob['OEM_fuel_vol'], 1379.7600037, tol)
