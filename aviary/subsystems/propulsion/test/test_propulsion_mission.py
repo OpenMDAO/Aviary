@@ -178,13 +178,13 @@ class PropulsionMissionTest(unittest.TestCase):
             Dynamic.Vehicle.Propulsion.THRUST_MAX_TOTAL: (np.array([8914.33, 18300]), 'lbf'),
             Dynamic.Vehicle.Propulsion.FUEL_MASS_FLOW_RATE_NEGATIVE_TOTAL: (
                 np.array([-73.88, -2297.6]),
-                'lb/h',
+                'lbm/h',
             ),
             Dynamic.Vehicle.Propulsion.ELECTRIC_POWER_IN_TOTAL: (
                 np.array([-14.97, 17698.6]),
                 'kW',
             ),
-            Dynamic.Vehicle.Propulsion.NOX_RATE_TOTAL: (np.array([10186, 10.308]), 'lb/h'),
+            Dynamic.Vehicle.Propulsion.NOX_RATE_TOTAL: (np.array([10186, 10.308]), 'lbm/h'),
         }
 
         for var_name, (expected, units) in expected_values.items():
@@ -344,11 +344,11 @@ class PropulsionMissionTest(unittest.TestCase):
 
         expected_values = {
             Dynamic.Vehicle.Propulsion.THRUST_TOTAL: (
-                np.array([40000, 38000, 36000, 34000, 32000]),
+                np.array([112000, 106400, 100800, 95200, 89600]),
                 'lbf',
             ),
             Dynamic.Vehicle.Propulsion.THRUST_MAX_TOTAL: (
-                np.array([40000, 40000, 40000, 40000, 40000]),
+                np.array([112000, 112000, 112000, 112000, 112000]),
                 'lbf',
             ),
         }
@@ -416,13 +416,25 @@ class PropulsionMissionTest(unittest.TestCase):
         expected_values = {
             Dynamic.Vehicle.Propulsion.THRUST_TOTAL: (
                 np.array(
-                    [91795.1077032, 66538.67800773, 49882.20467434, 42078.10820403, 34897.24086484]
+                    [
+                        163795.1077032,
+                        134938.67800773,
+                        114682.20467434,
+                        103278.10820403,
+                        92497.24086484,
+                    ]
                 ),
                 'lbf',
             ),
             Dynamic.Vehicle.Propulsion.THRUST_MAX_TOTAL: (
                 np.array(
-                    [91795.1077032, 75448.88753979, 62863.25377679, 56217.19584678, 50659.15299758]
+                    [
+                        163795.1077032,
+                        147448.88753979,
+                        134863.25377679,
+                        128217.19584678,
+                        122659.15299758,
+                    ]
                 ),
                 'lbf',
             ),
