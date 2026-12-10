@@ -440,6 +440,7 @@ class ElectricAugmentationMass(om.ExplicitComponent):
         # taken from wght_StandAlone.f
         motor_current = 1000.0 * motor_power / motor_voltage  # # watts/volt
         num_wires = motor_current / max_amp_per_wire
+        # 1.15 is a design adjustment factor
         cable_mass = 1.15 * safety_factor * num_wires * cable_len * wire_area * rho_wire
         actual_battery_energy = battery_energy / (
             motor_eff * inverter_eff * transmission_eff * battery_eff
