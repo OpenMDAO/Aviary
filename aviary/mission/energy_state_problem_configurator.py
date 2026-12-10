@@ -32,9 +32,9 @@ class EnergyStateProblemConfigurator(ProblemConfiguratorBase):
             Aviary model that owns this configurator.
         """
         # Deal with missing defaults in phase info:
-        aviary_group.pre_mission_info.setdefault('include_takeoff', False)
+        aviary_group.pre_mission_info.setdefault('include_takeoff', True)
 
-        aviary_group.post_mission_info.setdefault('include_landing', False)
+        aviary_group.post_mission_info.setdefault('include_landing', True)
 
         aviary_inputs = aviary_group.aviary_inputs
 
