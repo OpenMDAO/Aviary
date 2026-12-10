@@ -62,3 +62,6 @@ SEA_LEVEL_SOS_KN = (661.7, 'kn')
 # ISA temperature–density relationship: T/T_0 = simga^{1/4.2559}
 # ISA density ratio: simga = (V_EAS/Mach/667.1)^{2/(1 + 1/4.2559)}
 SEA_LEVEL_DEN_RATIO_POWER = (1.61949, 'unitless')
+
+# For the standard mechanical horsepower, 1 hp = 0.7456999 kW
+HP_TO_KW = (0.7456999, 'kW')
