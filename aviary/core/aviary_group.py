@@ -15,6 +15,7 @@ from aviary.interface.utils import set_warning_format
 from aviary.mission.energy_state_problem_configurator import EnergyStateProblemConfigurator
 from aviary.mission.solved_two_dof_problem_configurator import SolvedTwoDOFProblemConfigurator
 from aviary.mission.two_dof_problem_configurator import TwoDOFProblemConfigurator
+from aviary.mission.two_dof_wind_problem_configurator import TwoDOFWindProblemConfigurator
 from aviary.mission.utils import (
     get_phase_mission_bus_lengths,
     process_guess_var,
@@ -47,7 +48,15 @@ from aviary.variable_info.variables import Aircraft, Dynamic, Mission, Settings
 TWO_DEGREES_OF_FREEDOM = EquationsOfMotion.TWO_DEGREES_OF_FREEDOM
 ENERGY_STATE = EquationsOfMotion.ENERGY_STATE
 SOLVED_2DOF = EquationsOfMotion.SOLVED_2DOF
+TWO_DOF_WIND = EquationsOfMotion.TWO_DOF_WIND
 CUSTOM = EquationsOfMotion.CUSTOM
+
+_PROBLEM_CONFIGURATORS = {
+    ENERGY_STATE: EnergyStateProblemConfigurator,
+    TWO_DEGREES_OF_FREEDOM: TwoDOFProblemConfigurator,
+    SOLVED_2DOF: SolvedTwoDOFProblemConfigurator,
+    TWO_DOF_WIND: TwoDOFWindProblemConfigurator,
+}
 
 FLOPS = LegacyCode.FLOPS
 GASP = LegacyCode.GASP
@@ -301,13 +310,7 @@ class AviaryGroup(om.Group):
         self.aero_method = aero_method = aviary_inputs.get_val(Settings.AERODYNAMICS_METHOD)
 
         # Determine which problem configurator to use based on mission_method
-        if mission_method is ENERGY_STATE:
-            self.configurator = EnergyStateProblemConfigurator()
-        elif mission_method is TWO_DEGREES_OF_FREEDOM:
-            self.configurator = TwoDOFProblemConfigurator()
-        elif mission_method is SOLVED_2DOF:
-            self.configurator = SolvedTwoDOFProblemConfigurator()
-        elif mission_method is CUSTOM:
+        if mission_method is CUSTOM:
             if problem_configurator:
                 self.configurator = problem_configurator()
                 # TODO: make draft / example custom builder
@@ -316,11 +319,11 @@ class AviaryGroup(om.Group):
                     'When using "settings:equations_of_motion,custom", a '
                     'problem_configurator must be specified in load_inputs().'
                 )
+        elif mission_method in _PROBLEM_CONFIGURATORS:
+            self.configurator = _PROBLEM_CONFIGURATORS[mission_method]()
         else:
-            raise ValueError(
-                'settings:equations_of_motion must be one of: energy_state, 2DOF, '
-                'solved_2DOF, or custom'
-            )
+            allowed = ', '.join(e.value for e in EquationsOfMotion if e is not CUSTOM)
+            raise ValueError(f'settings:equations_of_motion must be one of: {allowed}, or custom')
 
         # TODO this should be a preprocessor step if it is required here
         if mass_method is GASP or aero_method is GASP:
