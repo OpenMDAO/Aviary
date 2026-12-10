@@ -99,12 +99,12 @@ class PreMissionGroupTest(unittest.TestCase):
             Mission.OPERATING_ITEMS_MASS: 5341.4317956,
             Aircraft.Engine.ADDITIONAL_MASS: 850.90095,
             Aircraft.Wing.MASS: 16206.8122,
-            Aircraft.Fuel.FUEL_SYSTEM_MASS: 1740.31465518,
+            Aircraft.Fuel.FUEL_SYSTEM_MASS: 1743.5574267,
             Aircraft.Design.STRUCTURE_MASS: 50665.90504969,
-            Aircraft.Fuselage.MASS: 18671.74985618,
-            Aircraft.Propulsion.MASS: 16048.0025,
-            Aircraft.Fuel.WING_VOLUME_DESIGN: 848.55647019,
-            Mission.OPERATING_MASS: 96953.30109308,
+            Aircraft.Fuselage.MASS: 18672.09104819,
+            Aircraft.Propulsion.MASS: 16051.2993267,
+            Aircraft.Fuel.WING_VOLUME_DESIGN: 848.4880858,
+            Mission.OPERATING_MASS: 96956.7218336,
             Aircraft.Fuel.AUXILIARY_FUEL_MASS_CAPACITY: 0,
         }
 
@@ -189,12 +189,12 @@ class PreMissionGroupTest(unittest.TestCase):
             Mission.OPERATING_ITEMS_MASS: 5332.684,
             Aircraft.Engine.ADDITIONAL_MASS: 827.5372,
             Aircraft.Wing.MASS: 15651.64198957,
-            Aircraft.Fuel.FUEL_SYSTEM_MASS: 1779.12127829,
+            Aircraft.Fuel.FUEL_SYSTEM_MASS: 1782.4363201,
             Aircraft.Design.STRUCTURE_MASS: 50082.20009363,
-            Aircraft.Fuselage.MASS: 18673.74849782,
-            Aircraft.Propulsion.MASS: 15694.0515,
-            Aircraft.Fuel.WING_VOLUME_DESIGN: 867.47811233,
-            Mission.OPERATING_MASS: 96006.79809051,
+            Aircraft.Fuselage.MASS: 18674.0946202,
+            Aircraft.Propulsion.MASS: 15697.3215781,
+            Aircraft.Fuel.WING_VOLUME_DESIGN: 867.40818407,
+            Mission.OPERATING_MASS: 96010.29605932,
             Aircraft.Fuel.AUXILIARY_FUEL_MASS_CAPACITY: 0,
         }
 
@@ -334,13 +334,13 @@ class BWBPreMissionGroupTest(unittest.TestCase):
             Aircraft.Engine.ADDITIONAL_MASS: 153.1677,
             Aircraft.Wing.FOLD_MASS: 107.8038655,
             Aircraft.Wing.MASS: 6957.81268658,
-            Aircraft.Fuel.FUEL_SYSTEM_MASS: 1316.358071,
+            Aircraft.Fuel.FUEL_SYSTEM_MASS: 1318.81338522,
             Aircraft.Design.STRUCTURE_MASS: 44469.09406519,
             Aircraft.Fuselage.MASS: 27159.693,
-            Aircraft.Propulsion.MASS: 8627.86310469,
-            Aircraft.Fuel.WING_VOLUME_DESIGN: 751.87011812,
-            Mission.OPERATING_MASS: 82058.88127266,
-            Aircraft.Fuel.AUXILIARY_FUEL_MASS_CAPACITY: 3882.02366754,
+            Aircraft.Propulsion.MASS: 8630.31841891,
+            Aircraft.Fuel.WING_VOLUME_DESIGN: 751.81095734,
+            Mission.OPERATING_MASS: 82061.57159539,
+            Aircraft.Fuel.AUXILIARY_FUEL_MASS_CAPACITY: 3879.55964092,
         }
 
         for var_name, expected in expected_values.items():
@@ -496,13 +496,13 @@ class BWBPreMissionGroupTest(unittest.TestCase):
             Aircraft.Engine.ADDITIONAL_MASS: 153.1677,
             Aircraft.Wing.FOLD_MASS: 107.76382268,
             Aircraft.Wing.MASS: 6955.22826698,
-            Aircraft.Fuel.FUEL_SYSTEM_MASS: 1316.45450449,
+            Aircraft.Fuel.FUEL_SYSTEM_MASS: 1318.90999914,
             Aircraft.Design.STRUCTURE_MASS: 44466.5081576,
             Aircraft.Fuselage.MASS: 27159.693,
-            Aircraft.Propulsion.MASS: 8627.94467633,
-            Aircraft.Fuel.WING_VOLUME_DESIGN: 751.92519847,
-            Mission.OPERATING_MASS: 82056.37650686,
-            Aircraft.Fuel.AUXILIARY_FUEL_MASS_CAPACITY: 3884.52843143,
+            Aircraft.Propulsion.MASS: 8630.40017099,
+            Aircraft.Fuel.WING_VOLUME_DESIGN: 751.86603367,
+            Mission.OPERATING_MASS: 82059.067012,
+            Aircraft.Fuel.AUXILIARY_FUEL_MASS_CAPACITY: 3882.0642243,
         }
 
         for var_name, expected in expected_values.items():

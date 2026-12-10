@@ -3,6 +3,7 @@ import warnings
 import numpy as np
 import openmdao.api as om
 
+from aviary.constants import HP_TO_KW
 from aviary.subsystems.mass.gasp_based.control import ControlMassGroup
 from aviary.subsystems.mass.gasp_based.engine import EngineMassGroup
 from aviary.subsystems.mass.gasp_based.landing import LandingGearMassGroup
@@ -446,8 +447,8 @@ class ElectricAugmentationMass(om.ExplicitComponent):
             motor_eff * inverter_eff * transmission_eff * battery_eff
         )
         battery_mass = actual_battery_energy / rho_battery
-        # 0.746 is a unit-conversion factor, converting horsepower (hp) to kilowatts (kW).
-        motor_mass = motor_power / 0.746 / motor_spec_mass
+        hp_to_kw = HP_TO_KW[0]
+        motor_mass = motor_power / hp_to_kw / motor_spec_mass
         inverter_mass = motor_power / inverter_spec_mass
         TMS_mass = TMS_spec_mass * motor_power
 
@@ -497,8 +498,9 @@ class ElectricAugmentationMass(om.ExplicitComponent):
             / max_amp_per_wire
         )
 
+        hp_to_kw = HP_TO_KW[0]
         dInverterWt_dMotorPower = 1 / inverter_spec_mass
-        dMotorWt_dMotorPower = 1 / 0.746 / motor_spec_mass
+        dMotorWt_dMotorPower = 1 / hp_to_kw / motor_spec_mass
         dTMSwt_dMotorPower = TMS_spec_mass
 
         J['aug_mass', 'motor_power'] = (
@@ -557,7 +559,9 @@ class ElectricAugmentationMass(om.ExplicitComponent):
             / rho_battery
         )
         J['aug_mass', 'rho_battery'] = -actual_battery_energy / rho_battery**2
-        J['aug_mass', 'motor_spec_mass'] = -num_engines * motor_power / 0.746 / motor_spec_mass**2
+        J['aug_mass', 'motor_spec_mass'] = (
+            -num_engines * motor_power / hp_to_kw / motor_spec_mass**2
+        )
         J['aug_mass', 'inverter_spec_mass'] = -num_engines * motor_power / inverter_spec_mass**2
         J['aug_mass', 'TMS_spec_mass'] = num_engines * motor_power
 
