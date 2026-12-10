@@ -95,7 +95,12 @@ vector, positive forward) and `F_Z_WIND` (perpendicular to velocity in the verti
 plane, positive down) -- rather than by lift, drag, and thrust directly. It exists for
 aeropropulsive-coupled concepts, where a single CFD/surrogate model produces net force
 coefficients that cannot be cleanly decomposed into separate aero and propulsion
-contributions.
+contributions. Alternatively, the user can supply lift, drag and thrust, and and angle
+of attack and the ODE will sum these and compute `F_X_WIND` and `F_Z_WIND`.
+
+The `two_dof_wind` formulation is advantageios because it does not matter how the
+forces on the aircraft are created. This allows it to be applicable to many different
+types of vehicles, not just fixed-wing aircraft.
 
 The state-rate equations are:
 
