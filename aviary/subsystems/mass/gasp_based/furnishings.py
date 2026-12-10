@@ -120,7 +120,7 @@ def common_compute(
                     + 0.5 * acabin
                 )
             else:
-                CPX_lin = 28.0 + 10.516 * (cabin_width - 5.667)
+                CPX = 28.0 + 10.516 * (cabin_width - 5.667)
                 if cabin_width <= 5.667:
                     CPX = 28.0
                 elif cabin_width > 8.90:
@@ -296,14 +296,14 @@ def common_compute_partials(
                 dfurnishing_mass_dcoeff = dfurnishing_mass_additional_dcoeff + 0.0
                 dfurnishing_mass_dacabin = dfurnishing_mass_additional_dacabin + 0.5
             else:
-                CPX_lin = 28.0 + 10.516 * (cabin_width - 5.667)
+                CPX = 28.0 + 10.516 * (cabin_width - 5.667)
                 if cabin_width <= 5.667:
                     CPX = 28.0
                 elif cabin_width > 8.90:
                     CPX = 62.0
                 furnishing_mass = CPX * PAX + 310.0
 
-                dCPX_lin_dcabin_width = 10.516
+                dCPX_dcabin_width = 10.516
                 if cabin_width <= 5.667:
                     dCPX_dcabin_width = 0.0
                 if cabin_width > 8.90:
