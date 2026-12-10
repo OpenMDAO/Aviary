@@ -3,6 +3,7 @@ from copy import deepcopy
 import numpy as np
 import openmdao.api as om
 
+from aviary.mission.energy_state.phases.build_landing import Landing
 from aviary.mission.energy_state.phases.build_takeoff import Takeoff
 from aviary.mission.problem_configurator import ProblemConfiguratorBase
 from aviary.mission.utils import process_guess_var
@@ -291,6 +292,9 @@ class TwoDOFWindProblemConfigurator(ProblemConfiguratorBase):
                 flat_src_indices=True,
             )
 
+        if aviary_group.post_mission_info['include_landing']:
+            self._add_landing_systems(aviary_group)
+
     def add_objective(self, aviary_group):
         """
         Add any additional components related to objectives.
@@ -323,6 +327,25 @@ class TwoDOFWindProblemConfigurator(ProblemConfiguratorBase):
         aviary_group.connect(
             Mission.Takeoff.FINAL_VELOCITY,
             f'traj.{first_flight_phase_name}.initial_states:velocity',
+        )
+
+    def _add_landing_systems(self, aviary_group):
+        landing_options = Landing()
+
+        landing = landing_options.build_phase(use_detailed=False)
+
+        aviary_group.add_subsystem(
+            'landing',
+            landing,
+            promotes_inputs=['aircraft:*', 'mission:*'],
+            promotes_outputs=['mission:*'],
+        )
+
+        last_regular_phase = aviary_group.main_phases[-1]
+        aviary_group.connect(
+            f'traj.{last_regular_phase}.states:altitude',
+            Mission.Landing.INITIAL_ALTITUDE,
+            src_indices=[-1],
         )
 
     def set_phase_initial_guesses(

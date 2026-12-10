@@ -319,9 +319,10 @@ class TwoDOFWindBenchmarkTestCase(unittest.TestCase):
         compare_against_expected_values(prob, self.expected_dict_tabular)
 
     @require_pyoptsparse(optimizer='SNOPT')
-    def bench_test_two_dof_wind_tabular_with_takeoff(self):
+    def bench_test_two_dof_wind_tabular_with_takeoff_and_landing(self):
         local_phase_info = deepcopy(phase_info)
         local_phase_info['pre_mission']['include_takeoff'] = True
+        local_phase_info['post_mission']['include_landing'] = True
 
         prob = AviaryProblem(verbosity=0)
 
@@ -434,5 +435,5 @@ if __name__ == '__main__':
     test = TwoDOFWindBenchmarkTestCase()
     test.setUp()
     test.bench_test_two_dof_wind_tabular()
-    test.bench_test_two_dof_wind_tabular_with_takeoff()
+    test.bench_test_two_dof_wind_tabular_with_takeoff_and_landing()
     test.bench_test_two_dof_wind_aeroprop_surrogate()
