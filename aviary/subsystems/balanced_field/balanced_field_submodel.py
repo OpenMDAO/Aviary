@@ -78,9 +78,7 @@ def create_prob(aviary_inputs, subsystems=None, mission_info=None):
     # We need to add the core aero and propulsion subsystem from the parent aviary.
     # Easiest to just recreate them.
     # Note that the aviary_inputs is already in a pre-processed state.
-    aero_builder = CoreAerodynamicsBuilder(
-        name='low_speed_aero', code_origin=LegacyCode.FLOPS
-    )
+    aero_builder = CoreAerodynamicsBuilder(name='low_speed_aero', code_origin=LegacyCode.FLOPS)
 
     engines = [build_engine_deck(aviary_inputs)]
     prop_builder = CorePropulsionBuilder(engine_models=engines)
