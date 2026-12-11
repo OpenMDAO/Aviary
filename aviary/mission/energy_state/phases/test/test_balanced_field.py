@@ -28,9 +28,7 @@ class TestBalancedFieldPhases(unittest.TestCase):
         aviary_options = inputs.deepcopy()
 
         # This builder can be used for both takeoff and landing phases
-        aero_builder = CoreAerodynamicsBuilder(
-            name='low_speed_aero', code_origin=LegacyCode.FLOPS
-        )
+        aero_builder = CoreAerodynamicsBuilder(name='low_speed_aero', code_origin=LegacyCode.FLOPS)
 
         # fmt: off
         takeoff_subsystem_options = {
