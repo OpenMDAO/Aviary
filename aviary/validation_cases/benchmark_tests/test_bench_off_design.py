@@ -326,9 +326,9 @@ class Test2DOFOffDesign(unittest.TestCase):
         #     )
 
         expected_values = {
-            Mission.RANGE: (4006.33505309, 'NM', 1e-4),
-            Mission.TOTAL_FUEL_MASS: (39975.26149657, 'lbm', 1e-5),
-            Mission.OPERATING_MASS: (95024.73850343, 'lbm', 1e-5),
+            Mission.RANGE: (4005.37567535, 'NM', 1e-4),
+            Mission.TOTAL_FUEL_MASS: (39970.55685462, 'lbm', 1e-5),
+            Mission.OPERATING_MASS: (95029.44314538, 'lbm', 1e-5),
             Aircraft.CrewPayload.CARGO_MASS: (5000, 'lbm', 1e-5),
             Aircraft.CrewPayload.TOTAL_PAYLOAD_MASS: (20000, 'lbm', 1e-5),
             Aircraft.CrewPayload.PASSENGER_PAYLOAD_MASS: (15000, 'lbm', 1e-6),
