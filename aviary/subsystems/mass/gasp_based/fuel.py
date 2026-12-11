@@ -1,6 +1,7 @@
 import numpy as np
 import openmdao.api as om
 
+from aviary.constants import DENSITY_JET_A
 from aviary.utils.math_utils import d_smooth_max, dSigmoidXdx, sigmoidX, smooth_max
 from aviary.variable_info.enums import Verbosity
 from aviary.variable_info.functions import add_aviary_input, add_aviary_option, add_aviary_output
@@ -895,10 +896,13 @@ class FuelSysAndFullFuselageMass(om.ExplicitComponent):
         fuel_mass_des = inputs['fuel_mass']
         fuel_margin = inputs[Aircraft.Fuel.VOLUME_MARGIN]
         wingfuel_mass_min = inputs['wingfuel_mass_min']
+        den_jet_A = DENSITY_JET_A[
+            0
+        ]  # Aviary default to 6.7 lbm/US gal. GASP default to 6.687 lbm/US gal
 
         outputs[Aircraft.Fuel.FUEL_SYSTEM_MASS] = (
             CK21
-            * (6.687 / rho_fuel)
+            * (den_jet_A / rho_fuel)
             * c_mass_trend_fuel_sys
             * fuel_mass_des
             * (1.0 + fuel_margin / 100.0)
@@ -913,25 +917,29 @@ class FuelSysAndFullFuselageMass(om.ExplicitComponent):
         rho_fuel = inputs[Aircraft.Fuel.DENSITY]
         fuel_mass_des = inputs['fuel_mass']
         fuel_margin = inputs[Aircraft.Fuel.VOLUME_MARGIN]
+        den_jet_A = DENSITY_JET_A[0]
 
         J[Aircraft.Fuel.FUEL_SYSTEM_MASS, Aircraft.Fuel.FUEL_SYSTEM_MASS_SCALER] = (
-            (6.687 / rho_fuel) * c_mass_trend_fuel_sys * fuel_mass_des * (1.0 + fuel_margin / 100.0)
+            (den_jet_A / rho_fuel)
+            * c_mass_trend_fuel_sys
+            * fuel_mass_des
+            * (1.0 + fuel_margin / 100.0)
         )
         J[Aircraft.Fuel.FUEL_SYSTEM_MASS, Aircraft.Fuel.DENSITY] = (
             -CK21
-            * (6.687 / rho_fuel**2)
+            * (den_jet_A / rho_fuel**2)
             * c_mass_trend_fuel_sys
             * fuel_mass_des
             * (1.0 + fuel_margin / 100.0)
         )
         J[Aircraft.Fuel.FUEL_SYSTEM_MASS, Aircraft.Fuel.FUEL_SYSTEM_MASS_COEFFICIENT] = (
-            CK21 * (6.687 / rho_fuel) * fuel_mass_des * (1.0 + fuel_margin / 100.0)
+            CK21 * (den_jet_A / rho_fuel) * fuel_mass_des * (1.0 + fuel_margin / 100.0)
         )
         J[Aircraft.Fuel.FUEL_SYSTEM_MASS, 'fuel_mass'] = (
-            CK21 * (6.687 / rho_fuel) * c_mass_trend_fuel_sys * (1.0 + fuel_margin / 100.0)
+            CK21 * (den_jet_A / rho_fuel) * c_mass_trend_fuel_sys * (1.0 + fuel_margin / 100.0)
         )
         J[Aircraft.Fuel.FUEL_SYSTEM_MASS, Aircraft.Fuel.VOLUME_MARGIN] = (
-            CK21 * (6.687 / rho_fuel) * c_mass_trend_fuel_sys * fuel_mass_des * (1 / 100.0)
+            CK21 * (den_jet_A / rho_fuel) * c_mass_trend_fuel_sys * fuel_mass_des * (1 / 100.0)
         )
 
         J['fus_mass_full', Aircraft.Design.GROSS_MASS] = 1
@@ -1014,10 +1022,13 @@ class FuelMass(om.ExplicitComponent):
         rho_fuel = inputs[Aircraft.Fuel.DENSITY]
         payload_mass_max = inputs['payload_mass_max']
         fuel_margin = inputs[Aircraft.Fuel.VOLUME_MARGIN]
+        den_jet_A = DENSITY_JET_A[
+            0
+        ]  # Aviary default to 6.7 lbm/US gal. GASP default to 6.687 lbm/US gal
 
         # GASP code is updated later than the following formula.
         outputs['fuel_mass'] = (gross_mass_initial - OEM + fuel_sys_mass - payload_mass_des) / (
-            1.0 + CK21 * c_mass_trend_fuel_sys * (1 + fuel_margin / 100) * 6.687 / rho_fuel
+            1.0 + CK21 * c_mass_trend_fuel_sys * (1 + fuel_margin / 100) * den_jet_A / rho_fuel
         )
         outputs['fuel_mass_required'] = gross_mass_initial - OEM - payload_mass_des
         outputs['fuel_mass_min'] = gross_mass_initial - OEM - payload_mass_max
@@ -1031,46 +1042,51 @@ class FuelMass(om.ExplicitComponent):
         c_mass_trend_fuel_sys = inputs[Aircraft.Fuel.FUEL_SYSTEM_MASS_COEFFICIENT]
         rho_fuel = inputs[Aircraft.Fuel.DENSITY]
         fuel_margin = inputs[Aircraft.Fuel.VOLUME_MARGIN]
+        den_jet_A = DENSITY_JET_A[0]
 
         J['fuel_mass', Aircraft.Design.GROSS_MASS] = 1 / (
-            1.0 + CK21 * c_mass_trend_fuel_sys * (1 + fuel_margin / 100) * 6.687 / rho_fuel
+            1.0 + CK21 * c_mass_trend_fuel_sys * (1 + fuel_margin / 100) * den_jet_A / rho_fuel
         )
         J['fuel_mass', Mission.OPERATING_MASS] = -1 / (
-            1.0 + CK21 * c_mass_trend_fuel_sys * (1 + fuel_margin / 100) * 6.687 / rho_fuel
+            1.0 + CK21 * c_mass_trend_fuel_sys * (1 + fuel_margin / 100) * den_jet_A / rho_fuel
         )
         J['fuel_mass', 'payload_mass_des'] = -1 / (
-            1.0 + CK21 * c_mass_trend_fuel_sys * (1 + fuel_margin / 100) * 6.687 / rho_fuel
+            1.0 + CK21 * c_mass_trend_fuel_sys * (1 + fuel_margin / 100) * den_jet_A / rho_fuel
         )
         J['fuel_mass', Aircraft.Fuel.FUEL_SYSTEM_MASS] = 1 / (
-            1.0 + CK21 * c_mass_trend_fuel_sys * (1 + fuel_margin / 100) * 6.687 / rho_fuel
+            1.0 + CK21 * c_mass_trend_fuel_sys * (1 + fuel_margin / 100) * den_jet_A / rho_fuel
         )
         J['fuel_mass', Aircraft.Fuel.FUEL_SYSTEM_MASS_SCALER] = (
             -(gross_mass_initial - OEM + fuel_sys_mass - payload_mass_des)
-            / (1.0 + CK21 * c_mass_trend_fuel_sys * (1 + fuel_margin / 100) * 6.687 / rho_fuel) ** 2
+            / (1.0 + CK21 * c_mass_trend_fuel_sys * (1 + fuel_margin / 100) * den_jet_A / rho_fuel)
+            ** 2
             * c_mass_trend_fuel_sys
             * (1 + fuel_margin / 100)
-            * 6.687
+            * den_jet_A
             / rho_fuel
         )
         J['fuel_mass', Aircraft.Fuel.FUEL_SYSTEM_MASS_COEFFICIENT] = (
             -(gross_mass_initial - OEM + fuel_sys_mass - payload_mass_des)
-            / (1.0 + CK21 * c_mass_trend_fuel_sys * (1 + fuel_margin / 100) * 6.687 / rho_fuel) ** 2
+            / (1.0 + CK21 * c_mass_trend_fuel_sys * (1 + fuel_margin / 100) * den_jet_A / rho_fuel)
+            ** 2
             * CK21
             * (1 + fuel_margin / 100)
-            * 6.687
+            * den_jet_A
             / rho_fuel
         )
         J['fuel_mass', Aircraft.Fuel.DENSITY] = (
             -(gross_mass_initial - OEM + fuel_sys_mass - payload_mass_des)
-            / (1.0 + CK21 * c_mass_trend_fuel_sys * (1 + fuel_margin / 100) * 6.687 / rho_fuel) ** 2
-            * (-CK21 * c_mass_trend_fuel_sys * (1 + fuel_margin / 100) * 6.687 / rho_fuel**2)
+            / (1.0 + CK21 * c_mass_trend_fuel_sys * (1 + fuel_margin / 100) * den_jet_A / rho_fuel)
+            ** 2
+            * (-CK21 * c_mass_trend_fuel_sys * (1 + fuel_margin / 100) * den_jet_A / rho_fuel**2)
         )
         J['fuel_mass', Aircraft.Fuel.VOLUME_MARGIN] = (
             -(gross_mass_initial - OEM + fuel_sys_mass - payload_mass_des)
-            / (1.0 + CK21 * c_mass_trend_fuel_sys * (1 + fuel_margin / 100) * 6.687 / rho_fuel) ** 2
+            / (1.0 + CK21 * c_mass_trend_fuel_sys * (1 + fuel_margin / 100) * den_jet_A / rho_fuel)
+            ** 2
             * CK21
             * c_mass_trend_fuel_sys
             * (1 / 100)
-            * 6.687
+            * den_jet_A
             / rho_fuel
         )

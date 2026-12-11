@@ -422,7 +422,7 @@ class FuelSysAndFullFusMassTestCase(
 
         tol = 5e-4
         assert_near_equal(self.prob['fus_mass_full'], 102270, tol)
-        assert_near_equal(self.prob[Aircraft.Fuel.FUEL_SYSTEM_MASS], 1759, tol)
+        assert_near_equal(self.prob[Aircraft.Fuel.FUEL_SYSTEM_MASS], 1762.0318678, tol)
 
         partial_data = self.prob.check_partials(out_stream=None, method='cs')
         assert_check_partials(partial_data, atol=1e-12, rtol=1e-12)
@@ -493,7 +493,7 @@ class BWBFuelSysAndFullFusMassTestCase(unittest.TestCase):
 
         tol = 1e-7
         assert_near_equal(self.prob['fus_mass_full'], 133722.49666351, tol)
-        assert_near_equal(self.prob[Aircraft.Fuel.FUEL_SYSTEM_MASS], 932.82805, tol)
+        assert_near_equal(self.prob[Aircraft.Fuel.FUEL_SYSTEM_MASS], 934.64153357, tol)
 
         partial_data = self.prob.check_partials(out_stream=None, method='cs')
         assert_check_partials(partial_data, atol=1e-12, rtol=1e-12)
@@ -526,7 +526,7 @@ class BWBFuelMassTestCase(unittest.TestCase):
         self.prob.run_model()
 
         tol = 1e-7
-        assert_near_equal(self.prob['fuel_mass'], 35682.13446963, tol)
+        assert_near_equal(self.prob['fuel_mass'], 35679.56297404, tol)
         assert_near_equal(self.prob['fuel_mass_required'], 36123.06859671, tol)
         assert_near_equal(self.prob['fuel_mass_min'], 21123.06859671, tol)
 
