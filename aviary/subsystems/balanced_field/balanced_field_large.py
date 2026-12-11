@@ -35,7 +35,7 @@ aviary_options.set_val(Aircraft.Design.GROSS_MASS, 160000, units='lbm')
 aviary_options.set_val(Aircraft.Wing.HEIGHT, 8.6, 'ft')
 
 # This builder can be used for both takeoff and landing phases
-aero_builder = av.CoreAerodynamicsBuilder(name='low_speed_aero', code_origin=av.LegacyCode.FLOPS)
+aero_builder = av.CoreAerodynamicsBuilder(name='low_speed_aero', code_origin=LegacyCode.FLOPS)
 
 # fmt: off
 takeoff_subsystem_options = {
