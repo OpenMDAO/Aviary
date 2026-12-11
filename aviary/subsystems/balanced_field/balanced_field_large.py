@@ -7,7 +7,6 @@ import aviary.api as av
 from aviary.api import Aircraft, Mission
 from aviary.core.aviary_problem import AviaryProblem
 from aviary.utils.preprocessors import preprocess_options
-from aviary.validation_cases.validation_data.test_data.advanced_single_aisle_data import inputs
 from aviary.variable_info.enums import TerminalCondition
 from aviary.variable_info.variables import Aircraft, Dynamic, Mission
 
@@ -70,134 +69,7 @@ takeoff_spoiler_subsystem_options = {
     }
 }
 
-mission_info = {
-    'takeoff_brake_release_to_engine_failure' : {
-        'user_options' : {
-            'terminal_condition': TerminalCondition.VEF,
-            'time_duration_ref': (100.0, 's'),
-            'time_duration_max': (60.0, 's'),
-            'distance_max': (10000.0, 'ft'),
-            'velocity_max': (200.0, 'kn'),
-        },
-        'initial_guesses': {
-            'time': ((0.0, 18.0), 's'),
-            'distance': ((0.0, 1700.0), 'ft'),
-            'velocity': ((0.01, 150.0), 'kn'),
-            'throttle': ((1.0, 1.0), 'unitless'),
-            'angle_of_attack': (0.0, 'deg'),
-            'dV1': (3.0, 'kn'),
-            'dVEF': (1.0, 'kn'),
-        },
-    },
-    'takeoff_engine_failure_to_v1' : {
-        'user_options' : {
-            'terminal_condition': TerminalCondition.V1,
-            'time_duration_ref': (100.0, 's'),
-            'time_duration_max': (60.0, 's'),
-            'distance_max': (10000.0, 'ft'),
-            'velocity_max': (200.0, 'kn'),
-        },
-        'initial_guesses': {
-            'time': ((18.0, 1.0), 's'),
-            'distance': ((1700.0, 2100.0), 'ft'),
-            'velocity': ((150.0, 151.0), 'kn'),
-            'throttle': ((0.5, 0.5), 'unitless'),
-            'angle_of_attack': (0.0, 'deg'),
-            'dV1': (3.0, 'kn'),
-        },
-    },
-    'takeoff_v1_to_roll_stop' : {
-        'user_options' : {
-            'terminal_condition': TerminalCondition.STOP,
-            'friction_key': Mission.Takeoff.BRAKING_FRICTION_COEFFICIENT,  # hierarchy name.
-            'time_duration_ref': (100.0, 's'),
-            'time_duration_max': (60.0, 's'),
-            'distance_max': (10000.0, 'ft'),
-            'velocity_max': (200.0, 'kn'),
-        },
-        'initial_guesses': {
-            'time': ((19.0, 25.0), 's'),
-            'distance': ((2100.0, 6500.0), 'ft'),
-            'velocity': ((151.0, 5.0), 'kn'),
-            'throttle': ((0.0, 0.0), 'unitless'),
-            'angle_of_attack': (0.0, 'deg'),
-        },
-    },
-    'takeoff_v1_to_vr' : {
-        'user_options' : {
-            'terminal_condition': TerminalCondition.VR,
-            'time_duration_ref': (100.0, 's'),
-            'time_duration_max': (60.0, 's'),
-            'distance_max': (10000.0, 'ft'),
-            'velocity_max': (200.0, 'kn'),
-        },
-        'initial_guesses': {
-            'time': ((19.0, 5.0), 's'),
-            'distance': ((2100.0, 5000.0), 'ft'),
-            'velocity': ((151.0, 155.0), 'kn'),
-            'throttle': ((0.5, 0.5), 'unitless'),
-            'angle_of_attack': (0.0, 'deg'),
-        },
-    },
-    'takeoff_vr_to_liftoff' : {
-        'user_options' : {
-            'terminal_condition': TerminalCondition.LIFTOFF,
-            'pitch_control': 'ALPHA_RATE_FIXED',
-            'time_duration_ref': (100.0, 's'),
-            'time_duration_max': (30.0, 's'),
-            'distance_max': (10000.0, 'ft'),
-            'velocity_max': (200.0, 'kn'),
-        },
-        'initial_guesses': {
-            'time': ((24.0, 7.0), 's'),
-            'distance': ((5000.0, 5500.0), 'ft'),
-            'velocity': ((155.0, 160.0), 'kn'),
-            'throttle': ((0.5, 0.5), 'unitless'),
-            'angle_of_attack': ((0.0, 6.0), 'deg'),
-            Dynamic.Vehicle.ANGLE_OF_ATTACK_RATE: (2.5, 'deg/s'),
-        },
-    },
-    'takeoff_liftoff_to_climb_gradient' : {
-        'user_options' : {
-            'terminal_condition': TerminalCondition.CLIMB_GRADIENT,
-            'pitch_control': 'ALPHA_RATE_FIXED',
-            'climbing': True,
-            'time_duration_ref': (100.0, 's'),
-            'time_duration_max': (10.0, 's'),
-            'distance_max': (1000.0, 'ft'),
-            'velocity_max': (200.0, 'kn'),
-        },
-        'initial_guesses': {
-            'time': ((31.0, 1.0), 's'),
-            'distance': ((5500.0, 5800.0), 'ft'),
-            'altitude': ((0.0, 0.5), 'ft'),
-            'velocity': ((155.0, 155.0), 'kn'),
-            'throttle': ((0.5, 0.5), 'unitless'),
-            'angle_of_attack': ((6.0, 8.0), 'deg'),
-            Dynamic.Mission.FLIGHT_PATH_ANGLE: ((0.0, 0.5), 'deg'),
-            Dynamic.Vehicle.ANGLE_OF_ATTACK_RATE: (2.0, 'deg/s'),
-        },
-    },
-    'takeoff_climb_gradient_to_obstacle' : {
-        'user_options' : {
-            'terminal_condition': TerminalCondition.OBSTACLE,
-            'pitch_control': 'GAMMA_FIXED',
-            'climbing': True,
-            'time_duration_ref': (100.0, 's'),
-            'time_duration_max': (60.0, 's'),
-            'distance_max': (10000.0, 'ft'),
-            'velocity_max': (200.0, 'kn'),
-        },
-        'initial_guesses': {
-            'time': ((32.0, 5.0), 's'),
-            'distance': ((5800.0, 7000.0), 'ft'),
-            'altitude': ((0.5, 35.0), 'ft'),
-            'velocity': ((155.0, 160.0), 'kn'),
-            'throttle': ((0.5, 0.5), 'unitless'),
-            Dynamic.Mission.FLIGHT_PATH_ANGLE: ((1.5, 1.5), 'deg'),
-        },
-    },
-}
+from aviary.validation_cases.validation_data.test_models.aircraft_FwFm_balanced_field_phase_info import phase_info
 
 # We also need propulsion analysis for takeoff and landing. No additional configuration
 # is needed for this builder
@@ -211,7 +83,7 @@ from aviary.variable_info.functions import setup_model_options
 takeoff_trajectory_builder = av.BalancedFieldTrajectoryBuilder(
     subsystems=[aero_builder, prop_builder],
     subsystem_options=takeoff_subsystem_options,
-    mission_info=mission_info,
+    mission_info=phase_info,
 )
 
 test_problem = om.Problem()

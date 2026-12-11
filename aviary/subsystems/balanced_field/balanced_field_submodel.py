@@ -7,12 +7,17 @@ import warnings
 import openmdao.api as om
 
 import aviary.api as av
+from aviary.variable_info.functions import setup_model_options
 from aviary.variable_info.variables import Aircraft, Mission, Settings
 
 
-def create_balance_field_subprob(aviary_inputs, use_spoiler=False):
+def create_balance_field_subprob(aviary_inputs, subsystems=None, mission_info=None):
 
-    subprob = create_prob(aviary_inputs, use_spoiler)
+    subprob = create_prob(
+        aviary_inputs,
+        subsystems=subsystems,
+        mission_info=mission_info,
+    )
 
     comp = AviarySubmodelComp(
         problem=subprob,
@@ -36,9 +41,9 @@ def create_balance_field_subprob(aviary_inputs, use_spoiler=False):
     return comp
 
 
-def create_prob(aviary_inputs, use_spoiler=False):
+def create_prob(aviary_inputs, subsystems=None, mission_info=None):
     """
-    Return a problem
+    Return a problem containing a balanced field trajectory.
     """
     aero_builder = av.CoreAerodynamicsBuilder(
         name='low_speed_aero', code_origin=av.LegacyCode.FLOPS
@@ -66,44 +71,21 @@ def create_prob(aviary_inputs, use_spoiler=False):
     }
     # fmt: off
 
-    # when using spoilers, add a few more options
-    if use_spoiler:
+    if subsystems is None:
+        # We also need propulsion analysis for takeoff and landing. No additional configuration
+        # is needed for this builder
+        engines = [av.build_engine_deck(aviary_inputs)]
+        # Note that the aviary_inputs is already in a pre-processed state.
+        prop_builder = av.CorePropulsionBuilder(engine_models=engines)
+        subsystems = [aero_builder, prop_builder]
 
-        spoiler_drag = aviary_inputs.get_val(Mission.Takeoff.SPOILER_DRAG_COEFFICIENT)
-        spoiler_lift = aviary_inputs.get_val(Mission.Takeoff.SPOILER_LIFT_COEFFICIENT)
-
-        takeoff_subsystem_options = {
-            'low_speed_aero': {
-                **takeoff_subsystem_options['low_speed_aero'],
-                'use_spoilers': True,
-                'spoiler_drag_coefficient': spoiler_drag,
-                'spoiler_lift_coefficient': spoiler_lift,
-            }
-        }
-
-    # We also need propulsion analysis for takeoff and landing. No additional configuration
-    # is needed for this builder
-    engines = [av.build_engine_deck(aviary_inputs)]
-    # Note that the aviary_inputs is already in a pre-processed state.
-    prop_builder = av.CorePropulsionBuilder(engine_models=engines)
-
-    balanced_field_user_options = av.AviaryValues()
-
-    from aviary.utils.test_utils.default_subsystems import get_default_subsystems
-    from aviary.variable_info.functions import setup_model_options
-
-    dto_build = av.BalancedFieldTrajectoryBuilder(subsystems=[aero_builder, prop_builder],
-                                                  subsystem_options=takeoff_subsystem_options)
+    dto_build = av.BalancedFieldTrajectoryBuilder(
+        subsystems=subsystems,
+        subsystem_options=takeoff_subsystem_options,
+        mission_info=mission_info,
+    )
 
     subprob = om.Problem()
-
-    #ivc = om.IndepVarComp(Mission.GROSS_MASS, val=1.0, units='lbm')
-    #subprob.model.add_subsystem('takeoff_mass_ivc', ivc, promotes=['*'])
-    #subprob.model.connect(
-    #    Mission.GROSS_MASS,
-    #    "traj.takeoff_brake_release_to_engine_failure.states:mass",
-    #    flat_src_indices=[0],
-    #)
 
     # Instantiate the trajectory and add the phases
     traj = dto_build.build_trajectory(aviary_options=aviary_inputs, model=subprob.model)
