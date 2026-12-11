@@ -273,9 +273,7 @@ class TestTakeoffToEngineFailureTest(unittest.TestCase):
 
         takeoff_trajectory_builder.set_rotate_to_liftoff(vr_to_liftoff_builder)
 
-        takeoff_trajectory_builder.set_liftoff_to_climb_gradient(liftoff_to_climb_gradient_builder)
-
-        takeoff_trajectory_builder.set_climb_gradient_to_obstacle(climb_gradient_to_obstacle_builder)
+        takeoff_trajectory_builder.set_liftoff_to_obstacle(climb_gradient_to_obstacle_builder)
 
         # takeoff_trajectory_builder.set_liftoff_to_obstacle(takeoff_liftoff_builder)
 

@@ -15,6 +15,7 @@ class BalancedFieldBuilder(SubsystemBuilder):
     The balanced field trajectory is added to post_mission in a subproblem. No optimizer is
     needed to converge the trajectory.
     """
+
     def __init__(self, name=None, meta_data=None, subsystems=None, phase_info=None):
         if name is None:
             name = 'balanced_field_length'

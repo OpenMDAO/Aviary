@@ -307,8 +307,6 @@ class BalancedFieldTrajectoryBuilder(ABC):
         name = phase_builder.name
         phase = phase_builder.build_phase(aviary_options)
 
-        # Presently, a single Newton solver at the top seems to work best.
-        #phase.nonlinear_solver = om.NonlinearRunOnce()
         nl_solver = om.NewtonSolver(
             solve_subsystems=True, maxiter=10, iprint=2, atol=1.0e-6, rtol=1.0e-6
         )

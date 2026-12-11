@@ -18,6 +18,7 @@ class TestBalancedFieldBuilder(unittest.TestCase):
     @require_pyoptsparse(optimizer='SNOPT')
     def test_balanced_field_trajectory_builder_aircraft1(self):
         from aviary.models.aircraft.advanced_single_aisle.phase_info import phase_info
+
         local_phase_info = deepcopy(phase_info)
 
         prob = AviaryProblem()
@@ -32,7 +33,7 @@ class TestBalancedFieldBuilder(unittest.TestCase):
         # A few values that aren't in the csv file.
         prob.aviary_inputs.set_val(Mission.Takeoff.LIFT_OVER_DRAG, 17.35, units='unitless')
         prob.aviary_inputs.set_val(
-            Aircraft.Propulsion.TOTAL_SCALED_SLS_THRUST, 24555.5 * 2, units='lbf',
+            Aircraft.Propulsion.TOTAL_SCALED_SLS_THRUST, 24555.5 * 2, units='lbf'
         )
 
         # initial guess for mass
@@ -57,6 +58,7 @@ class TestBalancedFieldBuilder(unittest.TestCase):
     @require_pyoptsparse(optimizer='SNOPT')
     def test_balanced_field_trajectory_builder_aircraft2(self):
         from aviary.models.missions.energy_state_default import phase_info
+
         local_phase_info = deepcopy(phase_info)
 
         prob = AviaryProblem()

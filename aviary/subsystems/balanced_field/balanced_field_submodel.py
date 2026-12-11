@@ -18,7 +18,6 @@ from aviary.variable_info.variables import Aircraft, Mission
 
 
 def create_balance_field_subprob(aviary_inputs, subsystems=None, mission_info=None):
-
     subprob = create_prob(
         aviary_inputs,
         subsystems=subsystems,
@@ -80,7 +79,7 @@ def create_prob(aviary_inputs, subsystems=None, mission_info=None):
     # Easiest to just recreate them.
     # Note that the aviary_inputs is already in a pre-processed state.
     aero_builder = CoreAerodynamicsBuilder(
-        name='low_speed_aero', code_origin=LegacyCode.FLOPS,
+        name='low_speed_aero', code_origin=LegacyCode.FLOPS
     )
 
     engines = [build_engine_deck(aviary_inputs)]
@@ -111,6 +110,7 @@ class AviarySubmodelComp(om.SubmodelComp):
     """
     We need to subclass so that we can set the initial conditions.
     """
+
     def setup(self):
         # suppress warnings:
         # "input variable '...' promoted using '*' was already promoted using 'aircraft:*'

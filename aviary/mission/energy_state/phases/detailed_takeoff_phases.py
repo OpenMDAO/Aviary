@@ -3615,6 +3615,7 @@ class TakeoffTrajectory:
             self._add_phase(decision_speed_to_brake, aviary_options)
 
             self._add_phase(self._brake_to_abort, aviary_options)
+
     def _link_phases(self):
         traj: dm.Trajectory = self._traj
 
