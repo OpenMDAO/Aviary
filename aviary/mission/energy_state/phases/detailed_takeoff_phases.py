@@ -3664,24 +3664,24 @@ class TakeoffTrajectory:
                 [engine_cutback_to_mic_p1_name, mic_p1_to_climb_name], vars=acoustics_vars
             )
 
-            decision_speed_to_brake = self._decision_speed_to_brake
+        decision_speed_to_brake = self._decision_speed_to_brake
 
-            if decision_speed_to_brake is not None:
-                brake_name = decision_speed_to_brake.name
-                abort_name = self._brake_to_abort.name
+        if decision_speed_to_brake is not None:
+            brake_name = decision_speed_to_brake.name
+            abort_name = self._brake_to_abort.name
 
-                traj.link_phases([brake_release_name, brake_name], vars=basic_vars)
-                traj.link_phases([brake_name, abort_name], vars=basic_vars)
+            traj.link_phases([brake_release_name, brake_name], vars=basic_vars)
+            traj.link_phases([brake_name, abort_name], vars=basic_vars)
 
-                traj.add_linkage_constraint(
-                    phase_a=abort_name,
-                    var_a='distance',
-                    loc_a='final',
-                    phase_b=liftoff_name,
-                    var_b='distance',
-                    loc_b='final',
-                    ref=self._balanced_field_ref,
-                )
+            traj.add_linkage_constraint(
+                phase_a=abort_name,
+                var_a='distance',
+                loc_a='final',
+                phase_b=liftoff_name,
+                var_b='distance',
+                loc_b='final',
+                ref=self._balanced_field_ref,
+            )
 
     def _add_phase(self, phase_builder: PhaseBuilder, aviary_options: AviaryValues):
         name = phase_builder.name
