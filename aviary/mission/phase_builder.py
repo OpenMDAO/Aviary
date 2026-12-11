@@ -13,7 +13,7 @@ import dymos as dm
 import numpy as np
 import openmdao.api as om
 
-from aviary.mission.energy_state.ode.energy_state_ODE import EnergyStateODE
+from aviary.mission.energy_state.ode.energy_state_ode import EnergyStateODE
 from aviary.mission.initial_guess_builders import InitialGuess
 from aviary.utils.aviary_values import AviaryValues
 from aviary.variable_info.variable_meta_data import CoreMetaData

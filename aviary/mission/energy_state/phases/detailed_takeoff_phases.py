@@ -41,10 +41,13 @@ application to full stop
 TakeoffTrajectory : a trajectory builder for detailed takeoff
 """
 
+from cmath import phase
 from collections import namedtuple
+from platform import node
 
 import dymos as dm
 import openmdao.api as om
+from openmdao.solvers.solver import NonlinearSolver, LinearSolver
 
 from aviary.mission.energy_state.ode.takeoff_ode import TakeoffODE
 from aviary.mission.initial_guess_builders import (
@@ -88,10 +91,10 @@ def _init_initial_guess_meta_data(cls: PhaseBuilder):
     return cls
 
 
-class TakeoffBrakeReleaseToDecisionSpeedOptions(AviaryOptionsDictionary):
+class DetailedTakeoffPhaseOptions(AviaryOptionsDictionary):
     def declare_options(self):
         self.declare(
-            name='max_duration',
+            name='time_duration_max',
             default=1000.0,
             units='s',
             desc='Upper bound on duration for this phase.',
@@ -106,8 +109,363 @@ class TakeoffBrakeReleaseToDecisionSpeedOptions(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
+
+        self.declare(
+            name='terminal_condition',
+            values=['VEF', 'V1', 'VR', 'LIFTOFF', 'CLIMB_GRADIENT', 'OBSTACLE'],
+            allow_none=True,
+            default=None,
+            desc='The condition which governs the end of the phase.',
+        )
+
+        self.declare(
+            name='climbing',
+            types=bool,
+            default=False,
+            desc='If False, assume aircraft is operating on the runway.',
+        )
+
+        self.declare(
+            name='pitch_control',
+            values=['ALPHA_FIXED', 'ALPHA_RATE_FIXED', 'GAMMA_FIXED'],
+            default='ALPHA_FIXED',
+            desc='Specifies how alpha is controlled - Alpha can be a fixed parameter, '
+            'specified via a fixed rate parameter, or whether the climb gradient is constant',
+        )
+
+        self.declare(
+            name='nonlinear_solver',
+            types=(NonlinearSolver,),
+            allow_none=True,
+            default=None,
+            desc='Nonlinear solver applied to the phase if it needs to solve for the terminal speed condition.',
+        )
+
+        self.declare(
+            name='linear_solver',
+            types=(LinearSolver,),
+            allow_none=True,
+            default=None,
+            desc='Linear solver applied to the phase if it needs to solve for the terminal speed condition.',
+        )
+
+
+@_init_initial_guess_meta_data
+class DetailedTakeoffPhaseBuilder(PhaseBuilder):
+    """
+    Define a phase builder for detailed takeoff phases.
+
+    Attributes
+    ----------
+    name : str ('takeoff_brake_release')
+        object label
+
+    user_options : AviaryValues (<empty>)
+        state/path constraint values and flags
+
+        supported options:
+            - time_duration_max (1000.0, 's')
+            - time_duration_ref (10.0, 's')
+            - distance_max (1000.0, 'ft')
+            - max_velocity (100.0, 'ft/s')
+
+    initial_guesses : AviaryValues (<empty>)
+        state/path beginning values to be set on the problem
+
+        supported options:
+            - time
+            - range
+            - velocity
+            - mass
+            - throttle
+            - angle_of_attack
+
+    ode_class : type (None)
+        advanced: the type of system defining the ODE
+
+    transcription : "Dymos transcription object" (None)
+        advanced: an object providing the transcription technique of the
+        optimal control problem
+
+    default_name : str
+        class attribute: derived type customization point; the default value
+        for name
+
+    default_ode_class : type
+        class attribute: derived type customization point; the default value
+        for ode_class used by build_phase
+
+    Methods
+    -------
+    build_phase
+    make_default_transcription
+    """
+
+    __slots__ = ()
+
+    default_name = 'detailed_takeoff'
+    default_ode_class = TakeoffODE
+    default_options_class = DetailedTakeoffPhaseOptions
+
+    def build_phase(self, aviary_options=None):
+        """
+        Return a new phase object for analysis using these constraints.
+
+        If ode_class is None, default_ode_class is used.
+
+        If transcription is None, the return value from calling
+        make_default_transcription is used.
+
+        Parameters
+        ----------
+        aviary_options : AviaryValues (empty)
+            collection of Aircraft/Mission specific options
+
+        Returns
+        -------
+        dymos.Phase
+        """
+        phase: dm.Phase = super().build_phase(aviary_options)
+
+        user_options: AviaryValues = self.user_options
+
+        time_duration_max, units = user_options['time_duration_max']
+        duration_ref = user_options.get_val('time_duration_ref', units)
+        climbing = user_options['climbing']
+
+        phase.set_time_options(
+            fix_initial=True,
+            duration_bounds=(0.001, time_duration_max),
+            duration_ref=duration_ref,
+            units=units,
+        )
+
+        distance_max, units = user_options['distance_max']
+
+        phase.add_state(
+            Dynamic.Mission.DISTANCE,
+            fix_initial=True,
+            lower=0,
+            ref=distance_max,
+            defect_ref=distance_max,
+            units=units,
+            upper=distance_max,
+            rate_source=Dynamic.Mission.DISTANCE_RATE,
+        )
+
+        max_velocity, units = user_options['velocity_max']
+
+        phase.add_state(
+            Dynamic.Mission.VELOCITY,
+            fix_initial=True,
+            lower=0,
+            ref=max_velocity,
+            defect_ref=max_velocity,
+            units=units,
+            upper=max_velocity,
+            rate_source=Dynamic.Mission.VELOCITY_RATE,
+        )
+
+        phase.add_state(
+            Dynamic.Vehicle.MASS,
+            fix_initial=True,
+            fix_final=False,
+            lower=0.0,
+            upper=1e9,
+            ref=5e4,
+            units='kg',
+            rate_source=Dynamic.Vehicle.Propulsion.FUEL_MASS_FLOW_RATE_NEGATIVE_TOTAL,
+            targets=Dynamic.Vehicle.MASS,
+        )
+
+        if climbing:
+            phase.add_state(
+                Dynamic.Mission.FLIGHT_PATH_ANGLE,
+                fix_initial=True,
+                lower=0,
+                ref=1.0,
+                upper=1.5,
+                defect_ref=1.0,
+                units='rad',
+                rate_source=Dynamic.Mission.FLIGHT_PATH_ANGLE_RATE,
+            )
+
+            phase.add_state(
+                Dynamic.Mission.ALTITUDE,
+                fix_initial=False,
+                lower=0,
+                ref=1.0,
+                defect_ref=1.0,
+                units='ft',
+                rate_source=Dynamic.Mission.ALTITUDE_RATE,
+            )
+
+        # TODO: Energy phase places this under an if num_engines > 0.
+        phase.add_control(
+            Dynamic.Vehicle.Propulsion.THROTTLE,
+            targets=Dynamic.Vehicle.Propulsion.THROTTLE,
+            units='unitless',
+            opt=False,
+        )
+
+        if user_options['pitch_control'] == 'ALPHA_FIXED':
+            phase.add_parameter(Dynamic.Vehicle.ANGLE_OF_ATTACK, val=0.0, opt=False, units='deg')
+        elif user_options['pitch_control'] == 'ALPHA_RATE_FIXED':
+            phase.add_parameter(
+                Dynamic.Vehicle.ANGLE_OF_ATTACK_RATE, val=2.0, opt=False, units='deg/s'
+            )
+            phase.add_state(
+                Dynamic.Vehicle.ANGLE_OF_ATTACK,
+                fix_initial=True,
+                fix_final=False,
+                ref=1.0,
+                units='deg',
+                rate_source=Dynamic.Vehicle.ANGLE_OF_ATTACK_RATE,
+                targets=Dynamic.Vehicle.ANGLE_OF_ATTACK,
+            )
+
+        phase.add_timeseries_output(
+            Dynamic.Vehicle.Propulsion.THRUST_TOTAL,
+            output_name=Dynamic.Vehicle.Propulsion.THRUST_TOTAL,
+            units='lbf',
+        )
+
+        phase.add_timeseries_output(
+            Dynamic.Vehicle.DRAG, output_name=Dynamic.Vehicle.DRAG, units='lbf'
+        )
+
+        # Define velocity to go based on definition of terminal speed, if applicable.
+        terminal_condition = user_options['terminal_condition']
+        if terminal_condition == 'V1':
+            # Propagate until speed is the decision speed.
+            # In balanced field applications, dV1 will be
+            # set such that a rejected takeoff and a
+            # takeoff to a 35 ft altitude for obstacle clearance
+            # require the same range.
+            phase.add_calc_expr(
+                'v_to_go = velocity - (dV1 + v_stall)',
+                velocity={'units': 'kn'},
+                dv1={'units': 'kn'},
+                v_to_go={'units': 'kn'},
+            )
+            phase.add_boundary_balance(param='t_duration', name='v_to_go', tgt_val=0.0, loc='final')
+        elif terminal_condition == 'VR':
+            # Propagate until speed is the rotation speed.
+            # phase.add_calc_expr(
+            #     'v_to_go = velocity - (dVR + dV1 + v_stall)',
+            #     velocity={'units': 'kn'},
+            #     dv1={'units': 'kn'},
+            #     dVR={'units': 'kn'},
+            #     v_to_go={'units': 'kn'},
+            # )
+            pass
+            phase.add_boundary_balance(
+                param='t_duration', name='v_over_v_stall', tgt_val=1.05, loc='final'
+            )
+        elif terminal_condition == 'VEF':
+            # Propagate until engine failure.
+            # Note we expect dVEF to be negative here.
+            # In balanced field applications, dVEF will be set
+            # such that it occurs {pilot_reaction_time} seconds
+            # before V1.
+            phase.add_calc_expr(
+                'v_to_go = velocity - (dVEF + dV1 + v_stall)',
+                velocity={'units': 'kn'},
+                dv1={'units': 'kn'},
+                dVEF={'units': 'kn'},
+                v_to_go={'units': 'kn'},
+            )
+            phase.add_boundary_balance(param='t_duration', name='v_to_go', tgt_val=0.0, loc='final')
+        elif terminal_condition == 'LIFTOFF':
+            # Propagate until velocity is the desired literal value.
+            phase.add_boundary_balance(
+                param='t_duration',
+                name='takeoff_eom.ground_normal_force',
+                tgt_val=0.0,
+                lower=0.0001,
+                upper=20,
+                eq_units='MN',
+                loc='final',
+            )
+        elif terminal_condition == 'CLIMB_GRADIENT':
+            phase.add_calc_expr(
+                'climb_gradient = tan(flight_path_angle)',
+                climb_gradient={'units': 'unitless'},
+                flight_path_angle={'units': 'rad'},
+            )
+            phase.add_boundary_balance(
+                param='t_duration',
+                name='climb_gradient',
+                tgt_val=0.024,
+                lower=0.0001,
+                upper=20,
+                eq_units='unitless',
+                loc='final',
+            )
+        elif terminal_condition == 'OBSTACLE':
+            phase.add_boundary_balance(
+                param='t_duration',
+                name=Dynamic.Mission.ALTITUDE,
+                tgt_val=35,
+                lower=0.0001,
+                upper=100,
+                eq_units='ft',
+                loc='final',
+            )
+        elif terminal_condition is None:
+            # Propagate for t_duration
+            pass
+        else:
+            raise ValueError(
+                f'Unrecognized value for terminal_speed ({terminal_condition}).'
+                'Must be one of "VEF", "VR", "V1" or a literal numerical value.'
+            )
+
+        phase.add_parameter(
+            'dV1', opt=False, val=10.0, units='kn', desc='Decision speed delta above stall speed.'
+        )
+        # phase.add_parameter('dVEF', opt=False, val=10.0, desc='Decision speed delta below decision speed.')
+
+        if phase.boundary_balance_options:
+            phase.options['auto_order'] = True
+
+        if user_options['nonlinear_solver'] is not None:
+            phase.nonlinear_solver = user_options['nonlinear_solver']
+
+        if user_options['linear_solver'] is not None:
+            phase.linear_solver = user_options['linear_solver']
+
+        return phase
+
+    def make_default_transcription(self):
+        """Return a transcription object to be used by default in build_phase."""
+        transcription = dm.Radau(num_segments=3, order=3, compressed=True)
+        transcription = dm.PicardShooting(num_segments=1, nodes_per_seg=10)
+
+        return transcription
+
+    def _extra_ode_init_kwargs(self):
+        """Return extra kwargs required for initializing the ODE."""
+        return {
+            'climbing': self.user_options['climbing'],
+            'pitch_control': self.user_options['pitch_control'],
+            'friction_key': Mission.Takeoff.ROLLING_FRICTION_COEFFICIENT,
+        }
+
+
+DetailedTakeoffPhaseBuilder._add_initial_guess_meta_data(
+    InitialGuessParameter(Dynamic.Vehicle.ANGLE_OF_ATTACK)
+)
+
+DetailedTakeoffPhaseBuilder._add_initial_guess_meta_data(
+    InitialGuessParameter(Dynamic.Vehicle.ANGLE_OF_ATTACK_RATE)
+)
+
+DetailedTakeoffPhaseBuilder._add_initial_guess_meta_data(
+    InitialGuessParameter(Dynamic.Mission.FLIGHT_PATH_ANGLE)
+)
 
 
 @_init_initial_guess_meta_data
@@ -126,7 +484,7 @@ class TakeoffBrakeReleaseToDecisionSpeed(PhaseBuilder):
         state/path constraint values and flags
 
         supported options:
-            - max_duration (1000.0, 's')
+            - time_duration_max (1000.0, 's')
             - time_duration_ref (10.0, 's')
             - distance_max (1000.0, 'ft')
             - max_velocity (100.0, 'ft/s')
@@ -167,7 +525,7 @@ class TakeoffBrakeReleaseToDecisionSpeed(PhaseBuilder):
 
     default_name = 'takeoff_brake_release'
     default_ode_class = TakeoffODE
-    default_options_class = TakeoffBrakeReleaseToDecisionSpeedOptions
+    default_options_class = DetailedTakeoffPhaseOptions
 
     def build_phase(self, aviary_options=None):
         """
@@ -191,12 +549,12 @@ class TakeoffBrakeReleaseToDecisionSpeed(PhaseBuilder):
 
         user_options: AviaryValues = self.user_options
 
-        max_duration, units = user_options['max_duration']
+        time_duration_max, units = user_options['time_duration_max']
         duration_ref = user_options.get_val('time_duration_ref', units)
 
         phase.set_time_options(
             fix_initial=True,
-            duration_bounds=(1, max_duration),
+            duration_bounds=(0.1, time_duration_max),
             duration_ref=duration_ref,
             units=units,
         )
@@ -214,7 +572,7 @@ class TakeoffBrakeReleaseToDecisionSpeed(PhaseBuilder):
             rate_source=Dynamic.Mission.DISTANCE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,
@@ -253,11 +611,253 @@ class TakeoffBrakeReleaseToDecisionSpeed(PhaseBuilder):
 
         phase.add_timeseries_output(Dynamic.Vehicle.DRAG, units='lbf')
 
+        # Define velocity to go based on definition of terminal speed, if applicable.
+        terminal_speed = user_options['terminal_condition']
+        v_to_go_calc = False
+        if terminal_speed == 'V1':
+            # Propagate until speed is the decision speed.
+            # In balanced field applications, dV1 will be
+            # set such that a rejected takeoff and a
+            # takeoff to a 35 ft altitude for obstacle clearance
+            # require the same range.
+            phase.add_calc_expr(
+                'v_to_go = velocity - (dV1 + v_stall)',
+                velocity={'units': 'kn'},
+                dv1={'units': 'kn'},
+                v_to_go={'units': 'kn'},
+            )
+            v_to_go_calc = True
+        elif terminal_speed == 'VR':
+            # Propagate until speed is the rotation speed.
+            phase.add_calc_expr(
+                'v_to_go = velocity - (dVR + dV1 + v_stall)',
+                velocity={'units': 'kn'},
+                dv1={'units': 'kn'},
+                dVR={'units': 'kn'},
+                v_to_go={'units': 'kn'},
+            )
+            v_to_go_calc = True
+        elif terminal_speed == 'VEF':
+            # Propagate until engine failure.
+            # Note we expect dVEF to be negative here.
+            # In balanced field applications, dVEF will be set
+            # such that it occurs {pilot_reaction_time} seconds
+            # before V1.
+            phase.add_calc_expr(
+                'v_to_go = velocity - (dVEF + dV1 + v_stall)',
+                velocity={'units': 'kn'},
+                dv1={'units': 'kn'},
+                dVEF={'units': 'kn'},
+                v_to_go={'units': 'kn'},
+            )
+            v_to_go_calc = True
+        elif isinstance(terminal_speed, (float, int)):
+            # Propagate until velocity is the desired literal value.
+            phase.add_boundary_balance(
+                param='t_duration', name='velocity', tgt_val=terminal_speed, loc='final'
+            )
+            phase.options['auto_order'] = True
+        elif terminal_speed is None:
+            # Propagate for t_duration
+            pass
+        else:
+            raise ValueError(
+                f'Unrecognized value for terminal_speed ({terminal_speed}).'
+                'Must be one of "VEF", "VR", "V1" or a literal numerical value.'
+            )
+
+        if v_to_go_calc:
+            phase.add_boundary_balance(param='t_duration', name='v_to_go', tgt_val=0.0, loc='final')
+            phase.options['auto_order'] = True
+
+        if user_options['nonlinear_solver'] is not None:
+            phase.nonlinear_solver = user_options['nonlinear_solver']
+
+        if user_options['linear_solver'] is not None:
+            phase.linear_solver = user_options['linear_solver']
+
         return phase
 
     def make_default_transcription(self):
         """Return a transcription object to be used by default in build_phase."""
         transcription = dm.Radau(num_segments=3, order=3, compressed=True)
+        transcription = dm.PicardShooting(num_segments=1, nodes_per_seg=10)
+
+        return transcription
+
+    def _extra_ode_init_kwargs(self):
+        """Return extra kwargs required for initializing the ODE."""
+        return {'climbing': False, 'friction_key': Mission.Takeoff.ROLLING_FRICTION_COEFFICIENT}
+
+
+TakeoffBrakeReleaseToDecisionSpeed._add_initial_guess_meta_data(
+    InitialGuessParameter(Dynamic.Vehicle.ANGLE_OF_ATTACK)
+)
+
+
+@_init_initial_guess_meta_data
+class TakeoffBrakeReleaseToEngineFailure(PhaseBuilder):
+    """
+    Define a phase builder for the first phase of takeoff, from brake release to decision
+    speed, the maximum speed at which takeoff can be safely brought to full stop using
+    zero thrust while braking.
+
+    Attributes
+    ----------
+    name : str ('takeoff_brake_release')
+        object label
+
+    user_options : AviaryValues (<empty>)
+        state/path constraint values and flags
+
+        supported options:
+            - time_duration_max (1000.0, 's')
+            - time_duration_ref (10.0, 's')
+            - distance_max (1000.0, 'ft')
+            - max_velocity (100.0, 'ft/s')
+
+    initial_guesses : AviaryValues (<empty>)
+        state/path beginning values to be set on the problem
+
+        supported options:
+            - time
+            - range
+            - velocity
+            - mass
+            - throttle
+            - angle_of_attack
+
+    ode_class : type (None)
+        advanced: the type of system defining the ODE
+
+    transcription : "Dymos transcription object" (None)
+        advanced: an object providing the transcription technique of the
+        optimal control problem
+
+    default_name : str
+        class attribute: derived type customization point; the default value
+        for name
+
+    default_ode_class : type
+        class attribute: derived type customization point; the default value
+        for ode_class used by build_phase
+
+    Methods
+    -------
+    build_phase
+    make_default_transcription
+    """
+
+    __slots__ = ()
+
+    default_name = 'takeoff_to_engine_failure'
+    default_ode_class = TakeoffODE
+    default_options_class = DetailedTakeoffPhaseOptions
+
+    def build_phase(self, aviary_options=None):
+        """
+        Return a new phase object for analysis using these constraints.
+
+        If ode_class is None, default_ode_class is used.
+
+        If transcription is None, the return value from calling
+        make_default_transcription is used.
+
+        Parameters
+        ----------
+        aviary_options : AviaryValues (empty)
+            collection of Aircraft/Mission specific options
+
+        Returns
+        -------
+        dymos.Phase
+        """
+        phase: dm.Phase = super().build_phase(aviary_options)
+
+        user_options: AviaryValues = self.user_options
+
+        time_duration_max, units = user_options['time_duration_max']
+        duration_ref = user_options.get_val('time_duration_ref', units)
+
+        phase.set_time_options(
+            fix_initial=True,
+            duration_bounds=(0.1, time_duration_max),
+            duration_ref=duration_ref,
+            units=units,
+        )
+
+        distance_max, units = user_options['distance_max']
+
+        phase.add_state(
+            Dynamic.Mission.DISTANCE,
+            fix_initial=True,
+            lower=0,
+            ref=distance_max,
+            defect_ref=distance_max,
+            units=units,
+            upper=distance_max,
+            rate_source=Dynamic.Mission.DISTANCE_RATE,
+        )
+
+        max_velocity, units = user_options['velocity_max']
+
+        phase.add_state(
+            Dynamic.Mission.VELOCITY,
+            fix_initial=True,
+            lower=0,
+            ref=max_velocity,
+            defect_ref=max_velocity,
+            units=units,
+            upper=max_velocity,
+            rate_source=Dynamic.Mission.VELOCITY_RATE,
+        )
+
+        phase.add_state(
+            Dynamic.Vehicle.MASS,
+            fix_initial=True,
+            fix_final=False,
+            lower=0.0,
+            upper=1e9,
+            ref=5e4,
+            units='kg',
+            rate_source=Dynamic.Vehicle.Propulsion.FUEL_MASS_FLOW_RATE_NEGATIVE_TOTAL,
+            targets=Dynamic.Vehicle.MASS,
+        )
+
+        # TODO: Energy phase places this under an if num_engines > 0.
+        # phase.add_control(
+        #     Dynamic.Vehicle.Propulsion.THROTTLE,
+        #     targets=Dynamic.Vehicle.Propulsion.THROTTLE,
+        #     units='unitless',
+        #     opt=False,
+        # )
+
+        # phase.add_parameter(Dynamic.Vehicle.Propulsion.THROTTLE,
+        #                     targets=Dynamic.Vehicle.Propulsion.THROTTLE,
+        #                     val=1.0, opt=False, units='unitless')
+        phase.add_parameter(Dynamic.Vehicle.ANGLE_OF_ATTACK, val=0.0, opt=False, units='deg')
+
+        phase.add_parameter('v_ef', val=100.0, opt=False, units='kn')
+        phase.add_calc_expr(
+            'v_to_go = v - v_ef', v={'units': 'kn'}, v_ef={'units': 'kn'}, v_to_go={'units': 'kn'}
+        )
+        phase.add_boundary_balance(param='t_duration', name='v_to_go', tgt_val=0.0, loc='final')
+
+        phase.add_timeseries_output(
+            Dynamic.Vehicle.Propulsion.THRUST_TOTAL,
+            output_name=Dynamic.Vehicle.Propulsion.THRUST_TOTAL,
+            units='lbf',
+        )
+
+        phase.add_timeseries_output(
+            Dynamic.Vehicle.DRAG, output_name=Dynamic.Vehicle.DRAG, units='lbf'
+        )
+
+        return phase
+
+    def make_default_transcription(self):
+        """Return a transcription object to be used by default in build_phase."""
+        transcription = dm.PicardShooting(num_segments=1, nodes_per_seg=11)
 
         return transcription
 
@@ -274,7 +874,7 @@ TakeoffBrakeReleaseToDecisionSpeed._add_initial_guess_meta_data(
 class TakeoffDecisionSpeedToRotateOptions(AviaryOptionsDictionary):
     def declare_options(self):
         self.declare(
-            name='max_duration',
+            name='time_duration_max',
             default=1000.0,
             units='s',
             desc='Upper bound on duration for this phase.',
@@ -296,7 +896,7 @@ class TakeoffDecisionSpeedToRotateOptions(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
 
@@ -315,7 +915,7 @@ class TakeoffDecisionSpeedToRotate(PhaseBuilder):
         state/path constraint values and flags
 
         supported options:
-            - max_duration (1000.0, 's')
+            - time_duration_max (1000.0, 's')
             - time_duration_ref (1.0, 's')
             - time_initial_ref (10.0, 's')
             - distance_max (1000.0, 'ft')
@@ -382,14 +982,14 @@ class TakeoffDecisionSpeedToRotate(PhaseBuilder):
 
         user_options: AviaryValues = self.user_options
 
-        max_duration, units = user_options['max_duration']
+        time_duration_max, units = user_options['time_duration_max']
         duration_ref = user_options.get_val('time_duration_ref', units)
         initial_ref = user_options.get_val('time_initial_ref', units)
 
         phase.set_time_options(
             fix_initial=False,
-            duration_bounds=(1, max_duration),
-            initial_bounds=(1, initial_ref),
+            duration_bounds=(0.1, time_duration_max),
+            initial_bounds=(0.1, initial_ref),
             duration_ref=duration_ref,
             initial_ref=initial_ref,
             units=units,
@@ -408,7 +1008,7 @@ class TakeoffDecisionSpeedToRotate(PhaseBuilder):
             rate_source=Dynamic.Mission.DISTANCE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,
@@ -473,7 +1073,7 @@ TakeoffDecisionSpeedToRotate._add_initial_guess_meta_data(
 class TakeoffDecisionSpeedBrakeDelayOptions(AviaryOptionsDictionary):
     def declare_options(self):
         self.declare(
-            name='max_duration',
+            name='time_duration_max',
             default=1000.0,
             units='s',
             desc='Upper bound on duration for this phase.',
@@ -495,7 +1095,7 @@ class TakeoffDecisionSpeedBrakeDelayOptions(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
 
@@ -514,7 +1114,7 @@ class TakeoffDecisionSpeedBrakeDelay(TakeoffDecisionSpeedToRotate):
         state/path constraint values and flags
 
         supported options:
-            - max_duration (1000.0, 's')
+            - time_duration_max (1000.0, 's')
             - time_duration_ref (1.0, 's')
             - time_initial_ref (10.0, 's')
             - distance_max (1000.0, 'ft')
@@ -590,7 +1190,7 @@ TakeoffDecisionSpeedBrakeDelay._add_initial_guess_meta_data(
 class TakeoffRotateToLiftoffOptions(AviaryOptionsDictionary):
     def declare_options(self):
         self.declare(
-            name='max_duration',
+            name='time_duration_max',
             default=5.0,
             units='s',
             desc='Upper bound on duration for this phase.',
@@ -612,7 +1212,7 @@ class TakeoffRotateToLiftoffOptions(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
         self.declare(
@@ -637,7 +1237,7 @@ class TakeoffRotateToLiftoff(PhaseBuilder):
         state/path constraint values and flags
 
         supported options:
-            - max_duration (5.0, 's')
+            - time_duration_max (5.0, 's')
             - time_duration_ref (1.0, 's')
             - time_initial_ref (10.0, 's')
             - distance_max (1000.0, 'ft')
@@ -705,14 +1305,14 @@ class TakeoffRotateToLiftoff(PhaseBuilder):
 
         user_options: AviaryValues = self.user_options
 
-        max_duration, units = user_options['max_duration']
+        time_duration_max, units = user_options['time_duration_max']
         duration_ref = user_options.get_val('time_duration_ref', units)
         initial_ref = user_options.get_val('time_initial_ref', units)
 
         phase.set_time_options(
             fix_initial=False,
-            duration_bounds=(1, max_duration),
-            initial_bounds=(1, initial_ref),
+            duration_bounds=(0.1, time_duration_max),
+            initial_bounds=(0.1, initial_ref),
             duration_ref=duration_ref,
             initial_ref=initial_ref,
             units=units,
@@ -731,7 +1331,7 @@ class TakeoffRotateToLiftoff(PhaseBuilder):
             rate_source=Dynamic.Mission.DISTANCE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,
@@ -804,7 +1404,7 @@ TakeoffRotateToLiftoff._add_initial_guess_meta_data(
 class TakeoffLiftoffToObstacleOptions(AviaryOptionsDictionary):
     def declare_options(self):
         self.declare(
-            name='max_duration',
+            name='time_duration_max',
             default=100.0,
             units='s',
             desc='Upper bound on duration for this phase.',
@@ -826,7 +1426,7 @@ class TakeoffLiftoffToObstacleOptions(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
         self.declare(
@@ -878,7 +1478,7 @@ class TakeoffLiftoffToObstacle(PhaseBuilder):
         state/path constraint values and flags
 
         supported options:
-            - max_duration (100.0, 's')
+            - time_duration_max (100.0, 's')
             - time_duration_ref (1.0, 's')
             - time_initial_ref (10.0, 's')
             - distance_max (1000.0, 'ft')
@@ -952,14 +1552,14 @@ class TakeoffLiftoffToObstacle(PhaseBuilder):
 
         user_options: AviaryValues = self.user_options
 
-        max_duration, units = user_options['max_duration']
+        time_duration_max, units = user_options['time_duration_max']
         duration_ref = user_options.get_val('time_duration_ref', units)
         initial_ref = user_options.get_val('time_initial_ref', units)
 
         phase.set_time_options(
             fix_initial=False,
-            duration_bounds=(1, max_duration),
-            initial_bounds=(1, initial_ref),
+            duration_bounds=(0.1, time_duration_max),
+            initial_bounds=(0.1, initial_ref),
             duration_ref=duration_ref,
             initial_ref=initial_ref,
             units=units,
@@ -991,7 +1591,7 @@ class TakeoffLiftoffToObstacle(PhaseBuilder):
             rate_source=Dynamic.Mission.ALTITUDE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,
@@ -1105,7 +1705,7 @@ TakeoffLiftoffToObstacle._add_initial_guess_meta_data(
 class TakeoffObstacleToMicP2Options(AviaryOptionsDictionary):
     def declare_options(self):
         self.declare(
-            name='max_duration',
+            name='time_duration_max',
             default=100.0,
             units='s',
             desc='Upper bound on duration for this phase.',
@@ -1127,7 +1727,7 @@ class TakeoffObstacleToMicP2Options(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
         self.declare(
@@ -1183,7 +1783,7 @@ class TakeoffObstacleToMicP2(PhaseBuilder):
         state/path constraint values and flags
 
         supported options:
-            - max_duration (100.0, 's')
+            - time_duration_max (100.0, 's')
             - time_duration_ref (1.0, 's')
             - time_initial_ref (10.0, 's')
             - distance_max (1000.0, 'ft')
@@ -1258,14 +1858,14 @@ class TakeoffObstacleToMicP2(PhaseBuilder):
 
         user_options: AviaryValues = self.user_options
 
-        max_duration, units = user_options['max_duration']
+        time_duration_max, units = user_options['time_duration_max']
         duration_ref = user_options.get_val('time_duration_ref', units)
         initial_ref = user_options.get_val('time_initial_ref', units)
 
         phase.set_time_options(
             fix_initial=False,
-            duration_bounds=(1, max_duration),
-            initial_bounds=(1, initial_ref),
+            duration_bounds=(0.1, time_duration_max),
+            initial_bounds=(0.1, initial_ref),
             duration_ref=duration_ref,
             initial_ref=initial_ref,
             units=units,
@@ -1296,7 +1896,7 @@ class TakeoffObstacleToMicP2(PhaseBuilder):
             rate_source=Dynamic.Mission.ALTITUDE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,
@@ -1403,7 +2003,7 @@ TakeoffObstacleToMicP2._add_initial_guess_meta_data(
 class TakeoffMicP2ToEngineCutbackOptions(AviaryOptionsDictionary):
     def declare_options(self):
         self.declare(
-            name='max_duration',
+            name='time_duration_max',
             default=100.0,
             units='s',
             desc='Upper bound on duration for this phase.',
@@ -1425,7 +2025,7 @@ class TakeoffMicP2ToEngineCutbackOptions(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
         self.declare(
@@ -1481,7 +2081,7 @@ class TakeoffMicP2ToEngineCutback(PhaseBuilder):
         state/path constraint values and flags
 
         supported options:
-            - max_duration (100.0, 's')
+            - time_duration_max (100.0, 's')
             - time_duration_ref (1.0, 's')
             - time_initial_ref (10.0, 's')
             - distance_max (1000.0, 'ft')
@@ -1556,14 +2156,14 @@ class TakeoffMicP2ToEngineCutback(PhaseBuilder):
 
         user_options: AviaryValues = self.user_options
 
-        max_duration, units = user_options['max_duration']
+        time_duration_max, units = user_options['time_duration_max']
         duration_ref = user_options.get_val('time_duration_ref', units)
         initial_ref = user_options.get_val('time_initial_ref', units)
 
         phase.set_time_options(
             fix_initial=False,
-            duration_bounds=(1, max_duration),
-            initial_bounds=(1, initial_ref),
+            duration_bounds=(0.1, time_duration_max),
+            initial_bounds=(0.1, initial_ref),
             duration_ref=duration_ref,
             initial_ref=initial_ref,
             units=units,
@@ -1594,7 +2194,7 @@ class TakeoffMicP2ToEngineCutback(PhaseBuilder):
             rate_source=Dynamic.Mission.ALTITUDE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,
@@ -1712,7 +2312,7 @@ class TakeoffEngineCutbackOptions(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
         self.declare(
@@ -1871,7 +2471,7 @@ class TakeoffEngineCutback(PhaseBuilder):
             rate_source=Dynamic.Mission.ALTITUDE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,
@@ -1963,7 +2563,7 @@ TakeoffEngineCutback._add_initial_guess_meta_data(
 class TakeoffEngineCutbackToMicP1Options(AviaryOptionsDictionary):
     def declare_options(self):
         self.declare(
-            name='max_duration',
+            name='time_duration_max',
             default=100.0,
             units='s',
             desc='Upper bound on duration for this phase.',
@@ -1985,7 +2585,7 @@ class TakeoffEngineCutbackToMicP1Options(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
         self.declare(
@@ -2041,7 +2641,7 @@ class TakeoffEngineCutbackToMicP1(PhaseBuilder):
         state/path constraint values and flags
 
         supported options:
-            - max_duration (100.0, 's')
+            - time_duration_max (100.0, 's')
             - time_duration_ref (1.0, 's')
             - time_initial_ref (10.0, 's')
             - distance_max (1000.0, 'ft')
@@ -2116,14 +2716,14 @@ class TakeoffEngineCutbackToMicP1(PhaseBuilder):
 
         user_options: AviaryValues = self.user_options
 
-        max_duration, units = user_options['max_duration']
+        time_duration_max, units = user_options['time_duration_max']
         duration_ref = user_options.get_val('time_duration_ref', units)
         initial_ref = user_options.get_val('time_initial_ref', units)
 
         phase.set_time_options(
             fix_initial=False,
-            duration_bounds=(1, max_duration),
-            initial_bounds=(1, initial_ref),
+            duration_bounds=(0.1, time_duration_max),
+            initial_bounds=(0.1, initial_ref),
             duration_ref=duration_ref,
             initial_ref=initial_ref,
             units=units,
@@ -2154,7 +2754,7 @@ class TakeoffEngineCutbackToMicP1(PhaseBuilder):
             rate_source=Dynamic.Mission.ALTITUDE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,
@@ -2257,7 +2857,7 @@ TakeoffEngineCutbackToMicP1._add_initial_guess_meta_data(
 class TakeoffMicP1ToClimbOptions(AviaryOptionsDictionary):
     def declare_options(self):
         self.declare(
-            name='max_duration',
+            name='time_duration_max',
             default=100.0,
             units='s',
             desc='Upper bound on duration for this phase.',
@@ -2279,7 +2879,7 @@ class TakeoffMicP1ToClimbOptions(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
         self.declare(
@@ -2335,7 +2935,7 @@ class TakeoffMicP1ToClimb(PhaseBuilder):
         state/path constraint values and flags
 
         supported options:
-            - max_duration (100.0, 's')
+            - time_duration_max (100.0, 's')
             - time_duration_ref (1.0, 's')
             - time_initial_ref (10.0, 's')
             - distance_max (1000.0, 'ft')
@@ -2410,14 +3010,14 @@ class TakeoffMicP1ToClimb(PhaseBuilder):
 
         user_options: AviaryValues = self.user_options
 
-        max_duration, units = user_options['max_duration']
+        time_duration_max, units = user_options['time_duration_max']
         duration_ref = user_options.get_val('time_duration_ref', units)
         initial_ref = user_options.get_val('time_initial_ref', units)
 
         phase.set_time_options(
             fix_initial=False,
-            duration_bounds=(1, max_duration),
-            initial_bounds=(1, initial_ref),
+            duration_bounds=(0.1, time_duration_max),
+            initial_bounds=(0.1, initial_ref),
             duration_ref=duration_ref,
             initial_ref=initial_ref,
             units=units,
@@ -2448,7 +3048,7 @@ class TakeoffMicP1ToClimb(PhaseBuilder):
             rate_source=Dynamic.Mission.ALTITUDE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,
@@ -2551,7 +3151,7 @@ TakeoffMicP1ToClimb._add_initial_guess_meta_data(
 class TakeoffBrakeToAbortOptions(AviaryOptionsDictionary):
     def declare_options(self):
         self.declare(
-            name='max_duration',
+            name='time_duration_max',
             default=100.0,
             units='s',
             desc='Upper bound on duration for this phase.',
@@ -2573,7 +3173,7 @@ class TakeoffBrakeToAbortOptions(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
 
@@ -2592,7 +3192,7 @@ class TakeoffBrakeToAbort(PhaseBuilder):
         state/path constraint values and flags
 
         supported options:
-            - max_duration (1000.0, 's')
+            - time_duration_max (1000.0, 's')
             - time_duration_ref (1.0, 's')
             - time_initial_ref (10.0, 's')
             - distance_max (1000.0, 'ft')
@@ -2659,14 +3259,14 @@ class TakeoffBrakeToAbort(PhaseBuilder):
 
         user_options: AviaryValues = self.user_options
 
-        max_duration, units = user_options['max_duration']
+        time_duration_max, units = user_options['time_duration_max']
         duration_ref = user_options.get_val('time_duration_ref', units)
         initial_ref = user_options.get_val('time_initial_ref', units)
 
         phase.set_time_options(
             fix_initial=False,
-            duration_bounds=(1, max_duration),
-            initial_bounds=(1, initial_ref),
+            duration_bounds=(0.1, time_duration_max),
+            initial_bounds=(0.1, initial_ref),
             duration_ref=duration_ref,
             initial_ref=initial_ref,
             units=units,
@@ -2685,7 +3285,7 @@ class TakeoffBrakeToAbort(PhaseBuilder):
             rate_source=Dynamic.Mission.DISTANCE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,

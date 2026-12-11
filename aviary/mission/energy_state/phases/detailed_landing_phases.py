@@ -52,7 +52,7 @@ from aviary.variable_info.variables import Dynamic, Mission
 class LandingApproachToMicP3Options(AviaryOptionsDictionary):
     def declare_options(self):
         self.declare(
-            name='max_duration',
+            name='time_duration_max',
             default=100.0,
             units='s',
             desc='Upper bound on duration for this phase.',
@@ -74,7 +74,7 @@ class LandingApproachToMicP3Options(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
         self.declare(
@@ -123,7 +123,7 @@ class LandingApproachToMicP3(PhaseBuilder):
         state/path constraint values and flags
 
         supported options:
-            - max_duration (100.0, 's')
+            - time_duration_max (100.0, 's')
             - time_duration_ref (1.0, 's')
             - time_initial_ref (10.0, 's')
             - distance_max (1000.0, 'ft')
@@ -196,12 +196,12 @@ class LandingApproachToMicP3(PhaseBuilder):
 
         user_options: AviaryValues = self.user_options
 
-        max_duration, units = user_options['max_duration']
+        time_duration_max, units = user_options['time_duration_max']
         duration_ref = user_options.get_val('time_duration_ref', units)
         initial_ref = user_options.get_val('time_initial_ref', units)
 
         phase.set_time_options(
-            duration_bounds=(1, max_duration),
+            duration_bounds=(1, time_duration_max),
             duration_ref=duration_ref,
             initial_ref=initial_ref,
             units=units,
@@ -232,7 +232,7 @@ class LandingApproachToMicP3(PhaseBuilder):
             rate_source=Dynamic.Mission.ALTITUDE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,
@@ -339,7 +339,7 @@ class LandingMicP3ToObstacle(LandingApproachToMicP3):
         state/path constraint values and flags
 
         supported options:
-            - max_duration (100.0, 's')
+            - time_duration_max (100.0, 's')
             - time_duration_ref (1.0, 's')
             - time_initial_ref (10.0, 's')
             - distance_max (1000.0, 'ft')
@@ -420,7 +420,7 @@ class LandingMicP3ToObstacle(LandingApproachToMicP3):
 class LandingObstacleToFlareOptions(AviaryOptionsDictionary):
     def declare_options(self):
         self.declare(
-            name='max_duration',
+            name='time_duration_max',
             default=100.0,
             units='s',
             desc='Upper bound on duration for this phase.',
@@ -431,7 +431,7 @@ class LandingObstacleToFlareOptions(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
         self.declare(
@@ -455,7 +455,7 @@ class LandingObstacleToFlare(PhaseBuilder):
         state/path constraint values and flags
 
         supported options:
-            - max_duration (100.0, 's')
+            - time_duration_max (100.0, 's')
             - distance_max (1000.0, 'ft')
             - max_velocity (100.0, 'ft/s')
             - altitude_ref (1.0, 'ft')
@@ -523,9 +523,13 @@ class LandingObstacleToFlare(PhaseBuilder):
 
         user_options: AviaryValues = self.user_options
 
-        max_duration, units = user_options['max_duration']
+        time_duration_max, units = user_options['time_duration_max']
 
-        phase.set_time_options(fix_initial=True, duration_bounds=(1, max_duration), units=units)
+        phase.set_time_options(
+            fix_initial=True,
+            duration_bounds=(1, time_duration_max),
+            units=units,
+        )
 
         distance_max, units = user_options['distance_max']
 
@@ -551,7 +555,7 @@ class LandingObstacleToFlare(PhaseBuilder):
             rate_source=Dynamic.Mission.ALTITUDE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,
@@ -635,7 +639,7 @@ LandingObstacleToFlare._add_initial_guess_meta_data(
 class LandingFlareToTouchdownOptions(AviaryOptionsDictionary):
     def declare_options(self):
         self.declare(
-            name='max_duration',
+            name='time_duration_max',
             default=100.0,
             units='s',
             desc='Upper bound on duration for this phase.',
@@ -657,7 +661,7 @@ class LandingFlareToTouchdownOptions(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
         self.declare(
@@ -702,7 +706,7 @@ class LandingFlareToTouchdown(PhaseBuilder):
         state/path constraint values and flags
 
         supported options:
-            - max_duration (100.0, 's')
+            - time_duration_max (100.0, 's')
             - time_duration_ref (1.0, 's')
             - time_initial_ref (10.0, 's')
             - distance_max (1000.0, 'ft')
@@ -775,13 +779,13 @@ class LandingFlareToTouchdown(PhaseBuilder):
 
         user_options: AviaryValues = self.user_options
 
-        max_duration, units = user_options['max_duration']
+        time_duration_max, units = user_options['time_duration_max']
         duration_ref = user_options.get_val('time_duration_ref', units)
         initial_ref = user_options.get_val('time_initial_ref', units)
 
         phase.set_time_options(
             fix_initial=False,
-            duration_bounds=(1, max_duration),
+            duration_bounds=(1, time_duration_max),
             duration_ref=duration_ref,
             initial_ref=initial_ref,
             units=units,
@@ -812,7 +816,7 @@ class LandingFlareToTouchdown(PhaseBuilder):
             rate_source=Dynamic.Mission.ALTITUDE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,
@@ -904,7 +908,7 @@ LandingFlareToTouchdown._add_initial_guess_meta_data(
 class LandingTouchdownToNoseDownOptions(AviaryOptionsDictionary):
     def declare_options(self):
         self.declare(
-            name='max_duration',
+            name='time_duration_max',
             default=5.0,
             units='s',
             desc='Upper bound on duration for this phase.',
@@ -926,7 +930,7 @@ class LandingTouchdownToNoseDownOptions(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
         self.declare(
@@ -955,7 +959,7 @@ class LandingTouchdownToNoseDown(PhaseBuilder):
         state/path constraint values and flags
 
         supported options:
-            - max_duration (5.0, 's')
+            - time_duration_max (5.0, 's')
             - time_duration_ref (1.0, 's')
             - time_initial_ref (10.0, 's')
             - distance_max (1000.0, 'ft')
@@ -1023,13 +1027,13 @@ class LandingTouchdownToNoseDown(PhaseBuilder):
 
         user_options: AviaryValues = self.user_options
 
-        max_duration, units = user_options['max_duration']
+        time_duration_max, units = user_options['time_duration_max']
         duration_ref = user_options.get_val('time_duration_ref', units)
         initial_ref = user_options.get_val('time_initial_ref', units)
 
         phase.set_time_options(
             fix_initial=False,
-            duration_bounds=(1, max_duration),
+            duration_bounds=(1, time_duration_max),
             duration_ref=duration_ref,
             initial_ref=initial_ref,
             units=units,
@@ -1047,7 +1051,7 @@ class LandingTouchdownToNoseDown(PhaseBuilder):
             rate_source=Dynamic.Mission.DISTANCE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,
@@ -1119,7 +1123,7 @@ LandingTouchdownToNoseDown._add_initial_guess_meta_data(
 class LandingNoseDownToStopOptions(AviaryOptionsDictionary):
     def declare_options(self):
         self.declare(
-            name='max_duration',
+            name='time_duration_max',
             default=1000.0,
             units='s',
             desc='Upper bound on duration for this phase.',
@@ -1141,7 +1145,7 @@ class LandingNoseDownToStopOptions(AviaryOptionsDictionary):
         )
 
         self.declare(
-            name='max_velocity', default=100.0, units='ft/s', desc='Upper bound for velocity.'
+            name='velocity_max', default=100.0, units='ft/s', desc='Upper bound for velocity.'
         )
 
 
@@ -1159,7 +1163,7 @@ class LandingNoseDownToStop(PhaseBuilder):
         state/path constraint values and flags
 
         supported options:
-            - max_duration
+            - time_duration_max
             - time_duration_ref
             - distance_max
             - max_velocity
@@ -1225,13 +1229,13 @@ class LandingNoseDownToStop(PhaseBuilder):
 
         user_options: AviaryValues = self.user_options
 
-        max_duration, units = user_options['max_duration']
+        time_duration_max, units = user_options['time_duration_max']
         duration_ref = user_options.get_val('time_duration_ref', units)
         initial_ref = user_options.get_val('time_initial_ref', units)
 
         phase.set_time_options(
             fix_initial=False,
-            duration_bounds=(1, max_duration),
+            duration_bounds=(1, time_duration_max),
             duration_ref=duration_ref,
             initial_ref=initial_ref,
             units=units,
@@ -1250,7 +1254,7 @@ class LandingNoseDownToStop(PhaseBuilder):
             rate_source=Dynamic.Mission.DISTANCE_RATE,
         )
 
-        max_velocity, units = user_options['max_velocity']
+        max_velocity, units = user_options['velocity_max']
 
         phase.add_state(
             Dynamic.Mission.VELOCITY,

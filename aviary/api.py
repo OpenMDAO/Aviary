@@ -74,7 +74,7 @@ from aviary.variable_info.functions import (
 )
 
 # Miscellaneous
-from aviary.subsystems.premission import CorePreMission
+from aviary.subsystems.core_premission import CorePreMission
 from aviary.subsystems.subsystem_builder import SubsystemBuilder
 from aviary.utils.process_input_decks import create_vehicle
 
@@ -89,14 +89,14 @@ from aviary.utils.preprocessors import (
 # ODEs
 # TODO: check and see if this works with both sides, or just GASP
 from aviary.mission.base_ode import BaseODE
-from aviary.mission.energy_state.ode.energy_state_ODE import EnergyStateODE
+from aviary.mission.energy_state.ode.energy_state_ode import EnergyStateODE
 from aviary.mission.energy_state.ode.landing_ode import LandingODE as DetailedLandingODE
 from aviary.mission.energy_state.ode.landing_ode import FlareODE as DetailedFlareODE
 from aviary.mission.energy_state.ode.takeoff_ode import TakeoffODE as DetailedTakeoffODE
-from aviary.mission.energy_state.phases.simplified_takeoff import (
+from aviary.mission.energy_state.ode.simplified_takeoff_ode import (
     TakeoffGroup as EnergyStateSimplifiedTakeoff,
 )
-from aviary.mission.energy_state.phases.simplified_landing import (
+from aviary.mission.energy_state.ode.simplified_landing_ode import (
     LandingGroup as EnergyStateSimplifiedLanding,
 )
 from aviary.mission.two_dof.ode.two_dof_ode import TwoDOFODE
@@ -114,12 +114,12 @@ from aviary.mission.phase_builder import PhaseBuilder
 from aviary.mission.energy_state.phases.energy_phase import (
     EnergyPhase as EnergyStatePhaseBuilder,
 )
-from aviary.mission.energy_state.phases.build_landing import (
+from aviary.mission.energy_state.phases.simplified_landing_phase import (
     Landing as EnergyStateLandingPhaseBuilder,
 )
 
 # note that this is only for simplified right now
-from aviary.mission.energy_state.phases.build_takeoff import (
+from aviary.mission.energy_state.phases.simplified_takeoff_phase import (
     Takeoff as EnergyStateTakeoffPhaseBuilder,
 )
 from aviary.mission.energy_state.phases.detailed_landing_phases import (
@@ -131,6 +131,7 @@ from aviary.mission.energy_state.phases.detailed_landing_phases import (
     LandingNoseDownToStop as DetailedLandingNoseDownToStopPhaseBuilder,
 )
 from aviary.mission.energy_state.phases.detailed_takeoff_phases import (
+    DetailedTakeoffPhaseBuilder,
     TakeoffBrakeReleaseToDecisionSpeed as DetailedTakeoffBrakeReleaseToDecisionSpeedPhaseBuilder,
     TakeoffDecisionSpeedToRotate as DetailedTakeoffDecisionSpeedToRotatePhaseBuilder,
     TakeoffDecisionSpeedBrakeDelay as DetailedTakeoffDecisionSpeedBrakeDelayPhaseBuilder,
@@ -160,6 +161,9 @@ from aviary.mission.energy_state.phases.detailed_landing_phases import (
 from aviary.mission.energy_state.phases.detailed_takeoff_phases import (
     TakeoffTrajectory as DetailedTakeoffTrajectoryBuilder,
 )
+
+from aviary.mission.energy_state.phases.balanced_field_phases import BalancedFieldPhaseBuilder
+from aviary.mission.balanced_field_traj_builder import BalancedFieldTrajectoryBuilder
 
 ##############
 # Subsystems #

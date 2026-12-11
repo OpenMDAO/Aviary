@@ -3,8 +3,8 @@ from copy import deepcopy
 import numpy as np
 import openmdao.api as om
 
-from aviary.mission.energy_state.phases.build_landing import Landing
-from aviary.mission.energy_state.phases.build_takeoff import Takeoff
+from aviary.mission.energy_state.phases.simplified_landing_phase import Landing
+from aviary.mission.energy_state.phases.simplified_takeoff_phase import Takeoff
 from aviary.mission.energy_state.phases.energy_phase import EnergyPhase
 from aviary.mission.phase_builder import PhaseBuilder
 from aviary.mission.problem_configurator import ProblemConfiguratorBase
@@ -359,6 +359,7 @@ class EnergyStateProblemConfigurator(ProblemConfiguratorBase):
             # Create an ExecComp to compute the difference in mach
             mach_diff_comp = om.ExecComp(
                 'mach_resid_for_connecting_takeoff = final_mach - initial_mach',
+                mach_resid_for_connecting_takeoff={'units': 'unitless'},
                 initial_mach={'units': 'unitless'},
                 final_mach={'units': 'unitless'},
             )

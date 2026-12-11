@@ -1,6 +1,6 @@
 import openmdao.api as om
 
-from aviary.mission.energy_state.phases.simplified_landing import LandingGroup
+from aviary.mission.energy_state.ode.simplified_landing_ode import LandingGroup
 
 
 class Landing:
@@ -25,7 +25,7 @@ class Landing:
                 ' not currently enabled.'
             )
         else:
-            # Simple landing group
+            # Simplified landing group
             landing = LandingGroup()
 
         return landing
