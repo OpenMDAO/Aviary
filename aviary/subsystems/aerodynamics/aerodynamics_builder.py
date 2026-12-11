@@ -523,9 +523,9 @@ class CoreAerodynamicsBuilder(AerodynamicsBuilder):
                     num_vertical_tails = aviary_inputs.get_val(Aircraft.VerticalTail.NUM_TAILS)
                 except KeyError:
                     num_vertical_tails = 1
-                    if verbosity >= Verbosity.BRIEF:
+                    if verbosity > Verbosity.BRIEF:
                         warnings.warn(
-                            'No inpuit value found for Aircraft.VerticalTail.NUM_TAILS. '
+                            'No input value found for Aircraft.VerticalTail.NUM_TAILS. '
                             'Assuming there is 1 vertical tail.'
                         )
 

@@ -3,10 +3,12 @@ import sys
 import numpy as np
 import openmdao.api as om
 
+from aviary.mission.utils import separate_reserve_phases
+from aviary.subsystems.propulsion.utils import engines_produce_nox
 from aviary.utils.aviary_values import AviaryValues
 from aviary.variable_info.enums import Verbosity
 from aviary.variable_info.functions import add_aviary_input, add_aviary_option, add_aviary_output
-from aviary.variable_info.variables import Aircraft, Settings
+from aviary.variable_info.variables import Aircraft, Mission, Settings
 
 
 class PropulsionStatic(om.Group):
@@ -110,6 +112,12 @@ class PropulsionStatic(om.Group):
                 promotes_inputs=['*'],
                 promotes_outputs=['*'],
             )
+        else:
+            if engines_produce_nox(engine_models, aviary_inputs=aviary_options):
+                # add NOx mission summation component
+                self.add_subsystem(
+                    'nox_summation', NOxSummation(mission_info=mission_info), promotes=['*']
+                )
 
     def configure(self):
         # Special configure step needed to handle multiple, unique engine models.
@@ -140,6 +148,7 @@ class PropulsionStatic(om.Group):
             engine = self._get_subsystem(engine_model.name)
 
             if engine is None:
+                # this engine did not provide a pre-mission subsystem
                 continue
 
             # pull out all inputs (in dict format) in component
@@ -248,3 +257,44 @@ class PropulsionSum(om.ExplicitComponent):
         thrust = inputs[Aircraft.Engine.SCALED_SLS_THRUST]
 
         outputs[Aircraft.Propulsion.TOTAL_SCALED_SLS_THRUST] = np.dot(thrust, num_engines)
+
+
+class NOxSummation(om.Group):
+    def initialize(self):
+        self.options.declare('mission_info', default={}, desc='phase info for each mission phase')
+
+    def setup(self):
+        mission_info = self.options['mission_info']
+        main_phases, reserve_phases = separate_reserve_phases(mission_info)
+
+        # NOx production in reserve phases
+        if reserve_phases:
+            ecomp = om.ExecComp(
+                'reserve_nox = nox_final - nox_initial',
+                nox_initial={'units': 'lbm', 'val': 0},
+                nox_final={'units': 'lbm', 'val': 0},
+                reserve_nox={'units': 'lbm', 'val': 0},
+            )
+
+            self.add_subsystem(
+                'reserve_mission_nox',
+                ecomp,
+                promotes=[('reserve_nox', Mission.RESERVE_NOX_MASS)],
+            )
+
+        nox_sum_comp = om.ExecComp(
+            'total_nox = mission_nox + reserve_nox',
+            total_nox={'units': 'lbm', 'val': 0.0},
+            mission_nox={'units': 'lbm', 'val': 0.0},
+            reserve_nox={'units': 'lbm', 'val': 0.0},
+        )
+
+        self.add_subsystem(
+            'total_nox',
+            nox_sum_comp,
+            promotes_inputs=[
+                ('mission_nox', Mission.NOX_MASS),
+                ('reserve_nox', Mission.RESERVE_NOX_MASS),
+            ],
+            promotes_outputs=[('total_nox', Mission.TOTAL_NOX_MASS)],
+        )
