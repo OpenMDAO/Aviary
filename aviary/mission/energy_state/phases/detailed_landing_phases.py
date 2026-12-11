@@ -525,7 +525,11 @@ class LandingObstacleToFlare(PhaseBuilder):
 
         time_duration_max, units = user_options['time_duration_max']
 
-        phase.set_time_options(fix_initial=True, duration_bounds=(1, time_duration_max), units=units)
+        phase.set_time_options(
+            fix_initial=True,
+            duration_bounds=(1, time_duration_max),
+            units=units,
+        )
 
         distance_max, units = user_options['distance_max']
 

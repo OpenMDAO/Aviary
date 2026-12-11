@@ -97,7 +97,7 @@ class BalancedFieldTrajectoryBuilder(ABC):
         self._phases = {}
 
     def build_trajectory(
-        self, *, aviary_options: AviaryValues, model: om.Group = None,
+        self, *, aviary_options: AviaryValues, model: om.Group = None
     ) -> dm.Trajectory:
         """
         Return a new trajectory for detailed takeoff analysis.
@@ -144,8 +144,6 @@ class BalancedFieldTrajectoryBuilder(ABC):
             tobl_nl_solver.linesearch = om.BoundsEnforceLS()
 
             user_options['nonlinear_solver'] = tobl_nl_solver
-            # Presently, a single Newton solver at the top seems to work best.
-            #user_options['nonlinear_solver'] = om.NonlinearRunOnce()
             user_options['linear_solver'] = om.DirectSolver()
             initial_guesses['mass'] = (gross_mass, gross_mass_units)
 
@@ -220,7 +218,7 @@ class BalancedFieldTrajectoryBuilder(ABC):
         # Add a newton solver to the balanced field trajectory.
         # This is the top-most solver.
         self._traj.nonlinear_solver = om.NewtonSolver(
-            solve_subsystems=True, maxiter=100, iprint=2, atol=1.0e-10, rtol=1.0e-10,
+            solve_subsystems=True, maxiter=100, iprint=2, atol=1.0e-10, rtol=1.0e-10
         )
         self._traj.nonlinear_solver.linesearch = om.BoundsEnforceLS(print_bound_enforce=True)
         self._traj.linear_solver = om.DirectSolver()

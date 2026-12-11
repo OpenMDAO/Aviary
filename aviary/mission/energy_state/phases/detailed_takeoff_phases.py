@@ -3357,11 +3357,9 @@ class TakeoffTrajectory:
 
         self.name = name
 
-        # self._brake_release_to_decision_speed = None
+        self._brake_release_to_decision_speed = None
         self._decision_speed_to_rotate = None
         self._rotate_to_liftoff = None
-        self._liftoff_to_climb_gradient = None
-        self._climb_gradient_to_obstacle = None
         self._liftoff_to_obstacle = None
         self._obstacle_to_mic_p2 = None
         self._mic_p2_to_engine_cutback = None
@@ -3413,24 +3411,6 @@ class TakeoffTrajectory:
         to achieve liftoff.
         """
         self._rotate_to_liftoff = phase_builder
-
-    def set_liftoff_to_climb_gradient(self, phase_builder: PhaseBuilder):
-        """
-        Assign the phase builder for the phase from liftoff until the required climb gradient is reached.
-
-        Args:
-            phase_builder (PhaseBuilder): _description_
-        """
-        self._liftoff_to_climb_gradient = phase_builder
-
-    def set_climb_gradient_to_obstacle(self, phase_builder: PhaseBuilder):
-        """
-        Assign the phase builder for the phase from achievement of climb gradient until obstacle clearance.
-
-        Args:
-            phase_builder (PhaseBuilder): _description_
-        """
-        self._climb_gradient_to_obstacle = phase_builder
 
     def set_liftoff_to_obstacle(self, phase_builder: PhaseBuilder):
         """
@@ -3614,118 +3594,75 @@ class TakeoffTrajectory:
 
         self._add_phase(self._rotate_to_liftoff, aviary_options)
 
-        self._add_phase(self._liftoff_to_climb_gradient, aviary_options)
+        self._add_phase(self._liftoff_to_obstacle, aviary_options)
 
-        self._add_phase(self._climb_gradient_to_obstacle, aviary_options)
+        obstacle_to_mic_p2 = self._obstacle_to_mic_p2
 
-        # obstacle_to_mic_p2 = self._obstacle_to_mic_p2
+        if obstacle_to_mic_p2 is not None:
+            self._add_phase(obstacle_to_mic_p2, aviary_options)
 
-        # if obstacle_to_mic_p2 is not None:
-        #     self._add_phase(obstacle_to_mic_p2, aviary_options)
+            self._add_phase(self._mic_p2_to_engine_cutback, aviary_options)
 
-        #     self._add_phase(self._mic_p2_to_engine_cutback, aviary_options)
+            self._add_phase(self._engine_cutback, aviary_options)
 
-        #     self._add_phase(self._engine_cutback, aviary_options)
+            self._add_phase(self._engine_cutback_to_mic_p1, aviary_options)
 
-        #     self._add_phase(self._engine_cutback_to_mic_p1, aviary_options)
+            self._add_phase(self._mic_p1_to_climb, aviary_options)
 
-        #     self._add_phase(self._mic_p1_to_climb, aviary_options)
+        decision_speed_to_brake = self._decision_speed_to_brake
 
-        # decision_speed_to_brake = self._decision_speed_to_brake
+        if decision_speed_to_brake is not None:
+            self._add_phase(decision_speed_to_brake, aviary_options)
 
-        # if decision_speed_to_brake is not None:
-        #     self._add_phase(decision_speed_to_brake, aviary_options)
-
-        #     self._add_phase(self._brake_to_abort, aviary_options)
-
+            self._add_phase(self._brake_to_abort, aviary_options)
     def _link_phases(self):
         traj: dm.Trajectory = self._traj
 
         brake_release_name = self._brake_release_to_decision_speed.name
         decision_speed_name = self._decision_speed_to_rotate.name
+
+        basic_vars = ['time', 'distance', 'velocity', 'mass']
+
+        traj.link_phases([brake_release_name, decision_speed_name], vars=basic_vars)
+
         rotate_name = self._rotate_to_liftoff.name
-        liftoff_name = self._liftoff_to_climb_gradient.name
-        climb_gradient_name = self._climb_gradient_to_obstacle.name
 
-        traj.link_phases(
-            [
-                brake_release_name,
-                decision_speed_name,
-                rotate_name,
-                liftoff_name,
-                climb_gradient_name
-            ],
-            vars=['time', 'distance', 'velocity', 'mass'],
-            connected=True,
-        )
+        ext_vars = basic_vars + ['angle_of_attack']
 
-        traj.link_phases(
-            [rotate_name, liftoff_name],
-            vars=['angle_of_attack',],
-            connected=True
-        )
+        traj.link_phases([decision_speed_name, rotate_name], vars=ext_vars)
 
-        traj.link_phases(
-            [liftoff_name, climb_gradient_name],
-            vars=['flight_path_angle', 'altitude'],
-            connected=True
-        )
+        liftoff_name = self._liftoff_to_obstacle.name
 
-        # ext_vars = basic_vars + ['angle_of_attack']
+        traj.link_phases([rotate_name, liftoff_name], vars=ext_vars)
 
-        # traj.link_phases([decision_speed_name, rotate_name], vars=ext_vars)
+        obstacle_to_mic_p2 = self._obstacle_to_mic_p2
 
-        # liftoff_name = self._liftoff_to_obstacle.name
+        if obstacle_to_mic_p2 is not None:
+            obstacle_to_mic_p2_name = obstacle_to_mic_p2.name
+            mic_p2_to_engine_cutback_name = self._mic_p2_to_engine_cutback.name
+            engine_cutback_name = self._engine_cutback.name
+            engine_cutback_to_mic_p1_name = self._engine_cutback_to_mic_p1.name
+            mic_p1_to_climb_name = self._mic_p1_to_climb.name
 
-        # traj.link_phases([rotate_name, liftoff_name], vars=ext_vars)
+            acoustics_vars = ext_vars + [Dynamic.Mission.FLIGHT_PATH_ANGLE, 'altitude']
 
-        # obstacle_to_mic_p2 = self._obstacle_to_mic_p2
+            traj.link_phases([liftoff_name, obstacle_to_mic_p2_name], vars=acoustics_vars)
 
-        # if obstacle_to_mic_p2 is not None:
-        #     obstacle_to_mic_p2_name = obstacle_to_mic_p2.name
-        #     mic_p2_to_engine_cutback_name = self._mic_p2_to_engine_cutback.name
-        #     engine_cutback_name = self._engine_cutback.name
-        #     engine_cutback_to_mic_p1_name = self._engine_cutback_to_mic_p1.name
-        #     mic_p1_to_climb_name = self._mic_p1_to_climb.name
+            traj.link_phases(
+                    [obstacle_to_mic_p2_name, mic_p2_to_engine_cutback_name], vars=acoustics_vars
+                )
 
-        #     acoustics_vars = ext_vars + [Dynamic.Mission.FLIGHT_PATH_ANGLE, 'altitude']
+            traj.link_phases(
+                    [mic_p2_to_engine_cutback_name, engine_cutback_name], vars=acoustics_vars
+                )
 
-        #     traj.link_phases([liftoff_name, obstacle_to_mic_p2_name], vars=acoustics_vars)
+            traj.link_phases(
+                    [engine_cutback_name, engine_cutback_to_mic_p1_name], vars=acoustics_vars
+                )
 
-        #     traj.link_phases(
-        #         [obstacle_to_mic_p2_name, mic_p2_to_engine_cutback_name], vars=acoustics_vars
-        #     )
-
-        #     traj.link_phases(
-        #         [mic_p2_to_engine_cutback_name, engine_cutback_name], vars=acoustics_vars
-        #     )
-
-        #     traj.link_phases(
-        #         [engine_cutback_name, engine_cutback_to_mic_p1_name], vars=acoustics_vars
-        #     )
-
-        #     traj.link_phases(
-        #         [engine_cutback_to_mic_p1_name, mic_p1_to_climb_name], vars=acoustics_vars
-        #     )
-
-        # decision_speed_to_brake = self._decision_speed_to_brake
-
-        # if decision_speed_to_brake is not None:
-        #     brake_name = decision_speed_to_brake.name
-        #     abort_name = self._brake_to_abort.name
-
-        #     traj.link_phases([brake_release_name, brake_name], vars=basic_vars)
-        #     traj.link_phases([brake_name, abort_name], vars=basic_vars)
-
-        #     traj.add_linkage_constraint(
-        #         phase_a=abort_name,
-        #         var_a='distance',
-        #         loc_a='final',
-        #         phase_b=liftoff_name,
-        #         var_b='distance',
-        #         loc_b='final',
-        #         ref=self._balanced_field_ref,
-        #     )
+            traj.link_phases(
+                    [engine_cutback_to_mic_p1_name, mic_p1_to_climb_name], vars=acoustics_vars
+                )
 
     def _add_phase(self, phase_builder: PhaseBuilder, aviary_options: AviaryValues):
         name = phase_builder.name

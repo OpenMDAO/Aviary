@@ -434,7 +434,6 @@ class BalancedFieldPhaseBuilder(PhaseBuilder):
             nodes_per_seg=10,
             ode_nonlinear_solver=om.NonlinearRunOnce(),
             ms_nonlinear_solver=om.NonlinearRunOnce(),
-            #ms_nonlinear_solver=om.NonlinearBlockGS(maxiter=5, use_aitken=True, iprint=0),
         )
         # This is the default dymos solver for ode and ms:
         # om.NonlinearBlockGS(maxiter=100, use_aitken=True, iprint=0)
@@ -460,9 +459,13 @@ BalancedFieldPhaseBuilder._add_initial_guess_meta_data(
     InitialGuessState('distance'), desc='initial guess for horizontal distance traveled'
 )
 
-BalancedFieldPhaseBuilder._add_initial_guess_meta_data(InitialGuessState('velocity'), desc='initial guess for speed')
+BalancedFieldPhaseBuilder._add_initial_guess_meta_data(
+    InitialGuessState('velocity'), desc='initial guess for speed'
+)
 
-BalancedFieldPhaseBuilder._add_initial_guess_meta_data(InitialGuessState('mass'), desc='initial guess for mass')
+BalancedFieldPhaseBuilder._add_initial_guess_meta_data(
+    InitialGuessState('mass'), desc='initial guess for mass'
+)
 BalancedFieldPhaseBuilder._add_initial_guess_meta_data(
     InitialGuessState(Dynamic.Mission.ALTITUDE), desc='initial guess for altitude'
 )
@@ -471,10 +474,16 @@ BalancedFieldPhaseBuilder._add_initial_guess_meta_data(
     InitialGuessControl('throttle'), desc='initial guess for throttle'
 )
 
-BalancedFieldPhaseBuilder._add_initial_guess_meta_data(InitialGuessParameter(Dynamic.Vehicle.ANGLE_OF_ATTACK))
+BalancedFieldPhaseBuilder._add_initial_guess_meta_data(
+    InitialGuessParameter(Dynamic.Vehicle.ANGLE_OF_ATTACK),
+)
 
-BalancedFieldPhaseBuilder._add_initial_guess_meta_data(InitialGuessParameter(Dynamic.Vehicle.ANGLE_OF_ATTACK_RATE))
+BalancedFieldPhaseBuilder._add_initial_guess_meta_data(
+    InitialGuessParameter(Dynamic.Vehicle.ANGLE_OF_ATTACK_RATE),
+)
 
-BalancedFieldPhaseBuilder._add_initial_guess_meta_data(InitialGuessParameter(Dynamic.Mission.FLIGHT_PATH_ANGLE))
+BalancedFieldPhaseBuilder._add_initial_guess_meta_data(
+    InitialGuessParameter(Dynamic.Mission.FLIGHT_PATH_ANGLE),
+)
 BalancedFieldPhaseBuilder._add_initial_guess_meta_data(InitialGuessParameter('dV1'))
 BalancedFieldPhaseBuilder._add_initial_guess_meta_data(InitialGuessParameter('dVEF'))

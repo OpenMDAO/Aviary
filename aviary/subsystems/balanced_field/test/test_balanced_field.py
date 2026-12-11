@@ -3,21 +3,21 @@ import numpy as np
 import unittest
 
 import openmdao.api as om
-from openmdao.utils.testing_utils import use_tempdirs
+from openmdao.utils.assert_utils import assert_near_equal
+from openmdao.utils.testing_utils import require_pyoptsparse, use_tempdirs
 
 from aviary.core.aviary_problem import AviaryProblem
-from aviary.models.aircraft.advanced_single_aisle.phase_info import phase_info
-from aviary.subsystems.balanced_field.balanced_field_builder import (
-    BalancedFieldBuilder
-)
+from aviary.subsystems.balanced_field.balanced_field_builder import BalancedFieldBuilder
 from aviary.variable_info.variables import Aircraft, Mission
 
 
-# @use_tempdirs
+@use_tempdirs
 class TestBalancedFieldBuilder(unittest.TestCase):
     """Test the balanced field subsystem builder in an Aviary problem."""
 
+    @require_pyoptsparse(optimizer='SNOPT')
     def test_balanced_field_trajectory_builder_aircraft1(self):
+        from aviary.models.aircraft.advanced_single_aisle.phase_info import phase_info
         local_phase_info = deepcopy(phase_info)
 
         prob = AviaryProblem()
@@ -31,7 +31,9 @@ class TestBalancedFieldBuilder(unittest.TestCase):
 
         # A few values that aren't in the csv file.
         prob.aviary_inputs.set_val(Mission.Takeoff.LIFT_OVER_DRAG, 17.35, units='unitless')
-        prob.aviary_inputs.set_val(Aircraft.Propulsion.TOTAL_SCALED_SLS_THRUST, 24555.5 * 2, units='lbf')
+        prob.aviary_inputs.set_val(
+            Aircraft.Propulsion.TOTAL_SCALED_SLS_THRUST, 24555.5 * 2, units='lbf',
+        )
 
         # initial guess for mass
         prob.aviary_inputs.set_val(Aircraft.Design.GROSS_MASS, 135000.0, units='lbm')
@@ -49,7 +51,12 @@ class TestBalancedFieldBuilder(unittest.TestCase):
 
         prob.run_aviary_problem()
 
+        distance = prob.model.get_val('balanced_field_length.distance_obstacle', units='ft')[0]
+        assert_near_equal(distance, 6555.69353381, 1e-4)
+
+    @require_pyoptsparse(optimizer='SNOPT')
     def test_balanced_field_trajectory_builder_aircraft2(self):
+        from aviary.models.missions.energy_state_default import phase_info
         local_phase_info = deepcopy(phase_info)
 
         prob = AviaryProblem()
@@ -60,13 +67,15 @@ class TestBalancedFieldBuilder(unittest.TestCase):
         )
 
         from aviary.validation_cases.validation_data.test_models.aircraft_FwFm_balanced_field_phase_info import (
-            phase_info as mission_info
+            phase_info as mission_info,
         )
 
         prob.load_external_subsystems(
-            [BalancedFieldBuilder(
-                phase_info=mission_info,
-            )]
+            [
+                BalancedFieldBuilder(
+                    phase_info=mission_info,
+                )
+            ]
         )
 
         # A few values that aren't in the csv file.
@@ -81,7 +90,6 @@ class TestBalancedFieldBuilder(unittest.TestCase):
         prob.aviary_inputs.set_val(Mission.Takeoff.SPOILER_LIFT_COEFFICIENT, -0.810000)
         prob.aviary_inputs.set_val(Mission.Takeoff.THRUST_INCIDENCE, 0.0, 'deg')
         prob.aviary_inputs.set_val(Mission.Takeoff.FUEL_MASS, 577.0, 'lbm')
-        prob.aviary_inputs.set_val(Aircraft.Design.GROSS_MASS, 160000, units='lbm')
         prob.aviary_inputs.set_val(Aircraft.Wing.HEIGHT, 8.6, 'ft')
 
         prob.check_and_preprocess_inputs()
@@ -97,9 +105,12 @@ class TestBalancedFieldBuilder(unittest.TestCase):
 
         prob.run_aviary_problem()
 
+        distance = prob.model.get_val('balanced_field_length.distance_obstacle', units='ft')[0]
+        assert_near_equal(distance, 4291.28693075, 1e-4)
+
 
 if __name__ == '__main__':
     # unittest.main()
 
     z = TestBalancedFieldBuilder()
-    z.test_balanced_field_trajectory_builder_aircraft2()
+    z.test_balanced_field_trajectory_builder_aircraft1()

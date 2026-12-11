@@ -14,8 +14,8 @@ from aviary.variable_info.variables import Dynamic, Mission
 # Sixth Phase: Liftoff to Climb Gradient
 # Seventh Phase: Climb Gradient to Obstacle
 phase_info = {
-    'takeoff_brake_release_to_engine_failure' : {
-        'user_options' : {
+    'takeoff_brake_release_to_engine_failure': {
+        'user_options': {
             'terminal_condition': TerminalCondition.VEF,
             'time_duration_ref': (100.0, 's'),
             'time_duration_max': (60.0, 's'),
@@ -32,8 +32,8 @@ phase_info = {
             'dVEF': (1.0, 'kn'),
         },
     },
-    'takeoff_engine_failure_to_v1' : {
-        'user_options' : {
+    'takeoff_engine_failure_to_v1': {
+        'user_options': {
             'terminal_condition': TerminalCondition.V1,
             'time_duration_ref': (100.0, 's'),
             'time_duration_max': (60.0, 's'),
@@ -49,8 +49,8 @@ phase_info = {
             'dV1': (3.0, 'kn'),
         },
     },
-    'takeoff_v1_to_roll_stop' : {
-        'user_options' : {
+    'takeoff_v1_to_roll_stop': {
+        'user_options': {
             'terminal_condition': TerminalCondition.STOP,
             'friction_key': Mission.Takeoff.BRAKING_FRICTION_COEFFICIENT,  # hierarchy name.
             'time_duration_ref': (100.0, 's'),
@@ -66,8 +66,8 @@ phase_info = {
             'angle_of_attack': (0.0, 'deg'),
         },
     },
-    'takeoff_v1_to_vr' : {
-        'user_options' : {
+    'takeoff_v1_to_vr': {
+        'user_options': {
             'terminal_condition': TerminalCondition.VR,
             'time_duration_ref': (100.0, 's'),
             'time_duration_max': (60.0, 's'),
@@ -82,8 +82,8 @@ phase_info = {
             'angle_of_attack': (0.0, 'deg'),
         },
     },
-    'takeoff_vr_to_liftoff' : {
-        'user_options' : {
+    'takeoff_vr_to_liftoff': {
+        'user_options': {
             'terminal_condition': TerminalCondition.LIFTOFF,
             'pitch_control': 'ALPHA_RATE_FIXED',
             'time_duration_ref': (100.0, 's'),
@@ -100,8 +100,8 @@ phase_info = {
             Dynamic.Vehicle.ANGLE_OF_ATTACK_RATE: (2.5, 'deg/s'),
         },
     },
-    'takeoff_liftoff_to_climb_gradient' : {
-        'user_options' : {
+    'takeoff_liftoff_to_climb_gradient': {
+        'user_options': {
             'terminal_condition': TerminalCondition.CLIMB_GRADIENT,
             'pitch_control': 'ALPHA_RATE_FIXED',
             'climbing': True,
@@ -121,8 +121,8 @@ phase_info = {
             Dynamic.Vehicle.ANGLE_OF_ATTACK_RATE: (2.0, 'deg/s'),
         },
     },
-    'takeoff_climb_gradient_to_obstacle' : {
-        'user_options' : {
+    'takeoff_climb_gradient_to_obstacle': {
+        'user_options': {
             'terminal_condition': TerminalCondition.OBSTACLE,
             'pitch_control': 'GAMMA_FIXED',
             'climbing': True,
