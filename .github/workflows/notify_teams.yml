@@ -20,14 +20,27 @@ jobs:
           path: actions
 
       - name: Get PR Data
+        env:
+          PR_ACTION: ${{ github.event.action }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_USER: ${{ github.event.pull_request.user.login }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_ASSIGNEES: ${{ join(github.event.pull_request.assignees.*.login, ',') }}
+          PR_REVIEWERS: ${{ join(github.event.pull_request.requested_reviewers.*.login, ',') }}
         run: |
-          echo "action=${{ github.event.action }}" >> $GITHUB_ENV
-          echo "number=${{ github.event.pull_request.number }}" >> $GITHUB_ENV
-          echo "user=${{ github.event.pull_request.user.login }}" >> $GITHUB_ENV
-          echo "title=${{ github.event.pull_request.title }}" >> $GITHUB_ENV
-          echo "url=${{ github.event.pull_request.html_url }}" >> $GITHUB_ENV
-          echo "assignees=${{ join(github.event.pull_request.assignees.*.login, ',') }}" >> $GITHUB_ENV
-          echo "reviewers=${{ join(github.event.pull_request.requested_reviewers.*.login, ',') }}" >> $GITHUB_ENV
+          {
+            echo "action=$PR_ACTION"
+            echo "number=$PR_NUMBER"
+            echo "user=$PR_USER"
+            # The PR title is written by whoever opened the pull request, so keep
+            # it out of the script and flatten newlines so it cannot add lines to
+            # $GITHUB_ENV.
+            echo "title=${PR_TITLE//$'\n'/ }"
+            echo "url=$PR_URL"
+            echo "assignees=$PR_ASSIGNEES"
+            echo "reviewers=$PR_REVIEWERS"
+          } >> "$GITHUB_ENV"
 
       - name: Send Email on Opened PR
         uses: ./actions/.github/actions/send_email
@@ -59,10 +72,16 @@ jobs:
           path: actions
 
       - name: Get Updated Assignees
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_ASSIGNEES: ${{ join(github.event.pull_request.assignees.*.login, ',') }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
-          echo "number=${{ github.event.pull_request.number }}" >> $GITHUB_ENV
-          echo "assignees=${{ join(github.event.pull_request.assignees.*.login, ',') }}" >> $GITHUB_ENV
-          echo "title=${{ github.event.pull_request.title }}" >> $GITHUB_ENV
+          {
+            echo "number=$PR_NUMBER"
+            echo "assignees=$PR_ASSIGNEES"
+            echo "title=${PR_TITLE//$'\n'/ }"
+          } >> "$GITHUB_ENV"
 
       - name: Send Email on Updated Assignees
         uses: ./actions/.github/actions/send_email
@@ -90,10 +109,16 @@ jobs:
           path: actions
 
       - name: Get Reviewers
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_REVIEWERS: ${{ join(github.event.pull_request.requested_reviewers.*.login, ',') }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
-          echo "number=${{ github.event.pull_request.number }}" >> $GITHUB_ENV
-          echo "reviewers=${{ join(github.event.pull_request.requested_reviewers.*.login, ',') }}" >> $GITHUB_ENV
-          echo "title=${{ github.event.pull_request.title }}" >> $GITHUB_ENV
+          {
+            echo "number=$PR_NUMBER"
+            echo "reviewers=$PR_REVIEWERS"
+            echo "title=${PR_TITLE//$'\n'/ }"
+          } >> "$GITHUB_ENV"
 
       - name: Send Email on Reviewer Requested
         uses: ./actions/.github/actions/send_email
@@ -121,9 +146,14 @@ jobs:
           path: actions
 
       - name: Get PR Data
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
-          echo "number=${{ github.event.pull_request.number }}" >> $GITHUB_ENV
-          echo "title=${{ github.event.pull_request.title }}" >> $GITHUB_ENV
+          {
+            echo "number=$PR_NUMBER"
+            echo "title=${PR_TITLE//$'\n'/ }"
+          } >> $GITHUB_ENV
 
       - name: Send Email on Closed PR
         uses: ./actions/.github/actions/send_email
@@ -138,5 +168,4 @@ jobs:
               "title": "${{ env.title }}",
               "action": "${{ env.action }}"
             }
-
 
