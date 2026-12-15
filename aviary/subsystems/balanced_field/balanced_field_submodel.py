@@ -4,6 +4,7 @@ Group containing a submodel component with detailed landing.
 
 import warnings
 
+import dymos as dm
 import openmdao.api as om
 
 import aviary.api as av
@@ -74,7 +75,8 @@ def create_prob(aviary_inputs, subsystems=None, mission_info=None):
 
 class AviarySubmodelComp(om.SubmodelComp):
     """
-    We need to subclass so that we can set the initial conditions.
+    We need to subclass so that we can set the initial conditions, and so that we can run the
+    subproblem using dymos to get plots.
     """
 
     def setup(self):
@@ -89,3 +91,33 @@ class AviarySubmodelComp(om.SubmodelComp):
         sub.dto_build.apply_initial_guesses(sub, 'traj')
 
         sub.final_setup()
+
+    def compute(self, inputs, outputs):
+        """
+        Perform the subproblem system computation at run time.
+
+        Parameters
+        ----------
+        inputs : Vector
+            Unscaled, dimensional input variables read via inputs[key].
+        outputs : Vector
+            Unscaled, dimensional output variables read via outputs[key].
+        """
+        p = self._subprob
+
+        p.model._outputs.set_val(inputs.asarray()[self._ins_idxs()], idxs=self._ins2sub_outs_idxs())
+
+        # This differs from the om SubmodelComp.
+        self.result = dm.run_problem(
+            p,
+            run_driver=True,
+            simulate=False,
+            make_plots=True,
+        )
+
+        self._outputs.set_val(0.0)
+        self._outputs.set_val(p.model._outputs.asarray()[self._sub_outs_idxs()],
+                              idxs=self._outs_idxs())
+
+        if self.comm.size > 1:
+            self._outputs.set_val(self.comm.allreduce(self._outputs.asarray(), op=MPI.SUM))
