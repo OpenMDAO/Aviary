@@ -74,7 +74,7 @@ from aviary.variable_info.functions import (
 )
 
 # Miscellaneous
-from aviary.subsystems.core_premission import CorePreMission
+from aviary.subsystems.premission import CorePreMission
 from aviary.subsystems.subsystem_builder import SubsystemBuilder
 from aviary.utils.process_input_decks import create_vehicle
 

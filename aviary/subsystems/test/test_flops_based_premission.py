@@ -7,7 +7,7 @@ from openmdao.utils.assert_utils import assert_near_equal
 from openmdao.utils.testing_utils import use_tempdirs
 from parameterized import parameterized
 
-from aviary.subsystems.core_premission import CorePreMission
+from aviary.subsystems.premission import CorePreMission
 from aviary.core.aviary_problem import AviaryProblem
 from aviary.models.missions.energy_state_default import phase_info
 from aviary.subsystems.propulsion.utils import build_engine_deck
