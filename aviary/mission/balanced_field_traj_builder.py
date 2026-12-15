@@ -41,9 +41,6 @@ class BalancedFieldTrajectoryBuilder(ABC):
     mission_info : dict (None)
         a mission_info nested dictionary containing default values for each phase
 
-    subsystem_options : dict (None)
-        dictionary of parameters to be passed to the subsystem builders
-
     default_name : str
         class attribute: derived type customization point; the default value
         for name
@@ -56,7 +53,6 @@ class BalancedFieldTrajectoryBuilder(ABC):
     __slots__ = (
         'name',
         'subsystems',
-        'subsystem_options',
         'mission_info',
         'meta_data',
         '_traj',
@@ -74,16 +70,11 @@ class BalancedFieldTrajectoryBuilder(ABC):
         self,
         subsystems=None,
         mission_info=None,
-        subsystem_options=None,
         meta_data=None,
     ):
         if subsystems is None:
             subsystems = []
         self.subsystems = subsystems
-
-        if subsystem_options is None:
-            subsystem_options = {}
-        self.subsystem_options = subsystem_options
 
         if mission_info is None:
             mission_info = phase_info
@@ -132,11 +123,13 @@ class BalancedFieldTrajectoryBuilder(ABC):
 
         gross_mass_units = 'lbm'
         gross_mass = aviary_options.get_val(Aircraft.Design.GROSS_MASS, gross_mass_units)
+        sub_params = {}
 
         # Add all phases using the given mission info.
         for name, phase_info in self.mission_info.items():
             user_options = phase_info['user_options']
             initial_guesses = phase_info['initial_guesses']
+            all_subsystem_options = phase_info['subsystem_options']
 
             tobl_nl_solver = om.NewtonSolver(
                 solve_subsystems=True, maxiter=50, iprint=2, atol=1.0e-10, rtol=1.0e-10
@@ -150,11 +143,29 @@ class BalancedFieldTrajectoryBuilder(ABC):
             phase = BalancedFieldPhaseBuilder(
                 name,
                 subsystems=self.subsystems,
-                subsystem_options=self.subsystem_options,
+                subsystem_options=all_subsystem_options,
                 user_options=user_options,
                 initial_guesses=AviaryValues(initial_guesses),
             )
             self._add_phase(phase, aviary_options)
+
+            sub_params[name] = phase.get_parameters()
+
+            for sub in self.subsystems:
+                if sub.name in all_subsystem_options:
+                    subsystem_options = all_subsystem_options[sub.name]
+                else:
+                    subsystem_options = {}
+
+                # Get all parameters and assemble them.
+                parameter_dict = sub.get_parameters(
+                    aviary_options,
+                    user_options=user_options,
+                    subsystem_options=subsystem_options,
+                )
+                # We can't guarantee a consistent order from user-provided dicts, so sort params.
+                for parameter in sorted(parameter_dict):
+                    sub_params[name][parameter] = parameter_dict[parameter]
 
         # Add a trajectory-level balance to satisfy inter-phase relationships
         bal_comp = self._traj.add_subsystem('balance_comp', om.BalanceComp())
@@ -258,34 +269,8 @@ class BalancedFieldTrajectoryBuilder(ABC):
 
         if model is not None:
             phase_names = list(self._phases.keys())
-
-            # This is a level 3 method that uses the default subsystems.
-            # We need to create parameters for just the inputs we have.
-            # They mostly come from the low-speed aero subsystem.
-
-            subsystem_options = {'method': 'low_speed'}
-
-            # TODO: Why is get_parameters different for different subsystems?
-            # Do without blindly indexing.
-            aero_builder = self.subsystems[0]
-
-            params = aero_builder.get_parameters(
-                aviary_options,
-                subsystem_options=subsystem_options,
-            )
-
-            # takeoff introduces this one.
-            params[Mission.Takeoff.LIFT_COEFFICIENT_MAX] = {
-                'shape': (1,),
-                'static_target': True,
-            }
-
-            ext_params = {}
-            for phase in self._phases.keys():
-                ext_params[phase] = params
-
             setup_trajectory_params(
-                model, self._traj, aviary_options, phase_names, external_parameters=ext_params
+                model, self._traj, aviary_options, phase_names, external_parameters=sub_params
             )
 
         return self._traj

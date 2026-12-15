@@ -50,43 +50,11 @@ def create_prob(aviary_inputs, subsystems=None, mission_info=None):
     """
     Return a problem containing a balanced field trajectory.
     """
-    # fmt: off
-    takeoff_subsystem_options = {
-        'low_speed_aero': {
-            'method': 'low_speed',
-            'ground_altitude': 0.0,  # units='m'
-            'angles_of_attack': [
-                0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0,
-            ],  # units='deg'
-            'lift_coefficients': [
-                0.5178, 0.6, 0.75, 0.85, 0.95, 1.05, 1.15, 1.25,
-                1.35, 1.5, 1.6, 1.7, 1.8, 1.85, 1.9, 1.95,
-            ],
-            'drag_coefficients': [
-                0.0674, 0.065, 0.065, 0.07, 0.072, 0.076, 0.084, 0.09,
-                0.10, 0.11, 0.12, 0.13, 0.15, 0.16, 0.18, 0.20,
-            ],
-            'lift_coefficient_factor': 1.0,
-            'drag_coefficient_factor': 1.0,
-        }
-    }
-    # fmt: off
-
     if subsystems is None:
         subsystems = []
 
-    # We need to add the core aero and propulsion subsystem from the parent aviary.
-    # Easiest to just recreate them.
-    # Note that the aviary_inputs is already in a pre-processed state.
-    aero_builder = CoreAerodynamicsBuilder(name='low_speed_aero', code_origin=LegacyCode.FLOPS)
-
-    engines = [build_engine_deck(aviary_inputs)]
-    prop_builder = CorePropulsionBuilder(engine_models=engines)
-    subsystems.extend([aero_builder, prop_builder])
-
     dto_build = BalancedFieldTrajectoryBuilder(
         subsystems=subsystems,
-        subsystem_options=takeoff_subsystem_options,
         mission_info=mission_info,
     )
 

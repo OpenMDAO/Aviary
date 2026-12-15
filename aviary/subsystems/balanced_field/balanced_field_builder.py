@@ -16,12 +16,12 @@ class BalancedFieldBuilder(SubsystemBuilder):
     needed to converge the trajectory.
     """
 
-    def __init__(self, name=None, meta_data=None, subsystems=None, phase_info=None):
+    def __init__(self, name=None, meta_data=None, phase_info=None):
         if name is None:
             name = 'balanced_field_length'
 
         super().__init__(name=name, meta_data=meta_data)
-        self.subsystems = subsystems
+        self.subsystems = []
         self.phase_info = phase_info
 
     def build_post_mission(
@@ -36,6 +36,9 @@ class BalancedFieldBuilder(SubsystemBuilder):
             subsystems=self.subsystems,
             mission_info=self.phase_info,
         )
+
+    def builds_trajectory(self, aviary_inputs):
+        return True
 
 
 if __name__ == '__main__':

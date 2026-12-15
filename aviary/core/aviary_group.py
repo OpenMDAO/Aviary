@@ -791,6 +791,16 @@ class AviaryGroup(om.Group):
 
         self.traj = traj
 
+        # Some subsystems also build their own trajectories, and need access to the same subsystems
+        # as the builders.
+        all_subsystems = set(all_subsystems)
+        traj_building_subsystems = set(
+            [sub for sub in all_subsystems if sub.builds_trajectory(self.aviary_inputs)]
+        )
+        common_subsystems = all_subsystems - traj_building_subsystems
+        for builder in traj_building_subsystems:
+            builder.subsystems = common_subsystems
+
         return traj
 
     def add_post_mission_systems(self, verbosity=None):

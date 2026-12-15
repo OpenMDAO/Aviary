@@ -28,34 +28,11 @@ class TestBalancedFieldPhases(unittest.TestCase):
         aviary_options = inputs.deepcopy()
 
         # This builder can be used for both takeoff and landing phases
-        aero_builder = CoreAerodynamicsBuilder(name='low_speed_aero', code_origin=LegacyCode.FLOPS)
-
-        # fmt: off
-        takeoff_subsystem_options = {
-            'low_speed_aero': {
-                'method': 'low_speed',
-                'ground_altitude': 0.0,  # units='m'
-                'angles_of_attack': [
-                    0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0,
-                ],  # units='deg'
-                'lift_coefficients': [
-                    0.5178, 0.6, 0.75, 0.85, 0.95, 1.05, 1.15, 1.25,
-                    1.35, 1.5, 1.6, 1.7, 1.8, 1.85, 1.9, 1.95,
-                ],
-                'drag_coefficients': [
-                    0.0674, 0.065, 0.065, 0.07, 0.072, 0.076, 0.084, 0.09,
-                    0.10, 0.11, 0.12, 0.13, 0.15, 0.16, 0.18, 0.20,
-                ],
-                'lift_coefficient_factor': 1.0,
-                'drag_coefficient_factor': 1.0,
-            }
-        }
-        # fmt: off
+        aero_builder = CoreAerodynamicsBuilder(code_origin=LegacyCode.FLOPS)
 
         # when using spoilers, add a few more options
         takeoff_spoiler_subsystem_options = {
             'low_speed_aero': {
-                **takeoff_subsystem_options['low_speed_aero'],
                 'use_spoilers': True,
                 'spoiler_drag_coefficient': inputs.get_val(Mission.Takeoff.SPOILER_DRAG_COEFFICIENT),
                 'spoiler_lift_coefficient': inputs.get_val(Mission.Takeoff.SPOILER_LIFT_COEFFICIENT),
@@ -70,7 +47,6 @@ class TestBalancedFieldPhases(unittest.TestCase):
 
         takeoff_trajectory_builder = BalancedFieldTrajectoryBuilder(
             subsystems=[aero_builder, prop_builder],
-            subsystem_options=takeoff_subsystem_options
         )
 
         test_problem = om.Problem()

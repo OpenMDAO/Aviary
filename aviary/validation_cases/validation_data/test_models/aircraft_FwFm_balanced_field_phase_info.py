@@ -1,6 +1,25 @@
 from aviary.variable_info.enums import TerminalCondition
 from aviary.variable_info.variables import Dynamic, Mission
 
+
+aero_options = {
+    'method': 'low_speed',
+    'ground_altitude': 0.0,  # units='m'
+    'angles_of_attack': [
+        0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0,
+    ],  # units='deg'
+    'lift_coefficients': [
+        0.5178, 0.6, 0.75, 0.85, 0.95, 1.05, 1.15, 1.25,
+        1.35, 1.5, 1.6, 1.7, 1.8, 1.85, 1.9, 1.95,
+    ],
+    'drag_coefficients': [
+        0.0674, 0.065, 0.065, 0.07, 0.072, 0.076, 0.084, 0.09,
+        0.10, 0.11, 0.12, 0.13, 0.15, 0.16, 0.18, 0.20,
+    ],
+    'lift_coefficient_factor': 1.0,
+    'drag_coefficient_factor': 1.0,
+}
+
 # This is a default "phase_info" for the balanced field problem. This Picard shooting method can
 # be sensitive to some of the initial conditions and boundary conditions, so this gives the
 # user a way to modify any of these. The general structure and phase names should not be changed
@@ -15,6 +34,7 @@ from aviary.variable_info.variables import Dynamic, Mission
 # Seventh Phase: Climb Gradient to Obstacle
 phase_info = {
     'takeoff_brake_release_to_engine_failure': {
+        'subsystem_options': {'aerodynamics': aero_options},
         'user_options': {
             'terminal_condition': TerminalCondition.VEF,
             'time_duration_ref': (100.0, 's'),
@@ -33,6 +53,7 @@ phase_info = {
         },
     },
     'takeoff_engine_failure_to_v1': {
+        'subsystem_options': {'aerodynamics': aero_options},
         'user_options': {
             'terminal_condition': TerminalCondition.V1,
             'time_duration_ref': (100.0, 's'),
@@ -50,6 +71,7 @@ phase_info = {
         },
     },
     'takeoff_v1_to_roll_stop': {
+        'subsystem_options': {'aerodynamics': aero_options},
         'user_options': {
             'terminal_condition': TerminalCondition.STOP,
             'friction_key': Mission.Takeoff.BRAKING_FRICTION_COEFFICIENT,  # hierarchy name.
@@ -67,6 +89,7 @@ phase_info = {
         },
     },
     'takeoff_v1_to_vr': {
+        'subsystem_options': {'aerodynamics': aero_options},
         'user_options': {
             'terminal_condition': TerminalCondition.VR,
             'time_duration_ref': (100.0, 's'),
@@ -83,6 +106,7 @@ phase_info = {
         },
     },
     'takeoff_vr_to_liftoff': {
+        'subsystem_options': {'aerodynamics': aero_options},
         'user_options': {
             'terminal_condition': TerminalCondition.LIFTOFF,
             'pitch_control': 'ALPHA_RATE_FIXED',
@@ -101,6 +125,7 @@ phase_info = {
         },
     },
     'takeoff_liftoff_to_climb_gradient': {
+        'subsystem_options': {'aerodynamics': aero_options},
         'user_options': {
             'terminal_condition': TerminalCondition.CLIMB_GRADIENT,
             'pitch_control': 'ALPHA_RATE_FIXED',
@@ -122,6 +147,7 @@ phase_info = {
         },
     },
     'takeoff_climb_gradient_to_obstacle': {
+        'subsystem_options': {'aerodynamics': aero_options},
         'user_options': {
             'terminal_condition': TerminalCondition.OBSTACLE,
             'pitch_control': 'GAMMA_FIXED',

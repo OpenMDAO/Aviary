@@ -441,6 +441,14 @@ class BalancedFieldPhaseBuilder(PhaseBuilder):
 
         return transcription
 
+    def get_parameters(self):
+        params = {}
+        params[Mission.Takeoff.LIFT_COEFFICIENT_MAX] = {
+            'shape': (1,),
+            'static_target': True,
+        }
+        return params
+
     def _extra_ode_init_kwargs(self):
         """Return extra kwargs required for initializing the ODE."""
         return {
