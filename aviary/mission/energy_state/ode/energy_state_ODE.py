@@ -137,7 +137,7 @@ class EnergyStateODE(_BaseODE):
                     subsys=om.BalanceComp(
                         name=Dynamic.Vehicle.Propulsion.THROTTLE,
                         units='unitless',
-                        val=np.ones((nn,)),
+                        val=np.ones((nn,)) * 0.3,
                         lhs_name='thrust_required',
                         rhs_name=Dynamic.Vehicle.Propulsion.THRUST_TOTAL,
                         eq_units='lbf',

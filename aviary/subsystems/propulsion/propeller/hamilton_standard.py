@@ -655,8 +655,8 @@ class HamiltonStandard(om.ExplicitComponent):
         BLL = np.zeros(7, dtype=cli.dtype)
         PXCLI = np.zeros(7, dtype=cli.dtype)
         XFFT = np.zeros(6, dtype=cli.dtype)
-        CTG = np.zeros(11, dtype=cli.dtype)
-        CTG1 = np.zeros(11, dtype=cli.dtype)
+        CTG = np.zeros(31, dtype=cli.dtype)
+        CTG1 = np.zeros(31, dtype=cli.dtype)
         TXCLI = np.zeros(6, dtype=cli.dtype)
         CTTT = np.zeros(4, dtype=cli.dtype)
         XXXFT = np.zeros(4, dtype=cli.dtype)
@@ -844,7 +844,7 @@ class HamiltonStandard(om.ExplicitComponent):
                 CTG[0] = 0.100
                 CTG[1] = 0.200
                 TFCLII, extrap_flag = _unint(advance_ratio_array, TF_CLI_arr, adv_ratio[i_node])
-                NCTG = 10
+                NCTG = 30
                 ifnd1 = 0
                 ifnd2 = 0
                 for il in range(NCTG):
@@ -901,10 +901,13 @@ class HamiltonStandard(om.ExplicitComponent):
                     ct = CTG[il]
                     CT_Eff = CTG[il] * AFCTE * TCLII
                     CTG1[il] = CT_Eff - CTTT[ibb]
-                    if abs(CTG1[il] / CTTT[ibb]) < 0.001:
+                    if abs(CTG1[il] / CTTT[ibb]) < 1.0e-10:  # tolerance tightened from 1e-3
                         ifnd1 = 1
                         break
                     if il > 0:
+                        if CTG1[il] == CTG1[il - 1]:
+                            ifnd1 = 1
+                            break
                         CTG[il + 1] = (
                             -CTG1[il - 1] * (CTG[il] - CTG[il - 1]) / (CTG1[il] - CTG1[il - 1])
                             + CTG[il - 1]
@@ -913,6 +916,8 @@ class HamiltonStandard(om.ExplicitComponent):
                             ifnd2 = 1
                             break
 
+                if ifnd1 == 0 and ifnd2 == 0 and abs(CTG1[il] / CTTT[ibb]) < 0.001:
+                    ifnd1 = 1  # PATCH: accept loosely converged iterate (original behavior)
                 if ifnd1 == 0 and ifnd2 == 0:
                     raise ValueError(
                         'Integrated design cl adjustment not working properly for ct '
