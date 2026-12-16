@@ -75,8 +75,6 @@ def local_get_option_defaults() -> AviaryValues:
     option_defaults.set_val(Aircraft.Engine.Propeller.NUM_BLADES, [0], units='unitless')
     option_defaults.set_val(Aircraft.Engine.RPM_DESIGN, [0], units='rpm')
     option_defaults.set_val(Aircraft.Engine.SCALE_MASS, [True], units='unitless')
-    option_defaults.set_val(Aircraft.Engine.SUBSONIC_FUEL_FLOW_SCALER, [1.0], units='unitless')
-    option_defaults.set_val(Aircraft.Engine.SUPERSONIC_FUEL_FLOW_SCALER, [1.0], units='unitless')
     option_defaults.set_val(Aircraft.Engine.TYPE, [GASPEngineType.TURBOJET], units='unitless')
     option_defaults.set_val(Aircraft.Fins.NUM_FINS, 0, units='unitless')
     option_defaults.set_val(Aircraft.Fuel.NUM_TANKS, 7, units='unitless')
