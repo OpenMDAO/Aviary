@@ -95,8 +95,11 @@ class TestBalancedFieldPhases(unittest.TestCase):
         test_problem.final_setup()
         dm.run_problem(test_problem, run_driver=False, make_plots=True)
 
-        distance = test_problem.get_val('traj.takeoff_climb_gradient_to_obstacle.timeseries.distance', units='ft')[0]
-        assert_near_equal(distance, 5498.25767039, 1e-3)
+        distance1 = test_problem.get_val('traj.takeoff_climb_gradient_to_obstacle.timeseries.distance', units='ft')[0]
+        assert_near_equal(distance1, 5498.25767039, 1e-3)
+
+        distance1 = test_problem.get_val('traj.takeoff_v1_to_roll_stop.timeseries.distance', units='ft')[0]
+        assert_near_equal(distance1, 3893.18691014, 1e-3)
 
 
 if __name__ == '__main__':

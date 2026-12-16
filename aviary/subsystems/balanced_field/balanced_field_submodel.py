@@ -9,11 +9,7 @@ import openmdao.api as om
 
 import aviary.api as av
 from aviary.mission.balanced_field_traj_builder import BalancedFieldTrajectoryBuilder
-from aviary.subsystems.aerodynamics.aerodynamics_builder import CoreAerodynamicsBuilder
-from aviary.subsystems.propulsion.propulsion_builder import CorePropulsionBuilder
-from aviary.subsystems.propulsion.utils import build_engine_deck
 from aviary.utils.functions import set_aviary_initial_values
-from aviary.variable_info.enums import LegacyCode
 from aviary.variable_info.functions import setup_model_options
 from aviary.variable_info.variables import Aircraft, Mission
 
@@ -40,7 +36,7 @@ def create_balance_field_subprob(aviary_inputs, subsystems=None, mission_info=No
             ),
         ],
         outputs=[
-            ('traj.takeoff_climb_gradient_to_obstacle.final_states:distance', 'distance_obstacle'),
+            ('traj.takeoff_climb_gradient_to_obstacle.final_states:distance', 'balanced_field_length'),
         ],
     )
 

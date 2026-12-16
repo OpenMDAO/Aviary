@@ -49,7 +49,7 @@ class TestBalancedFieldBuilder(unittest.TestCase):
 
         prob.run_aviary_problem()
 
-        distance = prob.model.get_val('balanced_field_length.distance_obstacle', units='ft')[0]
+        distance = prob.model.get_val('balanced_field_length.balanced_field_length', units='ft')[0]
         assert_near_equal(distance, 6555.69353381, 1e-4)
 
     @require_pyoptsparse(optimizer='SNOPT')
@@ -104,7 +104,7 @@ class TestBalancedFieldBuilder(unittest.TestCase):
 
         prob.run_aviary_problem()
 
-        distance = prob.model.get_val('balanced_field_length.distance_obstacle', units='ft')[0]
+        distance = prob.model.get_val('balanced_field_length.balanced_field_length', units='ft')[0]
         assert_near_equal(distance, 4291.28693075, 1e-4)
 
 
