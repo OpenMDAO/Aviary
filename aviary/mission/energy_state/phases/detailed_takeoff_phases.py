@@ -554,7 +554,7 @@ class TakeoffBrakeReleaseToDecisionSpeed(PhaseBuilder):
 
         phase.set_time_options(
             fix_initial=True,
-            duration_bounds=(0.1, time_duration_max),
+            duration_bounds=(1.0, time_duration_max),
             duration_ref=duration_ref,
             units=units,
         )
@@ -780,7 +780,7 @@ class TakeoffBrakeReleaseToEngineFailure(PhaseBuilder):
 
         phase.set_time_options(
             fix_initial=True,
-            duration_bounds=(0.1, time_duration_max),
+            duration_bounds=(1.0, time_duration_max),
             duration_ref=duration_ref,
             units=units,
         )
@@ -987,7 +987,7 @@ class TakeoffDecisionSpeedToRotate(PhaseBuilder):
 
         phase.set_time_options(
             fix_initial=False,
-            duration_bounds=(0.1, time_duration_max),
+            duration_bounds=(1.0, time_duration_max),
             initial_bounds=(0.1, initial_ref),
             duration_ref=duration_ref,
             initial_ref=initial_ref,
@@ -1310,7 +1310,7 @@ class TakeoffRotateToLiftoff(PhaseBuilder):
 
         phase.set_time_options(
             fix_initial=False,
-            duration_bounds=(0.1, time_duration_max),
+            duration_bounds=(1.0, time_duration_max),
             initial_bounds=(0.1, initial_ref),
             duration_ref=duration_ref,
             initial_ref=initial_ref,
@@ -1557,7 +1557,7 @@ class TakeoffLiftoffToObstacle(PhaseBuilder):
 
         phase.set_time_options(
             fix_initial=False,
-            duration_bounds=(0.1, time_duration_max),
+            duration_bounds=(1.0, time_duration_max),
             initial_bounds=(0.1, initial_ref),
             duration_ref=duration_ref,
             initial_ref=initial_ref,
@@ -1863,7 +1863,7 @@ class TakeoffObstacleToMicP2(PhaseBuilder):
 
         phase.set_time_options(
             fix_initial=False,
-            duration_bounds=(0.1, time_duration_max),
+            duration_bounds=(1.0, time_duration_max),
             initial_bounds=(0.1, initial_ref),
             duration_ref=duration_ref,
             initial_ref=initial_ref,
@@ -2161,7 +2161,7 @@ class TakeoffMicP2ToEngineCutback(PhaseBuilder):
 
         phase.set_time_options(
             fix_initial=False,
-            duration_bounds=(0.1, time_duration_max),
+            duration_bounds=(1.0, time_duration_max),
             initial_bounds=(0.1, initial_ref),
             duration_ref=duration_ref,
             initial_ref=initial_ref,
@@ -2721,7 +2721,7 @@ class TakeoffEngineCutbackToMicP1(PhaseBuilder):
 
         phase.set_time_options(
             fix_initial=False,
-            duration_bounds=(0.1, time_duration_max),
+            duration_bounds=(1.0, time_duration_max),
             initial_bounds=(0.1, initial_ref),
             duration_ref=duration_ref,
             initial_ref=initial_ref,
@@ -3015,7 +3015,7 @@ class TakeoffMicP1ToClimb(PhaseBuilder):
 
         phase.set_time_options(
             fix_initial=False,
-            duration_bounds=(0.1, time_duration_max),
+            duration_bounds=(1.0, time_duration_max),
             initial_bounds=(0.1, initial_ref),
             duration_ref=duration_ref,
             initial_ref=initial_ref,
@@ -3264,7 +3264,7 @@ class TakeoffBrakeToAbort(PhaseBuilder):
 
         phase.set_time_options(
             fix_initial=False,
-            duration_bounds=(0.1, time_duration_max),
+            duration_bounds=(1.0, time_duration_max),
             initial_bounds=(0.1, initial_ref),
             duration_ref=duration_ref,
             initial_ref=initial_ref,
