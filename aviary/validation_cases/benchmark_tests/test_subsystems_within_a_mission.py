@@ -203,7 +203,7 @@ class TestSubsystemsMission(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    # unittest.main()
+    unittest.main()
     test = TestSubsystemsMission()
     test.setUp()
-    test.test_subsystems_in_a_mission_2dof()
+    # test.test_subsystems_in_a_mission_2dof()
