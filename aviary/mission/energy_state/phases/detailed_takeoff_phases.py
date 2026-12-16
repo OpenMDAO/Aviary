@@ -681,7 +681,6 @@ class TakeoffBrakeReleaseToDecisionSpeed(PhaseBuilder):
     def make_default_transcription(self):
         """Return a transcription object to be used by default in build_phase."""
         transcription = dm.Radau(num_segments=3, order=3, compressed=True)
-        transcription = dm.PicardShooting(num_segments=1, nodes_per_seg=10)
 
         return transcription
 
@@ -857,7 +856,7 @@ class TakeoffBrakeReleaseToEngineFailure(PhaseBuilder):
 
     def make_default_transcription(self):
         """Return a transcription object to be used by default in build_phase."""
-        transcription = dm.PicardShooting(num_segments=1, nodes_per_seg=11)
+        transcription = dm.Radau(num_segments=3, order=3, compressed=True)
 
         return transcription
 
