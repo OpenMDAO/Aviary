@@ -1506,6 +1506,9 @@ def preprocess_fuel(
             Mission.RESERVE_FUEL_MASS_ADDITIONAL,
             Mission.TOTAL_FUEL_MASS,
             Mission.TOTAL_RESERVE_FUEL_MASS,
+            Mission.Takeoff.FUEL_MASS,
+            Mission.Taxi.FUEL_MASS_TAXI_IN,
+            Mission.Taxi.FUEL_MASS_TAXI_OUT,
         ]
 
         yield from additional_variables

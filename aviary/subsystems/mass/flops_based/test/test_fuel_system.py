@@ -14,8 +14,10 @@ from aviary.validation_cases.validation_tests import (
     flops_validation_test,
     get_flops_case_names,
     get_flops_inputs,
+    get_flops_options,
     print_case,
 )
+from aviary.variable_info.enums import FuelType
 from aviary.variable_info.variables import Aircraft
 
 
@@ -40,6 +42,9 @@ class AltFuelSystemTest(unittest.TestCase):
             promotes_outputs=['*'],
             promotes_inputs=['*'],
         )
+
+        prob.model_options['*'] = get_flops_options(case_name, preprocess=True)
+        prob.model_options['*'][Aircraft.Fuel.TYPE] = [FuelType.JET_A]
 
         prob.setup(check=False, force_alloc_complex=True)
 
@@ -79,6 +84,9 @@ class TransportFuelSystemTest(unittest.TestCase):
             promotes_outputs=['*'],
             promotes_inputs=['*'],
         )
+
+        prob.model_options['*'] = get_flops_options(case_name, preprocess=True)
+        prob.model_options['*'][Aircraft.Fuel.TYPE] = [FuelType.JET_A]
 
         prob.setup(check=False, force_alloc_complex=True)
 

@@ -630,22 +630,6 @@ class AviaryGroup(om.Group):
         if self.pre_mission_info['include_takeoff']:
             self.configurator.add_takeoff_systems(self)
 
-        # Calculate Mission.TOTAL_FUEL
-        pre_mission.add_subsystem(
-            'total_fuel_mass_comp',
-            om.ExecComp(
-                'total_fuel_mass = gross_mass - zero_fuel_mass',
-                total_fuel_mass={'units': 'lbm'},
-                gross_mass={'units': 'lbm'},
-                zero_fuel_mass={'units': 'lbm'},
-            ),
-            promotes_inputs=[
-                ('gross_mass', Mission.GROSS_MASS),
-                ('zero_fuel_mass', Mission.ZERO_FUEL_MASS),
-            ],
-            promotes_outputs=[('total_fuel_mass', Mission.TOTAL_FUEL_MASS)],
-        )
-
     def _add_premission_external_subsystem_masses(self):
         """
         This private method adds a mass component that captures external subsystem masses for use in
@@ -1564,7 +1548,10 @@ class AviaryGroup(om.Group):
             mass = phase.get_val('states:mass', units=units, get_remote=True)
             if initial_mass is None:
                 initial_mass = mass[0]
-            fuel_burn = initial_mass - mass
+            num_fuel_types = len(target_prob.aviary_inputs.get_val(Aircraft.Fuel.TYPE))
+            # assume fuel is evenly distributed amongst fuel types
+            # TODO this assumes fuel burn = mass delta which is often incorrect
+            fuel_burn = np.ones(num_fuel_types) * (initial_mass - mass) / num_fuel_types
             phase.set_state_val('cumulative_fuel_burn', fuel_burn, units=units)
 
     def _add_subsystem_guesses(self, phase_name, phase):

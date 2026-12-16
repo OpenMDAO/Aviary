@@ -6,6 +6,7 @@ from openmdao.utils.testing_utils import use_tempdirs
 
 from aviary.mission.energy_state.phases.build_takeoff import Takeoff
 from aviary.utils.aviary_values import AviaryValues
+from aviary.variable_info.enums import FuelType
 from aviary.variable_info.functions import setup_model_options
 from aviary.variable_info.variables import Aircraft, Mission
 
@@ -27,12 +28,15 @@ class TakeoffPhaseTest(unittest.TestCase):
         prob.model.set_input_defaults(
             Aircraft.Propulsion.TOTAL_SCALED_SLS_THRUST, 200000, units='lbf'
         )
-        prob.setup(force_alloc_complex=True)
-        prob.set_val(Mission.Takeoff.LIFT_OVER_DRAG, 2)
 
         options = AviaryValues()
         options.set_val(Mission.SEA_LEVEL_DENSITY, 0.0023769, units='slug/ft**3')
+        options.set_val(Aircraft.Fuel.TYPE, [FuelType.JET_A])
         setup_model_options(prob, options)
+
+        prob.setup(force_alloc_complex=True)
+        prob.set_val(Mission.Takeoff.LIFT_OVER_DRAG, 2)
+
         prob.run_model()
 
         partial_data = prob.check_partials(

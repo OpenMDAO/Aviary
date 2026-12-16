@@ -8461,8 +8461,9 @@ add_meta_data(
         'FLOPS': ['MISSIN.FTKOFL', 'TAKOFL'],
     },
     units='lbm',
-    desc='Fuel burned during takeoff for energy-state EOM. Not used in 2DOF EOM.',
+    desc='Fuel burned during takeoff for energy-state EOM, for each fuel type. Not used in 2DOF EOM.',
     default_value=0.0,
+    multivalue=True,
 )
 
 add_meta_data(
@@ -8630,6 +8631,7 @@ add_meta_data(
     desc='Fuel burned to taxi from the runway to the gate. Can be used with energy-stand and 2DOF EOM.',
     option=False,
     default_value=0.0,
+    multivalue=True,
 )
 
 add_meta_data(
@@ -8643,6 +8645,7 @@ add_meta_data(
     desc='Fuel burned to taxi from the gate to the runway. Only used in energy-state EOM. Not used in 2DOF EOM.',
     option=False,
     default_value=0.0,
+    multivalue=True,
 )
 
 add_meta_data(

@@ -11,7 +11,7 @@ from aviary.variable_info.variables import Mission
 
 
 @use_tempdirs
-class PropulsionPreMissionTest(unittest.TestCase):
+class PropulsionPostMissionTest(unittest.TestCase):
     def setUp(self):
         self.prob = om.Problem()
 

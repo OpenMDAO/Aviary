@@ -20,6 +20,7 @@ from aviary.validation_cases.validation_tests import (
 )
 from aviary.variable_info.functions import setup_model_options
 from aviary.variable_info.variables import Aircraft, Mission, Settings
+from aviary.variable_info.enums import FuelType
 
 
 @use_tempdirs
@@ -44,7 +45,13 @@ class TotalSummationTest(unittest.TestCase):
         inputs = get_flops_inputs(case_name, preprocess=True)
         num_engines = inputs.get_val(Aircraft.Engine.NUM_ENGINES)
         setup_model_options(
-            self.prob, AviaryValues({Aircraft.Engine.NUM_ENGINES: (num_engines, 'unitless')})
+            self.prob,
+            AviaryValues(
+                {
+                    Aircraft.Engine.NUM_ENGINES: (num_engines, 'unitless'),
+                    Aircraft.Fuel.TYPE: ([FuelType.JET_A], 'unitless'),
+                }
+            ),
         )
 
         prob.setup(check=False, force_alloc_complex=True)
@@ -101,7 +108,6 @@ class TotalSummationTest(unittest.TestCase):
             version=Version.TRANSPORT_and_BWB,
             atol=1e-10,
         )
-        om.n2(prob, show_browser=False)
 
     def test_IO(self):
         assert_match_varnames(self.prob.model)
@@ -130,7 +136,13 @@ class AltTotalSummationTest(unittest.TestCase):
         )
 
         setup_model_options(
-            self.prob, AviaryValues({Aircraft.Engine.NUM_ENGINES: ([2], 'unitless')})
+            self.prob,
+            AviaryValues(
+                {
+                    Aircraft.Engine.NUM_ENGINES: ([2], 'unitless'),
+                    Aircraft.Fuel.TYPE: ([FuelType.JET_A], 'unitless'),
+                }
+            ),
         )
 
         prob.setup(check=False, force_alloc_complex=True)

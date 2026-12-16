@@ -7,7 +7,7 @@ from openmdao.utils.assert_utils import assert_check_partials, assert_near_equal
 from openmdao.utils.testing_utils import use_tempdirs
 
 import aviary.api as av
-from aviary.subsystems.energy.fuel_premission import FuelPreMission
+from aviary.subsystems.energy.fuel_static import FuelStatic
 from aviary.subsystems.energy.fuel_tank_model import FuelTankModel
 from aviary.utils.preprocessors import preprocess_fuel
 from aviary.variable_info.enums import FuelType
@@ -53,19 +53,28 @@ class FuelPreMissionTest(unittest.TestCase):
         options.set_val(Settings.VERBOSITY, 0)
         preprocess_fuel(options, fuel_tank_models=[tank_model])
 
-        self.prob.model = FuelPreMission(aviary_options=options, fuel_tank_models=[tank_model])
+        self.prob.model = FuelStatic(
+            mode='premission', aviary_options=options, fuel_tank_models=[tank_model]
+        )
 
         setup_model_options(self.prob, options)
 
         self.prob.setup(force_alloc_complex=True)
-        # self.prob.set_val(Aircraft.Fuel.DENSITY, 6.8, units='lbm/ft**3')
+
+        for option in options:
+            try:
+                self.prob.model.set_val(option[0], option[1][0], option[1][1])
+            except KeyError:
+                # skip options, which can't use set_val
+                pass
+
         self.prob.set_val(Aircraft.Fuel.MAX_CAPACITY_VOLUME, 100.0, units='ft**3')
 
         self.prob.run_model()
 
         max_capacity_mass = self.prob.get_val(Aircraft.Fuel.MAX_CAPACITY_MASS, units='lbm')
 
-        expected_max_capacity_mass = 680.0
+        expected_max_capacity_mass = 5011.94908998
 
         assert_near_equal(max_capacity_mass, expected_max_capacity_mass, tolerance=1e-10)
 
@@ -85,20 +94,28 @@ class FuelPreMissionTest(unittest.TestCase):
         options.set_val(Settings.VERBOSITY, 0)
         preprocess_fuel(options, fuel_tank_models=tank_models)
 
-        self.prob.model = FuelPreMission(aviary_options=options, fuel_tank_models=tank_models)
+        self.prob.model = FuelStatic(
+            mode='premission', aviary_options=options, fuel_tank_models=tank_models
+        )
 
         setup_model_options(self.prob, options)
 
         self.prob.setup(force_alloc_complex=True)
 
-        # self.prob.set_val(Aircraft.Fuel.DENSITY, np.array([6.8, 3.0]), units='lbm/ft**3')
+        for option in options:
+            try:
+                self.prob.model.set_val(option[0], option[1][0], option[1][1])
+            except KeyError:
+                # skip options, which can't use set_val
+                pass
+
         self.prob.set_val(Aircraft.Fuel.MAX_CAPACITY_VOLUME, np.array([100.0, 50.0]), units='ft**3')
 
         self.prob.run_model()
 
         max_capacity_mass = self.prob.get_val(Aircraft.Fuel.MAX_CAPACITY_MASS, units='lbm')
 
-        expected_max_capacity_mass = np.array([680.0, 150.0])
+        expected_max_capacity_mass = np.array([5011.94908998, 1402.59769309])
 
         assert_near_equal(max_capacity_mass, expected_max_capacity_mass, tolerance=1e-10)
 
