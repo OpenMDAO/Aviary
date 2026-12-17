@@ -43,3 +43,6 @@ TSLS_DEGR = 518.67
 
 # fuel properties
 DENSITY_JET_A = (6.7, 'lbm/galUS')
+
+# NASA ISA sea-level speed of sound, knots
+SEA_LEVEL_SOS_KN = (661.7, 'kn')
