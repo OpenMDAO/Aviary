@@ -56,8 +56,6 @@ def local_get_option_defaults() -> AviaryValues:
     option_defaults.set_val(Aircraft.Engine.FLIGHT_IDLE_MAX_FRACTION, [1.0], units='unitless')
     option_defaults.set_val(Aircraft.Engine.FLIGHT_IDLE_MIN_FRACTION, [0.08], units='unitless')
     option_defaults.set_val(Aircraft.Engine.FLIGHT_IDLE_THRUST_FRACTION, [0.0], units='unitless')
-    option_defaults.set_val(Aircraft.Engine.FUEL_FLOW_SCALER_CONSTANT_TERM, [0.0], units='unitless')
-    option_defaults.set_val(Aircraft.Engine.FUEL_FLOW_SCALER_LINEAR_TERM, [0.0], units='unitless')
     option_defaults.set_val(Aircraft.Engine.GENERATE_FLIGHT_IDLE, [False], units='unitless')
     option_defaults.set_val(Aircraft.Engine.GEOPOTENTIAL_ALT, [False], units='unitless')
     option_defaults.set_val(Aircraft.Engine.GLOBAL_HYBRID_THROTTLE, [False], units='unitless')

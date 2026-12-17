@@ -2225,7 +2225,7 @@ add_meta_data(
     '1.0 to 1.01), the overall fuel flow multiplier is increased by 0.1, and similarly decreases '
     'by 0.1 for every percent the engine is scaled down.',
     default_value=0.0,
-    option=True,
+    option=False,
     multivalue=True,
 )
 
