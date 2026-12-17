@@ -47,7 +47,6 @@ def local_get_option_defaults() -> AviaryValues:
     option_defaults.set_val(Aircraft.Design.TYPE, AircraftTypes.TRANSPORT, units='unitless')
     option_defaults.set_val(Aircraft.Design.ULF_CALCULATED_FROM_MANEUVER, False, units='unitless')
     option_defaults.set_val(Aircraft.Design.USE_ALT_MASS, False, units='unitless')
-    option_defaults.set_val(Aircraft.Engine.CONSTANT_FUEL_MASS_CONSUMPTION, [0.0], units='lbm/h')
     option_defaults.set_val(
         Aircraft.Engine.DATA_FILE,
         ['/home0/xjiang/workspace/Aviary_XJ/om-Aviary/aviary/models/engines/turbofan_23k_1.csv'],
