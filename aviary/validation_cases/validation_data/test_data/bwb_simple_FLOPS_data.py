@@ -182,8 +182,6 @@ inputs.set_val(Aircraft.Engine.FLIGHT_IDLE_MAX_FRACTION, 1.0)  # FIDMAX
 inputs.set_val(Aircraft.Engine.FLIGHT_IDLE_MIN_FRACTION, 0.08)  # FIDMIN
 inputs.set_val(Aircraft.Engine.GEOPOTENTIAL_ALT, False)  # IGEO
 inputs.set_val(Aircraft.Engine.INTERPOLATION_METHOD, 'slinear')
-inputs.set_val(Aircraft.Engine.SUBSONIC_FUEL_FLOW_SCALER, [1.0], units='unitless')
-inputs.set_val(Aircraft.Engine.SUPERSONIC_FUEL_FLOW_SCALER, [1.0], units='unitless')
 
 # Vertical Tail
 # ---------------------------
