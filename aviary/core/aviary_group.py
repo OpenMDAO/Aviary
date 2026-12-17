@@ -1544,7 +1544,7 @@ class AviaryGroup(om.Group):
         Seed cumulative fuel burn guesses using 50% of each fuel type's tank capacity.
 
         Starts at 0 in the first phase (since cumulative fuel burn has fix_initial=True) and uses a
-        flat 50% tank capacity guess for all subsequent main and reserve phases.
+        flat 50% tank capacity guess for all subsequent phases.
         """
         if Aircraft.Fuel.MAX_CAPACITY_MASS not in self.aviary_inputs:
             return
@@ -1553,12 +1553,12 @@ class AviaryGroup(om.Group):
         max_capacity = np.atleast_1d(
             self.aviary_inputs.get_val(Aircraft.Fuel.MAX_CAPACITY_MASS, units='lbm')
         )
-        # Nothing useful to seed if every tank is empty or unset, so leave the guesses alone
+        # If every tank is empty or unset leave guesses alone
         if not np.any(max_capacity > 0.0):
             return
 
-        # Compute half of each tank's capacity; use 0 for any fuel type with no capacity
-        half_capacity = max_capacity * 0.5  # np.where(max_cap > 0.0, 0.5 * max_cap, 0.0)
+        # Compute half of each tank's capacity
+        half_capacity = max_capacity * 0.5
 
         # Collect the phases that actually track cumulative fuel burn
         phases = [
