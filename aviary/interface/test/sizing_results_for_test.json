@@ -1014,9 +1014,11 @@
     ],
     [
         "mission:takeoff:fuel_mass",
-        577.0,
+        [
+            577.0
+        ],
         "lbm",
-        "<class 'float'>"
+        "<class 'numpy.ndarray'>"
     ],
     [
         "mission:takeoff:lift_coefficient_max",
