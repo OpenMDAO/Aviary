@@ -18,9 +18,9 @@ from aviary.validation_cases.validation_tests import (
     get_flops_inputs,
     print_case,
 )
+from aviary.variable_info.enums import FuelType
 from aviary.variable_info.functions import setup_model_options
 from aviary.variable_info.variables import Aircraft, Mission, Settings
-from aviary.variable_info.enums import FuelType
 
 
 @use_tempdirs

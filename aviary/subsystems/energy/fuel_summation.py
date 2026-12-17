@@ -157,7 +157,11 @@ class FuelSummationGroup(om.Group):
                     'shape': (num_fuel_types,),
                     'val': reserve_fuel_margin,
                 },
-                mission_fuel={'units': 'lbm', 'val': 0},
+                mission_fuel={
+                    'units': 'lbm',
+                    'shape': (num_fuel_types,),
+                    'val': np.zeros(num_fuel_types),
+                },
             )
 
             self.add_subsystem(
@@ -206,22 +210,21 @@ class FuelSummationGroup(om.Group):
             promotes_outputs=[('reserve_fuel_mass', Mission.TOTAL_RESERVE_FUEL_MASS)],
         )
 
-        # Ensure that the usable fuel loaded onto the aircraft is greater or equal to the mission fuel + reserve fuel
-        # The aircraft will naturally try to minimize 'total_fuel_mass_constraint' so it's not carrying extra unnecessary fuel
+        # Compute total fuel required per fuel type and combined across all fuel types
         self.add_subsystem(
-            'total_fuel_mass_con',
+            'total_fuel_mass_comp',
             om.ExecComp(
-                'total_fuel_mass_constraint = total_fuel_mass - mission_fuel_burned - reserve_fuel_mass',
-                total_fuel_mass_constraint={
-                    'units': 'lbm',
-                    'shape': (num_fuel_types,),
-                    'val': np.zeros(num_fuel_types),
-                },
+                [
+                    'total_fuel_mass = mission_fuel_burned + reserve_fuel_mass',
+                    'total_fuel_mass_sum = sum(mission_fuel_burned + reserve_fuel_mass)',
+                ],
+                do_coloring=False,
                 total_fuel_mass={
                     'units': 'lbm',
                     'shape': (num_fuel_types,),
                     'val': np.zeros(num_fuel_types),
                 },
+                total_fuel_mass_sum={'units': 'lbm', 'val': 0.0},
                 mission_fuel_burned={
                     'units': 'lbm',
                     'shape': (num_fuel_types,),
@@ -234,9 +237,31 @@ class FuelSummationGroup(om.Group):
                 },
             ),
             promotes_inputs=[
-                ('total_fuel_mass', Mission.TOTAL_FUEL_MASS),
                 ('mission_fuel_burned', Mission.FUEL_MASS),
                 ('reserve_fuel_mass', Mission.TOTAL_RESERVE_FUEL_MASS),
+            ],
+            promotes_outputs=[
+                ('total_fuel_mass', Mission.TOTAL_FUEL_MASS),
+                'total_fuel_mass_sum',
+            ],
+        )
+
+        # Ensure aircraft gross mass equals zero-fuel mass plus combined mission and reserve fuel.
+        # The aircraft will naturally try to minimize 'total_fuel_mass_constraint' so it's not
+        # carrying extra unnecessary fuel.
+        self.add_subsystem(
+            'total_fuel_mass_con',
+            om.ExecComp(
+                'total_fuel_mass_constraint = gross_mass - zero_fuel_mass - total_fuel_mass_sum',
+                total_fuel_mass_constraint={'units': 'lbm', 'val': 0.0},
+                gross_mass={'units': 'lbm', 'val': 0.0},
+                zero_fuel_mass={'units': 'lbm', 'val': 0.0},
+                total_fuel_mass_sum={'units': 'lbm', 'val': 0.0},
+            ),
+            promotes_inputs=[
+                ('gross_mass', Mission.GROSS_MASS),
+                ('zero_fuel_mass', Mission.ZERO_FUEL_MASS),
+                'total_fuel_mass_sum',
             ],
             promotes_outputs=[('total_fuel_mass_constraint', Mission.Constraints.MASS_RESIDUAL)],
         )

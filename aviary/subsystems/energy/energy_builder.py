@@ -19,7 +19,6 @@ from aviary.subsystems.energy.fuel_static import FuelStatic
 from aviary.subsystems.energy.fuel_tank_model import FuelTankModel
 from aviary.subsystems.subsystem_builder import SubsystemBuilder
 from aviary.utils.aviary_values import AviaryValues
-from aviary.utils.utils import wrapped_convert_units
 from aviary.variable_info.variables import Aircraft, Dynamic
 
 
@@ -186,15 +185,34 @@ class CoreEnergyBuilder(EnergyBuilder):
         subsystem_options: dict | None = None,
     ) -> dict:
         num_fuel_types = len(self.fuel_types)
-        mass_ref = wrapped_convert_units(user_options['mass_ref'], 'kg')
-        if mass_ref is None:
-            mass_ref = 1.0e4
+
+        # Scale cumulative fuel burn per fuel type using fuel tank capacity when known,
+        # falling back to 1.0e4 kg for any fuel type whose capacity is unavailable or zero.
+        default_ref = 1.0e4
+        fuel_ref = np.full(num_fuel_types, default_ref, dtype=float)
+        if aviary_inputs is not None and Aircraft.Fuel.MAX_CAPACITY_MASS in aviary_inputs:
+            max_cap = np.atleast_1d(
+                np.asarray(
+                    aviary_inputs.get_val(Aircraft.Fuel.MAX_CAPACITY_MASS, units='kg'),
+                    dtype=float,
+                )
+            )
+            if max_cap.size == num_fuel_types:
+                fuel_ref = np.where(max_cap > 0.0, max_cap, fuel_ref)
+
+        if num_fuel_types == 0:
+            ref = default_ref
+        elif num_fuel_types == 1:
+            ref = float(fuel_ref[0])
+        else:
+            ref = fuel_ref
+
         state_dict = {
             Dynamic.Vehicle.CUMULATIVE_FUEL_BURNED: {
                 'fix_initial': True,
                 'fix_final': False,
                 'lower': 0.0,
-                'ref': mass_ref,
+                'ref': ref,
                 'units': 'kg',
                 'rate_source': Dynamic.Vehicle.Propulsion.FUEL_MASS_FLOW_RATE_TOTAL,
                 'shape': (num_fuel_types,),

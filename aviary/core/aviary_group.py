@@ -1537,22 +1537,49 @@ class AviaryGroup(om.Group):
                 self, phase_name, idx, phase, guesses, target_prob, parent_prefix
             )
 
-        # Propagate mass guesses into cumulative fuel burn.
-        initial_mass = None
-        for name in self.main_phases:
-            phase = traj._phases[name]
-            if not phase._is_local:
-                # Phase is on another proc.
+        self._set_cumulative_fuel_burn_guesses(traj)
+
+    def _set_cumulative_fuel_burn_guesses(self, traj):
+        """
+        Seed cumulative fuel burn guesses using 50% of each fuel type's tank capacity.
+
+        Starts at 0 in the first phase (since cumulative fuel burn has fix_initial=True) and uses a
+        flat 50% tank capacity guess for all subsequent main and reserve phases.
+        """
+        if Aircraft.Fuel.MAX_CAPACITY_MASS not in self.aviary_inputs:
+            return
+
+        # Read the max fuel capacity per fuel type (one entry each), as a 1-D array even if scalar
+        max_capacity = np.atleast_1d(
+            self.aviary_inputs.get_val(Aircraft.Fuel.MAX_CAPACITY_MASS, units='lbm')
+        )
+        # Nothing useful to seed if every tank is empty or unset, so leave the guesses alone
+        if not np.any(max_capacity > 0.0):
+            return
+
+        # Compute half of each tank's capacity; use 0 for any fuel type with no capacity
+        half_capacity = max_capacity * 0.5  # np.where(max_cap > 0.0, 0.5 * max_cap, 0.0)
+
+        # Collect the phases that actually track cumulative fuel burn
+        phases = [
+            name
+            for name in traj._phases
+            if Dynamic.Vehicle.CUMULATIVE_FUEL_BURNED in traj._phases[name].state_options
+        ]
+        for idx, name in enumerate(phases):
+            # Respect any user-supplied guess for this phase instead of overwriting it
+            if Dynamic.Vehicle.CUMULATIVE_FUEL_BURNED in self.mission_info.get(name, {}).get(
+                'initial_guesses', {}
+            ):
                 continue
-            units = phase.state_options['mass']['units']
-            mass = phase.get_val('states:mass', units=units, get_remote=True)
-            if initial_mass is None:
-                initial_mass = mass[0]
-            num_fuel_types = len(target_prob.aviary_inputs.get_val(Aircraft.Fuel.TYPE))
-            # assume fuel is evenly distributed amongst fuel types
-            # TODO this assumes fuel burn = mass delta which is often incorrect
-            fuel_burn = np.ones(num_fuel_types) * (initial_mass - mass) / num_fuel_types
-            phase.set_state_val('cumulative_fuel_burn', fuel_burn, units=units)
+            phase = traj._phases[name]
+
+            # The first phase starts at zero burned, since its initial value is fixed at 0;
+            # later phases start from the guessed fuel level, so the state is continuous-ish
+            v0 = np.zeros_like(half_capacity) if idx == 0 else half_capacity
+            phase.set_state_val(
+                Dynamic.Vehicle.CUMULATIVE_FUEL_BURNED, np.vstack([v0, half_capacity]), units='lbm'
+            )
 
     def _add_subsystem_guesses(self, phase_name, phase):
         """
