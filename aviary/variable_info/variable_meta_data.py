@@ -2104,7 +2104,7 @@ add_meta_data(
         'GASP': None,
         'FLOPS': 'MISSIN.FLEAK',
     },
-    option=True,
+    option=False,
     units='lbm/h',
     desc='Additional constant fuel flow. This value is not scaled with the engine',
     default_value=0.0,
