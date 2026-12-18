@@ -1,0 +1,104 @@
+# Small turboprop aircraft with flexible operation
+# Passenger variant (19-pax)
+
+############
+# SETTINGS #
+############
+settings:aerodynamics_method, FLOPS
+settings:equations_of_motion, ENERGY_STATE
+settings:mass_method, FLOPS
+settings:problem_type, SIZING
+
+############
+# AIRCRAFT #
+############
+aircraft:air_conditioning:mass_scaler, 1
+aircraft:anti_icing:mass_scaler, 1
+aircraft:apu:mass_scaler, 1
+aircraft:avionics:mass_scaler, 1
+aircraft:battery:mass, 87.7, lbm
+
+aircraft:crew_and_payload:num_economy_class, 19
+aircraft:crew_and_payload:design:num_economy_class, 19
+aircraft:crew_and_payload:num_flight_crew, 2
+aircraft:crew_and_payload:num_flight_attendants, 0,
+aircraft:crew_and_payload:baggage_mass_per_passenger, 25, lbm
+aircraft:crew_and_payload:mass_per_passenger, 175, lbm # 200 lbm total/passenger is lighter than typical due to regional missions
+aircraft:crew_and_payload:misc_cargo, 1200 # fills out payload to hit 5,000 lbm max capacity
+aircraft:crew_and_payload:passenger_service_mass_scaler, 0 # not expecting any service
+aircraft:crew_and_payload:wing_cargo, 0
+aircraft:crew_and_payload:cargo_container_mass_scaler, 0 # no cargo containers in passenger config
+
+aircraft:design:base_area, 0
+aircraft:design:cruise_mach, 0.31 # ish
+aircraft:design:empty_mass_margin_scaler, -0.026143
+aircraft:design:gross_mass, 19000, lbm
+aircraft:design:max_mach, 0.4
+aircraft:design:range, 400, nmi
+aircraft:design:subsonic_drag_coeff_factor, 1.25991
+
+aircraft:engine:additional_mass, 180.5, lbm # propeller mass for 1 set
+aircraft:engine:data_file, models/engines/turboshaft_1120hp.csv
+aircraft:engine:num_engines, 2
+aircraft:engine:reference_mass, 517, lbm
+aircraft:engine:reference_sls_thrust, 4034.91
+aircraft:engine:scaled_sls_thrust, 4034.91 
+aircraft:engine:scale_factor, 1
+aircraft:engine:thrust_reversers_mass_scaler, 0
+aircraft:engine:wing_locations, 0.2778
+aircraft:engine:rpm_design, 39000, rpm
+aircraft:engine:fixed_rpm, 39000, rpm
+
+aircraft:engine:gearbox:gear_ratio, 22.941176
+aircraft:engine:gearbox:efficiency, 1.0
+aircraft:engine:gearbox:shaft_power_design, 1110, hp
+aircraft:engine:gearbox:specific_torque, 100, N*m/kg # guess
+
+aircraft:engine:propeller:activity_factor, 167 # guess
+aircraft:engine:propeller:diameter, 110, inch
+aircraft:engine:propeller:integrated_lift_coefficient, 0.5 # guess
+aircraft:engine:propeller:tip_speed_max, 720, ft/s # guess
+aircraft:engine:propeller:num_blades, 4
+
+aircraft:fuel:auxiliary_fuel_mass_capacity, 0 # all fuel in the wings
+aircraft:fuel:fuselage_fuel_mass_capacity, 0 # all fuel in the wings
+aircraft:fuel:wing_fuel_fraction, 0.428870
+
+aircraft:fuselage:length, 48.7, ft
+aircraft:fuselage:max_height, 7.25, ft
+aircraft:fuselage:max_width, 7.25, ft
+
+aircraft:horizontal_tail:area, 91.7, ft**2
+aircraft:horizontal_tail:aspect_ratio, 6.28
+aircraft:horizontal_tail:taper_ratio, 0.6
+aircraft:horizontal_tail:thickness_to_chord, 0.1
+aircraft:horizontal_tail:vertical_tail_mount_location, 1 # T-tail
+
+aircraft:hydraulics:system_pressure, 3000, psi # guess
+
+aircraft:landing_gear:main_gear_mass_scaler, 1
+aircraft:landing_gear:nose_gear_mass_scaler, 1
+
+aircraft:nacelle:reference_avg_diameter, 3, ft
+aircraft:nacelle:reference_avg_length, 12.8, ft
+
+aircraft:paint:mass_per_unit_area, 0.02, lbm/ft**2
+
+aircraft:vertical_tail:area, 125, ft**2
+aircraft:vertical_tail:aspect_ratio, 1.68
+aircraft:vertical_tail:taper_ratio, 0.42
+aircraft:vertical_tail:thickness_to_chord, 0.12
+
+aircraft:wing:area, 441, ft**2
+aircraft:wing:composite_fraction, 0
+aircraft:wing:control_surface_area_ratio, 0.3
+aircraft:wing:dihedral, 0
+aircraft:wing:detailed_wing, False
+aircraft:wing:glove_and_bat, 0
+aircraft:wing:max_camber_at_70_semispan, 0.015
+aircraft:wing:span, 72.25, ft
+aircraft:wing:strut_bracing_factor, 1 # Bracing strut (note that this model doesn't currently have an aero or mass penalty for the strut)
+aircraft:wing:sweep, 0, deg
+aircraft:wing:taper_ratio, 0.5
+aircraft:wing:thickness_to_chord, 0.17
+aircraft:wing:ultimate_load_factor, 3.75
