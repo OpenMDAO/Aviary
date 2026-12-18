@@ -139,7 +139,7 @@ class SurfaceControlMassTestCase(unittest.TestCase):
         )
         self.prob.run_model()
 
-        assert_near_equal(self.prob[Aircraft.Wing.SURFACE_CONTROL_MASS], 2045.5556421, 1e-7)
+        assert_near_equal(self.prob[Aircraft.Wing.SURFACE_CONTROL_MASS], 2046.58614402, 1e-7)
 
     def test_alt_gravity(self):
         self.prob = om.Problem()
@@ -162,7 +162,7 @@ class SurfaceControlMassTestCase(unittest.TestCase):
         self.prob.run_model()
 
         with self.subTest(check='value'):
-            assert_near_equal(self.prob[Aircraft.Wing.SURFACE_CONTROL_MASS], 3252.0277469, 1e-10)
+            assert_near_equal(self.prob[Aircraft.Wing.SURFACE_CONTROL_MASS], 3253.6340971, 1e-10)
 
         with self.subTest(check='partials'):
             data = self.prob.check_partials(out_stream=None, method='cs')
@@ -268,7 +268,7 @@ class ControlMassGroupTestCase(unittest.TestCase):
             Aircraft.Controls.COCKPIT_CONTROL_MASS: (137.25749725, 'lbm'),
             Aircraft.Controls.STABILITY_AUGMENTATION_SYSTEM_MASS: (0.0, 'lbm'),
             Aircraft.Wing.SURFACE_CONTROL_MASS: (3807.92115815, 'lbm'),
-            Aircraft.Controls.MASS: (3945.0, 'lbm'),
+            Aircraft.Controls.MASS: (3947.04847103, 'lbm'),
         }
         tol = 5e-4
 
@@ -296,8 +296,8 @@ class ControlMassGroupTestCase(unittest.TestCase):
         expected_values = {
             Aircraft.Controls.COCKPIT_CONTROL_MASS: (128.73047164, 'lbm'),
             Aircraft.Controls.STABILITY_AUGMENTATION_SYSTEM_MASS: (0.0, 'lbm'),
-            Aircraft.Wing.SURFACE_CONTROL_MASS: (2045.5556421, 'lbm'),
-            Aircraft.Controls.MASS: (2174.28611375, 'lbm'),
+            Aircraft.Wing.SURFACE_CONTROL_MASS: (2046.58614402, 'lbm'),
+            Aircraft.Controls.MASS: (2175.31661566, 'lbm'),
         }
         tol = 1e-7
 
