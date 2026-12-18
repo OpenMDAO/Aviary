@@ -22,6 +22,9 @@ from aviary.mission.utils import (
 )
 from aviary.subsystems.aerodynamics.aerodynamics_builder import CoreAerodynamicsBuilder
 from aviary.subsystems.energy.energy_builder import CoreEnergyBuilder
+from aviary.subsystems.energy.flops_based.flops_tank import FuelTankFLOPS
+from aviary.subsystems.energy.fuel_tank_model import FuelTankModel
+from aviary.subsystems.energy.gasp_based.gasp_tank import FuelTankGASP
 from aviary.subsystems.geometry.geometry_builder import CoreGeometryBuilder
 from aviary.subsystems.mass.mass_builder import CoreMassBuilder
 from aviary.subsystems.performance.performance_builder import CorePerformanceBuilder
@@ -73,6 +76,7 @@ class AviaryGroup(om.Group):
         self.verbosity = verbosity
         self.external_subsystems = []
         self.engine_models = []
+        self.fuel_tanks = []
         self.main_phases = []
         self.reserve_phases = []
         self.subsystem_builders = []
@@ -387,6 +391,8 @@ class AviaryGroup(om.Group):
             else:
                 if isinstance(subsystem, EngineModel):
                     self.engine_models.append(subsystem)
+                elif isinstance(subsystem, FuelTankModel):
+                    self.fuel_tanks.append(subsystem)
                 else:
                     self.external_subsystems.append(subsystem)
                 meta_data = subsystem.meta_data.copy()
@@ -453,6 +459,12 @@ class AviaryGroup(om.Group):
         if self.engine_models == []:
             self.engine_models = [build_engine_deck(aviary_inputs)]
 
+        # Add FLOPS or GASP tanks if that mass method is being used
+        if self.mass_method is LegacyCode.FLOPS:
+            self.fuel_tanks.append(FuelTankFLOPS())
+        elif self.mass_method is LegacyCode.GASP:
+            self.fuel_tanks.append(FuelTankGASP())
+
         for external_subsystem in self.external_subsystems:
             aviary_inputs = external_subsystem.preprocess_inputs(aviary_inputs)
 
@@ -460,8 +472,9 @@ class AviaryGroup(om.Group):
         preprocess_options(
             aviary_inputs,
             engine_models=self.engine_models,
+            fuel_tank_models=self.fuel_tanks,
             verbosity=verbosity,
-            metadata=self.meta_data,
+            meta_data=self.meta_data,
         )
 
         self.initialization_guesses = initialization_guessing(
@@ -481,7 +494,11 @@ class AviaryGroup(om.Group):
             'propulsion', engine_models=self.engine_models, meta_data=self.meta_data
         )
         mass = CoreMassBuilder('mass', code_origin=self.mass_method, meta_data=self.meta_data)
-        energy = CoreEnergyBuilder('energy', meta_data=self.meta_data)
+        energy = CoreEnergyBuilder(
+            'energy',
+            fuel_tank_models=self.fuel_tanks,
+            meta_data=self.meta_data,
+        )
 
         # If all phases ask for tabular aero, we can skip pre-mission. Check phase_info
         all_tabular = True
@@ -612,22 +629,6 @@ class AviaryGroup(om.Group):
 
         if self.pre_mission_info['include_takeoff']:
             self.configurator.add_takeoff_systems(self)
-
-        # Calculate Mission.TOTAL_FUEL
-        pre_mission.add_subsystem(
-            'total_fuel_mass_comp',
-            om.ExecComp(
-                'total_fuel_mass = gross_mass - zero_fuel_mass',
-                total_fuel_mass={'units': 'lbm'},
-                gross_mass={'units': 'lbm'},
-                zero_fuel_mass={'units': 'lbm'},
-            ),
-            promotes_inputs=[
-                ('gross_mass', Mission.GROSS_MASS),
-                ('zero_fuel_mass', Mission.ZERO_FUEL_MASS),
-            ],
-            promotes_outputs=[('total_fuel_mass', Mission.TOTAL_FUEL_MASS)],
-        )
 
     def _add_premission_external_subsystem_masses(self):
         """
@@ -1536,19 +1537,49 @@ class AviaryGroup(om.Group):
                 self, phase_name, idx, phase, guesses, target_prob, parent_prefix
             )
 
-        # Propagate mass guesses into cumulative fuel burn.
-        initial_mass = None
-        for name in self.main_phases:
-            phase = traj._phases[name]
-            if not phase._is_local:
-                # Phase is on another proc.
+        self._set_cumulative_fuel_burn_guesses(traj)
+
+    def _set_cumulative_fuel_burn_guesses(self, traj):
+        """
+        Seed cumulative fuel burn guesses using 50% of each fuel type's tank capacity.
+
+        Starts at 0 in the first phase (since cumulative fuel burn has fix_initial=True) and uses a
+        flat 50% tank capacity guess for all subsequent phases.
+        """
+        if Aircraft.Fuel.MAX_CAPACITY_MASS not in self.aviary_inputs:
+            return
+
+        # Read the max fuel capacity per fuel type (one entry each), as a 1-D array even if scalar
+        max_capacity = np.atleast_1d(
+            self.aviary_inputs.get_val(Aircraft.Fuel.MAX_CAPACITY_MASS, units='lbm')
+        )
+        # If every tank is empty or unset leave guesses alone
+        if not np.any(max_capacity > 0.0):
+            return
+
+        # Compute half of each tank's capacity
+        half_capacity = max_capacity * 0.5
+
+        # Collect the phases that actually track cumulative fuel burn
+        phases = [
+            name
+            for name in traj._phases
+            if Dynamic.Vehicle.CUMULATIVE_FUEL_BURNED in traj._phases[name].state_options
+        ]
+        for idx, name in enumerate(phases):
+            # Respect any user-supplied guess for this phase instead of overwriting it
+            if Dynamic.Vehicle.CUMULATIVE_FUEL_BURNED in self.mission_info.get(name, {}).get(
+                'initial_guesses', {}
+            ):
                 continue
-            units = phase.state_options['mass']['units']
-            mass = phase.get_val('states:mass', units=units, get_remote=True)
-            if initial_mass is None:
-                initial_mass = mass[0]
-            fuel_burn = initial_mass - mass
-            phase.set_state_val('cumulative_fuel_burn', fuel_burn, units=units)
+            phase = traj._phases[name]
+
+            # The first phase starts at zero burned, since its initial value is fixed at 0;
+            # later phases start from the guessed fuel level, so the state is continuous-ish
+            v0 = np.zeros_like(half_capacity) if idx == 0 else half_capacity
+            phase.set_state_val(
+                Dynamic.Vehicle.CUMULATIVE_FUEL_BURNED, np.vstack([v0, half_capacity]), units='lbm'
+            )
 
     def _add_subsystem_guesses(self, phase_name, phase):
         """

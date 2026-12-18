@@ -6,8 +6,9 @@ from openmdao.utils.testing_utils import use_tempdirs
 
 from aviary.mission.two_dof.ode.taxi_eom import TaxiFuelComponent
 from aviary.utils.aviary_values import AviaryValues
+from aviary.variable_info.enums import FuelType
 from aviary.variable_info.functions import setup_model_options
-from aviary.variable_info.variables import Dynamic, Mission
+from aviary.variable_info.variables import Aircraft, Dynamic, Mission
 
 
 @use_tempdirs
@@ -19,6 +20,7 @@ class TaxiFuelComponentTestCase(unittest.TestCase):
 
         aviary_options = AviaryValues()
         aviary_options.set_val(Mission.Taxi.DURATION, 0.1677, units='h')
+        aviary_options.set_val(Aircraft.Fuel.TYPE, [FuelType.JET_A])
 
         self.prob.model.add_subsystem('taxi', TaxiFuelComponent(), promotes=['*'])
 

@@ -1,5 +1,6 @@
 import warnings
 
+import numpy as np
 import openmdao.api as om
 
 from aviary.mission.utils import separate_reserve_phases
@@ -15,6 +16,7 @@ class FuelSummationGroup(om.Group):
     """
 
     def initialize(self):
+        add_aviary_option(self, Aircraft.Fuel.TYPE)
         # TODO should reserve margin & additional remain options? Or make them full inputs?
         add_aviary_option(self, Mission.RESERVE_FUEL_MARGIN)
         add_aviary_option(self, Mission.RESERVE_FUEL_MASS_ADDITIONAL, units='lbm')
@@ -32,6 +34,7 @@ class FuelSummationGroup(om.Group):
         mission_info = self.options['mission_info']
         eom = self.options[Settings.EQUATIONS_OF_MOTION]
         verbosity = self.options[Settings.VERBOSITY]
+        num_fuel_types = len(self.options[Aircraft.Fuel.TYPE])
 
         main_phases, reserve_phases = separate_reserve_phases(mission_info)
 
@@ -49,11 +52,27 @@ class FuelSummationGroup(om.Group):
                 'main_mission_fuel',
                 om.ExecComp(
                     'fuel_burned = taxi_fuel + mission_fuel + takeoff_fuel',
-                    taxi_fuel={'units': 'lbm', 'val': 0},
-                    mission_fuel={'units': 'lbm', 'val': 0},
-                    takeoff_fuel={'units': 'lbm', 'val': 0},
+                    taxi_fuel={
+                        'units': 'lbm',
+                        'shape': (num_fuel_types,),
+                        'val': np.zeros(num_fuel_types),
+                    },
+                    mission_fuel={
+                        'units': 'lbm',
+                        'shape': (num_fuel_types,),
+                        'val': np.zeros(num_fuel_types),
+                    },
+                    takeoff_fuel={
+                        'units': 'lbm',
+                        'shape': (num_fuel_types,),
+                        'val': np.zeros(num_fuel_types),
+                    },
                     # landing_fuel={'units': 'lbm', 'val': 0},
-                    fuel_burned={'units': 'lbm', 'val': 0},
+                    fuel_burned={
+                        'units': 'lbm',
+                        'shape': (num_fuel_types,),
+                        'val': np.zeros(num_fuel_types),
+                    },
                 ),
                 # NOTE taxi and takeoff fuel vars not used for 2DOF takeoff
                 promotes_inputs=[
@@ -70,10 +89,22 @@ class FuelSummationGroup(om.Group):
                 'main_mission_fuel',
                 om.ExecComp(
                     'fuel_burned = taxi_fuel + mission_fuel',
-                    taxi_fuel={'units': 'lbm', 'val': 0},
-                    mission_fuel={'units': 'lbm', 'val': 0},
+                    taxi_fuel={
+                        'units': 'lbm',
+                        'shape': (num_fuel_types,),
+                        'val': np.zeros(num_fuel_types),
+                    },
+                    mission_fuel={
+                        'units': 'lbm',
+                        'shape': (num_fuel_types,),
+                        'val': np.zeros(num_fuel_types),
+                    },
                     # landing_fuel={'units': 'lbm', 'val': 0},
-                    fuel_burned={'units': 'lbm', 'val': 0},
+                    fuel_burned={
+                        'units': 'lbm',
+                        'shape': (num_fuel_types,),
+                        'val': np.zeros(num_fuel_types),
+                    },
                 ),
                 # NOTE taxi and takeoff fuel vars not used for 2DOF takeoff
                 promotes_inputs=[
@@ -88,9 +119,21 @@ class FuelSummationGroup(om.Group):
             ecomp = om.ExecComp(
                 # fuel flow is currently always negative
                 'reserve_fuel = fuel_final - fuel_initial',
-                fuel_initial={'units': 'lbm', 'val': 0},
-                fuel_final={'units': 'lbm', 'val': 0},
-                reserve_fuel={'units': 'lbm', 'val': 0},
+                fuel_initial={
+                    'units': 'lbm',
+                    'shape': (num_fuel_types,),
+                    'val': np.zeros(num_fuel_types),
+                },
+                fuel_final={
+                    'units': 'lbm',
+                    'shape': (num_fuel_types,),
+                    'val': np.zeros(num_fuel_types),
+                },
+                reserve_fuel={
+                    'units': 'lbm',
+                    'shape': (num_fuel_types,),
+                    'val': np.zeros(num_fuel_types),
+                },
             )
 
             self.add_subsystem(
@@ -100,16 +143,25 @@ class FuelSummationGroup(om.Group):
             )
 
         reserve_fuel_margin = self.options[Mission.RESERVE_FUEL_MARGIN]
-        if reserve_fuel_margin != 0:
+        if np.any(reserve_fuel_margin != 0):
             # Originally tried to reference Mission.FUEL_MASS for fuel burn but in some tests this led to errors
             reserve_fuel_frac = om.ExecComp(
                 'reserve_fuel_margin_mass = reserve_fuel_margin * mission_fuel',
-                reserve_fuel_margin_mass={'units': 'lbm', 'val': 0},
+                reserve_fuel_margin_mass={
+                    'units': 'lbm',
+                    'shape': (num_fuel_types,),
+                    'val': np.zeros(num_fuel_types),
+                },
                 reserve_fuel_margin={
                     'units': 'unitless',
+                    'shape': (num_fuel_types,),
                     'val': reserve_fuel_margin,
                 },
-                mission_fuel={'units': 'lbm', 'val': 0},
+                mission_fuel={
+                    'units': 'lbm',
+                    'shape': (num_fuel_types,),
+                    'val': np.zeros(num_fuel_types),
+                },
             )
 
             self.add_subsystem(
@@ -125,10 +177,26 @@ class FuelSummationGroup(om.Group):
         reserve_fuel_mass_additional, units = self.options[Mission.RESERVE_FUEL_MASS_ADDITIONAL]
         reserve_fuel_mass = om.ExecComp(
             'reserve_fuel_mass = reserve_fuel_margin_mass + reserve_fuel_mass_additional + reserve_fuel_burned',
-            reserve_fuel_mass={'units': 'lbm', 'val': 0},
-            reserve_fuel_margin_mass={'units': 'lbm', 'val': 0},
-            reserve_fuel_mass_additional={'units': 'lbm', 'val': reserve_fuel_mass_additional},
-            reserve_fuel_burned={'units': 'lbm', 'val': 0},
+            reserve_fuel_mass={
+                'units': 'lbm',
+                'shape': (num_fuel_types,),
+                'val': np.zeros(num_fuel_types),
+            },
+            reserve_fuel_margin_mass={
+                'units': 'lbm',
+                'shape': (num_fuel_types,),
+                'val': np.zeros(num_fuel_types),
+            },
+            reserve_fuel_mass_additional={
+                'units': units,
+                'shape': (num_fuel_types,),
+                'val': reserve_fuel_mass_additional,
+            },
+            reserve_fuel_burned={
+                'units': 'lbm',
+                'shape': (num_fuel_types,),
+                'val': np.zeros(num_fuel_types),
+            },
         )
 
         self.add_subsystem(
@@ -142,31 +210,84 @@ class FuelSummationGroup(om.Group):
             promotes_outputs=[('reserve_fuel_mass', Mission.TOTAL_RESERVE_FUEL_MASS)],
         )
 
-        # Ensure that the usable fuel loaded onto the aircraft is greater or equal to the mission fuel + reserve fuel
-        # The aircraft will naturally try to minimize 'total_fuel_mass_constraint' so it's not carrying extra unnecessary fuel
+        # Compute total fuel required per fuel type and combined across all fuel types
+        self.add_subsystem(
+            'total_fuel_mass_comp',
+            om.ExecComp(
+                [
+                    'total_fuel_mass = mission_fuel_burned + reserve_fuel_mass',
+                    'total_fuel_mass_sum = sum(mission_fuel_burned + reserve_fuel_mass)',
+                ],
+                do_coloring=False,
+                total_fuel_mass={
+                    'units': 'lbm',
+                    'shape': (num_fuel_types,),
+                    'val': np.zeros(num_fuel_types),
+                },
+                total_fuel_mass_sum={'units': 'lbm', 'val': 0.0},
+                mission_fuel_burned={
+                    'units': 'lbm',
+                    'shape': (num_fuel_types,),
+                    'val': np.zeros(num_fuel_types),
+                },
+                reserve_fuel_mass={
+                    'units': 'lbm',
+                    'shape': (num_fuel_types,),
+                    'val': np.zeros(num_fuel_types),
+                },
+            ),
+            promotes_inputs=[
+                ('mission_fuel_burned', Mission.FUEL_MASS),
+                ('reserve_fuel_mass', Mission.TOTAL_RESERVE_FUEL_MASS),
+            ],
+            promotes_outputs=[
+                ('total_fuel_mass', Mission.TOTAL_FUEL_MASS),
+                'total_fuel_mass_sum',
+            ],
+        )
+
+        # Ensure aircraft gross mass equals zero-fuel mass plus combined mission and reserve fuel.
+        # The aircraft will naturally try to minimize 'total_fuel_mass_constraint' so it's not
+        # carrying extra unnecessary fuel.
         self.add_subsystem(
             'total_fuel_mass_con',
             om.ExecComp(
-                'total_fuel_mass_constraint = total_fuel_mass - mission_fuel_burned - reserve_fuel_mass',
-                total_fuel_mass_constraint={'units': 'lbm', 'val': 0},
-                total_fuel_mass={'units': 'lbm', 'val': 0},
-                mission_fuel_burned={'units': 'lbm', 'val': 0},
-                reserve_fuel_mass={'units': 'lbm', 'val': 0},
+                'total_fuel_mass_constraint = gross_mass - zero_fuel_mass - total_fuel_mass_sum',
+                total_fuel_mass_constraint={'units': 'lbm', 'val': 0.0},
+                gross_mass={'units': 'lbm', 'val': 0.0},
+                zero_fuel_mass={'units': 'lbm', 'val': 0.0},
+                total_fuel_mass_sum={'units': 'lbm', 'val': 0.0},
             ),
             promotes_inputs=[
-                ('total_fuel_mass', Mission.TOTAL_FUEL_MASS),
-                ('mission_fuel_burned', Mission.FUEL_MASS),
-                ('reserve_fuel_mass', Mission.TOTAL_RESERVE_FUEL_MASS),
+                ('gross_mass', Mission.GROSS_MASS),
+                ('zero_fuel_mass', Mission.ZERO_FUEL_MASS),
+                'total_fuel_mass_sum',
             ],
             promotes_outputs=[('total_fuel_mass_constraint', Mission.Constraints.MASS_RESIDUAL)],
         )
 
         ecomp = om.ExecComp(
             'excess_fuel_capacity = total_fuel_capacity - unusable_fuel - overall_fuel',
-            total_fuel_capacity={'units': 'lbm', 'val': 0},
-            unusable_fuel={'units': 'lbm', 'val': 0},
-            overall_fuel={'units': 'lbm', 'val': 0},
-            excess_fuel_capacity={'units': 'lbm', 'val': 0},
+            total_fuel_capacity={
+                'units': 'lbm',
+                'shape': (num_fuel_types,),
+                'val': np.zeros(num_fuel_types),
+            },
+            unusable_fuel={
+                'units': 'lbm',
+                'shape': (num_fuel_types,),
+                'val': np.zeros(num_fuel_types),
+            },
+            overall_fuel={
+                'units': 'lbm',
+                'shape': (num_fuel_types,),
+                'val': np.zeros(num_fuel_types),
+            },
+            excess_fuel_capacity={
+                'units': 'lbm',
+                'shape': (num_fuel_types,),
+                'val': np.zeros(num_fuel_types),
+            },
         )
 
         self.add_subsystem(
@@ -200,9 +321,21 @@ class FuelSummationGroup(om.Group):
             'block_fuel_comp',
             om.ExecComp(
                 'block_fuel = mission_fuel_burned + fuel_burned_taxi_in',
-                block_fuel={'units': 'lbm'},
-                mission_fuel_burned={'units': 'lbm', 'val': 0},
-                fuel_burned_taxi_in={'units': 'lbm', 'val': 0},
+                block_fuel={
+                    'units': 'lbm',
+                    'shape': (num_fuel_types,),
+                    'val': np.zeros(num_fuel_types),
+                },
+                mission_fuel_burned={
+                    'units': 'lbm',
+                    'shape': (num_fuel_types,),
+                    'val': np.zeros(num_fuel_types),
+                },
+                fuel_burned_taxi_in={
+                    'units': 'lbm',
+                    'shape': (num_fuel_types,),
+                    'val': np.zeros(num_fuel_types),
+                },
             ),
             promotes_inputs=[
                 ('mission_fuel_burned', Mission.FUEL_MASS),

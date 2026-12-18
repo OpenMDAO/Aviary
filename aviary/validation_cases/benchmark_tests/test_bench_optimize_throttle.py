@@ -93,7 +93,7 @@ phase_info = {
 }
 
 
-@use_tempdirs
+# @use_tempdirs
 class OptimizeThrottleTestCase(unittest.TestCase):
     """Basic test of feature."""
 
@@ -103,15 +103,12 @@ class OptimizeThrottleTestCase(unittest.TestCase):
 
     @require_pyoptsparse(optimizer='SNOPT')
     def test_throttle_optimize_SNOPT(self):
-        prob = AviaryProblem()
+        prob = AviaryProblem(verbosity=1)
 
         prob.load_inputs(
             'validation_cases/validation_data/test_models/aircraft_for_bench_FwFm.csv',
             phase_info,
-            verbosity=0,
         )
-
-        prob.aviary_inputs.set_val(Settings.VERBOSITY, 0)
 
         prob.check_and_preprocess_inputs()
         prob.add_pre_mission_systems()
@@ -140,4 +137,7 @@ class OptimizeThrottleTestCase(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    unittest.main()
+    # unittest.main()
+    test = OptimizeThrottleTestCase()
+    test.setUp()
+    test.test_throttle_optimize_SNOPT()
