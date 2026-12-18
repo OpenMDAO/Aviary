@@ -3,10 +3,16 @@ import warnings
 import numpy as np
 import openmdao.api as om
 
+from aviary.constants import SEA_LEVEL_SOS_KN
 from aviary.utils.math_utils import dSigmoidXdx, sigmoidX
 from aviary.variable_info.enums import Verbosity
 from aviary.variable_info.functions import add_aviary_input, add_aviary_option, add_aviary_output
 from aviary.variable_info.variables import Aircraft, Mission, Settings
+
+
+# ISA temperature–density relationship: T/T_0 = simga^{1/4.2559}
+# ISA density ratio: simga = (V_EAS/Mach/661.7)^{2/(1 + 1/4.2559)}
+SEA_LEVEL_DEN_RATIO_POWER = (1.61949, 'unitless')
 
 
 def dquotient(u, v, du, dv):
@@ -413,14 +419,14 @@ class LoadParameters(om.ExplicitComponent):
                     )
                 max_mach = 0.90
 
-        # Note: 1.61949 = 2/(1 + 1/4.2559) is based on the ISA tropospheric
-        # temperature lapse-rate relationship.
-        density_ratio = (max_airspeed / (661.7 * max_mach)) ** 1.61949
+        sos = SEA_LEVEL_SOS_KN[0]
+        pow = SEA_LEVEL_DEN_RATIO_POWER[0]
+        density_ratio = (max_airspeed / (sos * max_mach)) ** pow
 
         if smooth:
             SigE = sigmoidX(density_ratio, 1, -0.01)
             SigF = sigmoidX(density_ratio, 1, 0.01)
-            V9 = vel_c * SigE + 661.7 * max_mach * SigF
+            V9 = vel_c * SigE + sos * max_mach * SigF
 
             if CATD < 3:
                 # this line creates a smooth bounded density_ratio such that .6820<=density_ratio<=1
@@ -442,7 +448,7 @@ class LoadParameters(om.ExplicitComponent):
             if density_ratio >= 0.53281:  # note: this creates a discontinuity
                 V9 = vel_c
                 if density_ratio > 1:  # note: this creates a discontinuity
-                    V9 = 661.7 * max_mach
+                    V9 = sos * max_mach
                     density_ratio = 1.0
 
             else:  # note: this creates a discontinuity
@@ -493,11 +499,13 @@ class LoadParameters(om.ExplicitComponent):
                 max_mach = 0.90
                 dmax_mach_dmax_airspeed = 0.0
 
-        density_ratio = (max_airspeed / (661.7 * max_mach)) ** 1.61949
+        sos = SEA_LEVEL_SOS_KN[0]
+        pow = SEA_LEVEL_DEN_RATIO_POWER[0]
+        density_ratio = (max_airspeed / (sos * max_mach)) ** pow
         ddensity_ratio_dmax_airspeed = (
-            1.61949
-            * (max_airspeed / (661.7 * max_mach)) ** 0.61949
-            * dquotient(max_airspeed, (661.7 * max_mach), 1, 661.7 * dmax_mach_dmax_airspeed)
+            pow
+            * (max_airspeed / (sos * max_mach)) ** (pow - 1)
+            * dquotient(max_airspeed, (sos * max_mach), 1, sos * dmax_mach_dmax_airspeed)
         )
 
         if smooth:
@@ -506,10 +514,10 @@ class LoadParameters(om.ExplicitComponent):
             DSigF = dSigmoidXdx(density_ratio, 1, 0.01)
             dV9_dmax_airspeed = (
                 vel_c * DSigF * (-ddensity_ratio_dmax_airspeed)
-                + 661.7
+                + sos
                 * dmax_mach_dmax_airspeed
                 * SigF
-                * 661.7
+                * sos
                 * max_mach
                 * DSigF
                 * ddensity_ratio_dmax_airspeed
@@ -582,7 +590,7 @@ class LoadParameters(om.ExplicitComponent):
                     density_ratio = 1.0
 
                     dV9_dvel_c = 0.0
-                    dV9_dmax_airspeed = 661.7 * dmax_mach_dmax_airspeed
+                    dV9_dmax_airspeed = sos * dmax_mach_dmax_airspeed
                     ddensity_ratio_dmax_airspeed = 0.0
 
             else:  # note: this creates a discontinuity
