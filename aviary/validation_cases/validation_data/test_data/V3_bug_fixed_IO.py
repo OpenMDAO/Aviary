@@ -47,7 +47,6 @@ def local_get_option_defaults() -> AviaryValues:
     option_defaults.set_val(Aircraft.Design.TYPE, AircraftTypes.TRANSPORT, units='unitless')
     option_defaults.set_val(Aircraft.Design.ULF_CALCULATED_FROM_MANEUVER, False, units='unitless')
     option_defaults.set_val(Aircraft.Design.USE_ALT_MASS, False, units='unitless')
-    option_defaults.set_val(Aircraft.Engine.CONSTANT_FUEL_MASS_CONSUMPTION, [0.0], units='lbm/h')
     option_defaults.set_val(
         Aircraft.Engine.DATA_FILE,
         ['/home0/xjiang/workspace/Aviary_XJ/om-Aviary/aviary/models/engines/turbofan_23k_1.csv'],
@@ -57,8 +56,6 @@ def local_get_option_defaults() -> AviaryValues:
     option_defaults.set_val(Aircraft.Engine.FLIGHT_IDLE_MAX_FRACTION, [1.0], units='unitless')
     option_defaults.set_val(Aircraft.Engine.FLIGHT_IDLE_MIN_FRACTION, [0.08], units='unitless')
     option_defaults.set_val(Aircraft.Engine.FLIGHT_IDLE_THRUST_FRACTION, [0.0], units='unitless')
-    option_defaults.set_val(Aircraft.Engine.FUEL_FLOW_SCALER_CONSTANT_TERM, [0.0], units='unitless')
-    option_defaults.set_val(Aircraft.Engine.FUEL_FLOW_SCALER_LINEAR_TERM, [0.0], units='unitless')
     option_defaults.set_val(Aircraft.Engine.GENERATE_FLIGHT_IDLE, [False], units='unitless')
     option_defaults.set_val(Aircraft.Engine.GEOPOTENTIAL_ALT, [False], units='unitless')
     option_defaults.set_val(Aircraft.Engine.GLOBAL_HYBRID_THROTTLE, [False], units='unitless')
@@ -75,8 +72,6 @@ def local_get_option_defaults() -> AviaryValues:
     option_defaults.set_val(Aircraft.Engine.Propeller.NUM_BLADES, [0], units='unitless')
     option_defaults.set_val(Aircraft.Engine.RPM_DESIGN, [0], units='rpm')
     option_defaults.set_val(Aircraft.Engine.SCALE_MASS, [True], units='unitless')
-    option_defaults.set_val(Aircraft.Engine.SUBSONIC_FUEL_FLOW_SCALER, [1.0], units='unitless')
-    option_defaults.set_val(Aircraft.Engine.SUPERSONIC_FUEL_FLOW_SCALER, [1.0], units='unitless')
     option_defaults.set_val(Aircraft.Engine.TYPE, [GASPEngineType.TURBOJET], units='unitless')
     option_defaults.set_val(Aircraft.Fins.NUM_FINS, 0, units='unitless')
     option_defaults.set_val(Aircraft.Fuel.NUM_TANKS, 7, units='unitless')

@@ -224,7 +224,7 @@ class TestBenchSolved2DOF(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    # unittest.main()
+    unittest.main()
     z = TestBenchSolved2DOF()
     # z.bench_test_Solved2DOF_landing()
-    z.bench_test_Solved2DOF()
+    # z.bench_test_Solved2DOF()

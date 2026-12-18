@@ -149,8 +149,8 @@ class ProblemPhaseTestCase(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    # unittest.main()
+    unittest.main()
     test = ProblemPhaseTestCase()
     test.setUp()
     # test.bench_test_swap_1_GwFm_IPOPT()
-    test.bench_test_swap_1_GwFm_SNOPT()
+    # test.bench_test_swap_1_GwFm_SNOPT()

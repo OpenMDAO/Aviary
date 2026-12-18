@@ -294,7 +294,7 @@ class MultiMissionTestcase(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    # unittest.main()
+    unittest.main()
     test = MultiMissionTestcase()
     test.setUp()
-    test.test_multimission_with_external_subsystem()
+    # test.test_multimission_with_external_subsystem()

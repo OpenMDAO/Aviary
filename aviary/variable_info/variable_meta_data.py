@@ -2104,7 +2104,7 @@ add_meta_data(
         'GASP': None,
         'FLOPS': 'MISSIN.FLEAK',
     },
-    option=True,
+    option=False,
     units='lbm/h',
     desc='Additional constant fuel flow. This value is not scaled with the engine',
     default_value=0.0,
@@ -2225,7 +2225,7 @@ add_meta_data(
     '1.0 to 1.01), the overall fuel flow multiplier is increased by 0.1, and similarly decreases '
     'by 0.1 for every percent the engine is scaled down.',
     default_value=0.0,
-    option=True,
+    option=False,
     multivalue=True,
 )
 
@@ -2605,7 +2605,7 @@ add_meta_data(
     units='unitless',
     desc='scaling factor on fuel flow when Mach number is subsonic',
     default_value=1.0,
-    option=True,
+    option=False,
     multivalue=True,
 )
 
@@ -2619,7 +2619,7 @@ add_meta_data(
     units='unitless',
     desc='scaling factor on fuel flow when Mach number is supersonic',
     default_value=1.0,
-    option=True,
+    option=False,
     multivalue=True,
 )
 

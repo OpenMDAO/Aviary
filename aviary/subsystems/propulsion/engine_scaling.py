@@ -43,17 +43,16 @@ class EngineScaling(om.ExplicitComponent):
             desc='dict of variables to be scaled for this engine with units',
         )
 
-        add_aviary_option(self, Aircraft.Engine.CONSTANT_FUEL_MASS_CONSUMPTION, units='lbm/h')
-        add_aviary_option(self, Aircraft.Engine.FUEL_FLOW_SCALER_CONSTANT_TERM)
-        add_aviary_option(self, Aircraft.Engine.FUEL_FLOW_SCALER_LINEAR_TERM)
-        add_aviary_option(self, Aircraft.Engine.SUBSONIC_FUEL_FLOW_SCALER)
-        add_aviary_option(self, Aircraft.Engine.SUPERSONIC_FUEL_FLOW_SCALER)
-
     def setup(self):
         nn = self.options['num_nodes']
         engine_variables = self.options['engine_variables']
 
         add_aviary_input(self, Aircraft.Engine.SCALE_FACTOR)
+        add_aviary_input(self, Aircraft.Engine.SUBSONIC_FUEL_FLOW_SCALER)
+        add_aviary_input(self, Aircraft.Engine.SUPERSONIC_FUEL_FLOW_SCALER)
+        add_aviary_input(self, Aircraft.Engine.CONSTANT_FUEL_MASS_CONSUMPTION, units='lbm/h')
+        add_aviary_input(self, Aircraft.Engine.FUEL_FLOW_SCALER_CONSTANT_TERM)
+        add_aviary_input(self, Aircraft.Engine.FUEL_FLOW_SCALER_LINEAR_TERM)
 
         self.add_input(
             Dynamic.Atmosphere.MACH,
@@ -97,11 +96,11 @@ class EngineScaling(om.ExplicitComponent):
         nn = options['num_nodes']
         engine_variables = options['engine_variables']
 
-        subsonic_fuel_factor = options[Aircraft.Engine.SUBSONIC_FUEL_FLOW_SCALER]
-        supersonic_fuel_factor = options[Aircraft.Engine.SUPERSONIC_FUEL_FLOW_SCALER]
-        constant_fuel_term = options[Aircraft.Engine.FUEL_FLOW_SCALER_CONSTANT_TERM]
-        linear_fuel_term = options[Aircraft.Engine.FUEL_FLOW_SCALER_LINEAR_TERM]
-        constant_fuel_flow, _ = options[Aircraft.Engine.CONSTANT_FUEL_MASS_CONSUMPTION]
+        subsonic_fuel_factor = inputs[Aircraft.Engine.SUBSONIC_FUEL_FLOW_SCALER]
+        supersonic_fuel_factor = inputs[Aircraft.Engine.SUPERSONIC_FUEL_FLOW_SCALER]
+        constant_fuel_term = inputs[Aircraft.Engine.FUEL_FLOW_SCALER_CONSTANT_TERM]
+        linear_fuel_term = inputs[Aircraft.Engine.FUEL_FLOW_SCALER_LINEAR_TERM]
+        constant_fuel_flow = inputs[Aircraft.Engine.CONSTANT_FUEL_MASS_CONSUMPTION]
 
         # thrust-based engine scaling factor
         engine_scale_factor = inputs[Aircraft.Engine.SCALE_FACTOR]
@@ -157,7 +156,14 @@ class EngineScaling(om.ExplicitComponent):
                 if variable is FUEL_FLOW:
                     self.declare_partials(
                         Dynamic.Vehicle.Propulsion.FUEL_MASS_FLOW_RATE,
-                        Aircraft.Engine.SCALE_FACTOR,
+                        [
+                            Aircraft.Engine.SCALE_FACTOR,
+                            Aircraft.Engine.SUBSONIC_FUEL_FLOW_SCALER,
+                            Aircraft.Engine.SUPERSONIC_FUEL_FLOW_SCALER,
+                            Aircraft.Engine.CONSTANT_FUEL_MASS_CONSUMPTION,
+                            Aircraft.Engine.FUEL_FLOW_SCALER_CONSTANT_TERM,
+                            Aircraft.Engine.FUEL_FLOW_SCALER_LINEAR_TERM,
+                        ],
                         rows=r,
                         cols=c,
                     )
@@ -170,7 +176,14 @@ class EngineScaling(om.ExplicitComponent):
                 else:
                     self.declare_partials(
                         variable.value,
-                        Aircraft.Engine.SCALE_FACTOR,
+                        [
+                            Aircraft.Engine.SCALE_FACTOR,
+                            Aircraft.Engine.SUBSONIC_FUEL_FLOW_SCALER,
+                            Aircraft.Engine.SUPERSONIC_FUEL_FLOW_SCALER,
+                            Aircraft.Engine.CONSTANT_FUEL_MASS_CONSUMPTION,
+                            Aircraft.Engine.FUEL_FLOW_SCALER_CONSTANT_TERM,
+                            Aircraft.Engine.FUEL_FLOW_SCALER_LINEAR_TERM,
+                        ],
                         rows=r,
                         cols=c,
                     )
@@ -184,7 +197,14 @@ class EngineScaling(om.ExplicitComponent):
                     if variable in max_variables:
                         self.declare_partials(
                             variable.value + '_max',
-                            Aircraft.Engine.SCALE_FACTOR,
+                            [
+                                Aircraft.Engine.SCALE_FACTOR,
+                                Aircraft.Engine.SUBSONIC_FUEL_FLOW_SCALER,
+                                Aircraft.Engine.SUPERSONIC_FUEL_FLOW_SCALER,
+                                Aircraft.Engine.CONSTANT_FUEL_MASS_CONSUMPTION,
+                                Aircraft.Engine.FUEL_FLOW_SCALER_CONSTANT_TERM,
+                                Aircraft.Engine.FUEL_FLOW_SCALER_LINEAR_TERM,
+                            ],
                             rows=r,
                             cols=c,
                         )
@@ -200,10 +220,10 @@ class EngineScaling(om.ExplicitComponent):
         nn = options['num_nodes']
         engine_variables = options['engine_variables']
 
-        subsonic_fuel_factor = options[Aircraft.Engine.SUBSONIC_FUEL_FLOW_SCALER]
-        supersonic_fuel_factor = options[Aircraft.Engine.SUPERSONIC_FUEL_FLOW_SCALER]
-        constant_fuel_term = options[Aircraft.Engine.FUEL_FLOW_SCALER_CONSTANT_TERM]
-        linear_fuel_term = options[Aircraft.Engine.FUEL_FLOW_SCALER_LINEAR_TERM]
+        subsonic_fuel_factor = inputs[Aircraft.Engine.SUBSONIC_FUEL_FLOW_SCALER]
+        supersonic_fuel_factor = inputs[Aircraft.Engine.SUPERSONIC_FUEL_FLOW_SCALER]
+        constant_fuel_term = inputs[Aircraft.Engine.FUEL_FLOW_SCALER_CONSTANT_TERM]
+        linear_fuel_term = inputs[Aircraft.Engine.FUEL_FLOW_SCALER_LINEAR_TERM]
 
         mach_number = inputs[Dynamic.Atmosphere.MACH]
         engine_scale_factor = inputs[Aircraft.Engine.SCALE_FACTOR]
@@ -214,6 +234,13 @@ class EngineScaling(om.ExplicitComponent):
 
         fuel_flow_deriv = np.ones(nn, dtype=engine_scale_factor.dtype)
         fuel_flow_scale_deriv = np.zeros(nn, dtype=engine_scale_factor.dtype)
+
+        fuel_flow_sub_mach_deriv = np.zeros(nn, dtype=engine_scale_factor.dtype)
+        subsonic_fuel_idx = np.where(mach_number < 1.0)
+        fuel_flow_sub_mach_deriv[subsonic_fuel_idx] = 1.0
+        fuel_flow_sup_mach_deriv = np.zeros(nn, dtype=engine_scale_factor.dtype)
+        supsonic_fuel_idx = np.where(mach_number >= 1.0)
+        fuel_flow_sup_mach_deriv[supsonic_fuel_idx] = 1.0
 
         if FUEL_FLOW in engine_variables:
             # Calculate fuel flow rate scaling factor using FLOPS-derived equation
@@ -236,6 +263,19 @@ class EngineScaling(om.ExplicitComponent):
                 )
             )
 
+            fuel_flow_sub_mach_deriv = (
+                inputs['fuel_flow_rate_unscaled']
+                * engine_scale_factor
+                * fuel_flow_equation_scaling
+                * fuel_flow_sub_mach_deriv
+            )
+            fuel_flow_sup_mach_deriv = (
+                inputs['fuel_flow_rate_unscaled']
+                * engine_scale_factor
+                * fuel_flow_equation_scaling
+                * fuel_flow_sup_mach_deriv
+            )
+
         for variable in engine_variables:
             if variable not in skip_variables:
                 if variable is FUEL_FLOW:
@@ -247,6 +287,35 @@ class EngineScaling(om.ExplicitComponent):
                         Dynamic.Vehicle.Propulsion.FUEL_MASS_FLOW_RATE,
                         Aircraft.Engine.SCALE_FACTOR,
                     ] = fuel_flow_scale_deriv
+                    J[
+                        Dynamic.Vehicle.Propulsion.FUEL_MASS_FLOW_RATE,
+                        Aircraft.Engine.SUBSONIC_FUEL_FLOW_SCALER,
+                    ] = fuel_flow_sub_mach_deriv
+                    J[
+                        Dynamic.Vehicle.Propulsion.FUEL_MASS_FLOW_RATE,
+                        Aircraft.Engine.SUPERSONIC_FUEL_FLOW_SCALER,
+                    ] = fuel_flow_sup_mach_deriv
+                    J[
+                        Dynamic.Vehicle.Propulsion.FUEL_MASS_FLOW_RATE,
+                        Aircraft.Engine.CONSTANT_FUEL_MASS_CONSUMPTION,
+                    ] = 1
+                    J[
+                        Dynamic.Vehicle.Propulsion.FUEL_MASS_FLOW_RATE,
+                        Aircraft.Engine.FUEL_FLOW_SCALER_CONSTANT_TERM,
+                    ] = (
+                        inputs['fuel_flow_rate_unscaled']
+                        * engine_scale_factor
+                        * fuel_flow_mach_scaling
+                    )
+                    J[
+                        Dynamic.Vehicle.Propulsion.FUEL_MASS_FLOW_RATE,
+                        Aircraft.Engine.FUEL_FLOW_SCALER_LINEAR_TERM,
+                    ] = (
+                        inputs['fuel_flow_rate_unscaled']
+                        * engine_scale_factor
+                        * fuel_flow_mach_scaling
+                        * (1 - engine_scale_factor)
+                    )
                 else:
                     J[variable.value, variable.value + '_unscaled'] = engine_scale_factor
                     J[variable.value, Aircraft.Engine.SCALE_FACTOR] = inputs[

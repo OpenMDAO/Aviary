@@ -111,8 +111,8 @@ class ProblemPhaseTestCase(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    # unittest.main()
+    unittest.main()
     test = ProblemPhaseTestCase()
     test.setUp()
     # test.bench_test_GwGm_SNOPT()
-    test.bench_test_GwGm_IPOPT_Breguet_Cruise()
+    # test.bench_test_GwGm_IPOPT_Breguet_Cruise()
