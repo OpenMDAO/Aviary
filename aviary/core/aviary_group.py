@@ -21,11 +21,11 @@ from aviary.mission.utils import (
     separate_reserve_phases,
 )
 from aviary.subsystems.aerodynamics.aerodynamics_builder import CoreAerodynamicsBuilder
+from aviary.subsystems.premission import CorePreMission
 from aviary.subsystems.energy.energy_builder import CoreEnergyBuilder
 from aviary.subsystems.geometry.geometry_builder import CoreGeometryBuilder
 from aviary.subsystems.mass.mass_builder import CoreMassBuilder
 from aviary.subsystems.performance.performance_builder import CorePerformanceBuilder
-from aviary.subsystems.premission import CorePreMission
 from aviary.subsystems.propulsion.engine_model import EngineModel
 from aviary.subsystems.propulsion.propulsion_builder import CorePropulsionBuilder
 from aviary.subsystems.propulsion.utils import build_engine_deck
@@ -790,6 +790,16 @@ class AviaryGroup(om.Group):
         )
 
         self.traj = traj
+
+        # Some subsystems also build their own trajectories, and need access to the same subsystems
+        # as the builders.
+        all_subsystems = set(all_subsystems)
+        traj_building_subsystems = set(
+            [sub for sub in all_subsystems if sub.builds_trajectory(self.aviary_inputs)]
+        )
+        common_subsystems = all_subsystems - traj_building_subsystems
+        for builder in traj_building_subsystems:
+            builder.subsystems = common_subsystems
 
         return traj
 
