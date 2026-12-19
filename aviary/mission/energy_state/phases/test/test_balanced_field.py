@@ -34,8 +34,12 @@ class TestBalancedFieldPhases(unittest.TestCase):
         takeoff_spoiler_subsystem_options = {
             'low_speed_aero': {
                 'use_spoilers': True,
-                'spoiler_drag_coefficient': inputs.get_val(Mission.Takeoff.SPOILER_DRAG_COEFFICIENT),
-                'spoiler_lift_coefficient': inputs.get_val(Mission.Takeoff.SPOILER_LIFT_COEFFICIENT),
+                'spoiler_drag_coefficient': inputs.get_val(
+                    Mission.Takeoff.SPOILER_DRAG_COEFFICIENT
+                ),
+                'spoiler_lift_coefficient': inputs.get_val(
+                    Mission.Takeoff.SPOILER_LIFT_COEFFICIENT
+                ),
             }
         }
 
@@ -68,7 +72,10 @@ class TestBalancedFieldPhases(unittest.TestCase):
         )
 
         # Instantiate the trajectory and add the phases
-        traj = takeoff_trajectory_builder.build_trajectory(aviary_options=aviary_options, model=test_problem.model)
+        traj = takeoff_trajectory_builder.build_trajectory(
+            aviary_options=aviary_options,
+            model=test_problem.model,
+        )
 
         varnames = [
             Aircraft.Design.GROSS_MASS,
@@ -95,10 +102,14 @@ class TestBalancedFieldPhases(unittest.TestCase):
         test_problem.final_setup()
         dm.run_problem(test_problem, run_driver=False, make_plots=True)
 
-        distance1 = test_problem.get_val('traj.takeoff_climb_gradient_to_obstacle.timeseries.distance', units='ft')[0]
+        distance1 = test_problem.get_val(
+            'traj.takeoff_climb_gradient_to_obstacle.timeseries.distance', units='ft'
+        )[0]
         assert_near_equal(distance1, 5498.25767039, 1e-3)
 
-        distance1 = test_problem.get_val('traj.takeoff_v1_to_roll_stop.timeseries.distance', units='ft')[0]
+        distance1 = test_problem.get_val(
+            'traj.takeoff_v1_to_roll_stop.timeseries.distance', units='ft'
+        )[0]
         assert_near_equal(distance1, 3893.18691014, 1e-3)
 
 

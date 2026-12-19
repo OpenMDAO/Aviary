@@ -36,7 +36,10 @@ def create_balance_field_subprob(aviary_inputs, subsystems=None, mission_info=No
             ),
         ],
         outputs=[
-            ('traj.takeoff_climb_gradient_to_obstacle.final_states:distance', 'balanced_field_length'),
+            (
+                'traj.takeoff_climb_gradient_to_obstacle.final_states:distance',
+                'balanced_field_length',
+            ),
         ],
     )
 
@@ -112,8 +115,10 @@ class AviarySubmodelComp(om.SubmodelComp):
         )
 
         self._outputs.set_val(0.0)
-        self._outputs.set_val(p.model._outputs.asarray()[self._sub_outs_idxs()],
-                              idxs=self._outs_idxs())
+        self._outputs.set_val(
+            p.model._outputs.asarray()[self._sub_outs_idxs()],
+            idxs=self._outs_idxs(),
+        )
 
         if self.comm.size > 1:
             self._outputs.set_val(self.comm.allreduce(self._outputs.asarray(), op=MPI.SUM))

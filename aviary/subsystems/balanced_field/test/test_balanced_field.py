@@ -2,7 +2,6 @@ from copy import deepcopy
 import numpy as np
 import unittest
 
-import openmdao.api as om
 from openmdao.utils.assert_utils import assert_near_equal
 from openmdao.utils.testing_utils import require_pyoptsparse, use_tempdirs
 
@@ -112,4 +111,4 @@ if __name__ == '__main__':
     # unittest.main()
 
     z = TestBalancedFieldBuilder()
-    z.test_balanced_field_trajectory_builder_aircraft1()
+    z.test_balanced_field_trajectory_builder_aircraft2()

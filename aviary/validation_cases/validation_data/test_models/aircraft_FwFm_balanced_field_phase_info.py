@@ -1,7 +1,8 @@
 from aviary.variable_info.enums import TerminalCondition
 from aviary.variable_info.variables import Dynamic, Mission
 
-
+# block auto-formatting of tables
+# fmt: off
 aero_options = {
     'method': 'low_speed',
     'ground_altitude': 0.0,  # units='m'
@@ -19,6 +20,7 @@ aero_options = {
     'lift_coefficient_factor': 1.0,
     'drag_coefficient_factor': 1.0,
 }
+# fmt: on
 
 # This is a default "phase_info" for the balanced field problem. This Picard shooting method can
 # be sensitive to some of the initial conditions and boundary conditions, so this gives the

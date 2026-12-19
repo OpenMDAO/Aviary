@@ -56,6 +56,7 @@ parts:
         - file: user_guide_unreviewed/subsystems/step_by_step_external_guide
         - file: user_guide_unreviewed/subsystems/battery_subsystem_example
     - file: user_guide_unreviewed/features/overriding
+    - file: user_guide_unreviewed/balanced_field
     - file: user_guide_unreviewed/FLOPS_based_detailed_takeoff_and_landing
     - file: user_guide_unreviewed/reserve_missions
     - file: user_guide_unreviewed/multi_mission
