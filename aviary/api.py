@@ -152,6 +152,10 @@ from aviary.mission.two_dof.phases.breguet_cruise_phase import (
     BreguetCruisePhase,
     ElectricCruisePhase,
 )
+from aviary.mission.two_dof_wind.phases.two_dof_wind_phase import (
+    TwoDOFWindPhase,
+    TwoDOFWindPhaseOptions,
+)
 
 # Trajectory builders
 from aviary.mission.energy_state.phases.detailed_landing_phases import (
@@ -171,6 +175,9 @@ from aviary.subsystems.aerodynamics.aerodynamics_builder import (
     CoreAerodynamicsBuilder,
 )
 from aviary.subsystems.aerodynamics.flops_based.tabular_aero_group import TabularAeroGroup
+
+# Aeropropulsion
+from aviary.subsystems.aeroprop.aeroprop_builder import AeroPropBuilder, AeroPropSurrogate
 
 # Atmosphere
 from aviary.subsystems.atmosphere.atmosphere import Atmosphere
