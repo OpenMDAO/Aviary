@@ -112,7 +112,7 @@ def process_guess_var(val, key, phase):
                 # Interpolate the initial guess values across the phase's domain
                 val = phase.interp(stripped_key, xs=xs, ys=val)
 
-            elif key in phase.control_options or key in phase.state_options or ":" in key:
+            elif key in phase.control_options or key in phase.state_options or ':' in key:
                 val = phase.interp(key, xs=xs, ys=val)
 
             else:

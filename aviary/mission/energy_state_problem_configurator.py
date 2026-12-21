@@ -544,4 +544,4 @@ class EnergyStateProblemConfigurator(ProblemConfiguratorBase):
                     # raise error if the guess key is not recognized
                     raise ValueError(
                         f'Initial guess key {guess_key} in {phase_name} is not recognized.'
-                )
+                    )

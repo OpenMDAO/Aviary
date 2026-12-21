@@ -485,7 +485,7 @@ class TwoDOFProblemConfigurator(ProblemConfiguratorBase):
                         # raise error if the guess key is not recognized
                         raise ValueError(
                             f'Initial guess key {guess_key} in {phase_name} is not recognized.'
-                    )
+                        )
 
         # We need some special logic for these following variables because GASP computes
         # initial guesses using some knowledge of the mission duration and other variables
