@@ -18,7 +18,7 @@ from aviary.utils.develop_metadata import add_meta_data
 from aviary.variable_info.variable_meta_data import CoreMetaData
 
 
-@use_tempdirs
+# @use_tempdirs
 class TestReports(unittest.TestCase):
     def setUp(self):
         om.clear_reports()
@@ -45,6 +45,7 @@ class TestReports(unittest.TestCase):
             'drag_coefficient (unitless)',
             'electric_power_in_total (kW)',
             'fuel_flow_rate_total (lbm/h)',
+            'fuel_tank_fill_fraction (unitless)',
             'lift (lbf)',
             'lift_coefficient (unitless)',
             'mach (unitless)',
@@ -69,6 +70,7 @@ class TestReports(unittest.TestCase):
                 '0.260025166162475',
                 '0.0',
                 '10492.721631142893',
+                '1.0',
                 '175399.99981311447',
                 '2.1606820743889306',
                 '0.2',
