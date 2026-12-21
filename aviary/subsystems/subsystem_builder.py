@@ -59,6 +59,18 @@ class SubsystemBuilder(ABC):
         """
         return False
 
+    def builds_trajectory(self, aviary_inputs: AviaryValues) -> bool:
+        """
+        Return True if this subsystem implements a trajectory, and requires other subsystems from
+        the parent Aviary probelm to be included in that trajectory..
+
+        Parameters
+        ----------
+        aviary_inputs : AviaryValues
+            AviaryValues object containing the aircraft definition.
+        """
+        return False
+
     def build_pre_mission(
         self, aviary_inputs: AviaryValues | None = None, subsystem_options: dict | None = None
     ) -> None | System:
