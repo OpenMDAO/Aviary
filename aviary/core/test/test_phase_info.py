@@ -258,9 +258,29 @@ class TestPhaseInfoAPI(unittest.TestCase):
 
         print('done')
 
+    def test_set_initial_solver_var_in_phase_info(self):
+        # This tests that we can set initial conditions for solver variables in the phase_info.
+        # The throttle variable in energy state is the main usecase.
+        csv_path = 'validation_cases/validation_data/test_models/aircraft_for_bench_FwFm.csv'
+
+        phase_info = deepcopy(ph_in_energy_state)
+        phase_info['climb']['initial_guesses'] = {'throttle': ((0.345, 0.456), 'unitless')}
+
+        prob = AviaryProblem(verbosity=1)
+        prob.load_inputs(csv_path, phase_info)
+        prob.check_and_preprocess_inputs()
+        prob.build_model()
+
+        prob.setup()
+        prob.final_setup()
+
+        throttle = prob.get_val('traj.climb.rhs_all.throttle')
+        assert_near_equal(throttle[0], 0.345)
+        assert_near_equal(throttle[-1], 0.456)
+
 
 # To run the tests
 if __name__ == '__main__':
     # unittest.main()
     test = TestPhaseInfoAPI()
-    test.test_target_range()
+    test.test_set_initial_solver_var_in_phase_info()
