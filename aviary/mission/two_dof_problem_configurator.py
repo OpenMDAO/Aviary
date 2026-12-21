@@ -467,17 +467,21 @@ class TwoDOFProblemConfigurator(ProblemConfiguratorBase):
                 elif guess_key in prob_keys:
                     target_prob.set_val(parent_prefix + guess_key, val, units=units)
 
-                elif ':' in guess_key:
-                    # These may come from external subsystems.
-                    target_prob.set_val(
-                        parent_prefix + f'traj.{phase_name}.{guess_key}',
-                        process_guess_var(val, guess_key, phase),
-                        units=units,
-                    )
                 else:
-                    # raise error if the guess key is not recognized
-                    raise ValueError(
-                        f'Initial guess key {guess_key} in {phase_name} is not recognized.'
+                    # Initial guesses for any dynamic implicit variable.
+                    # We want to interpolate the guess using the same discretization as any of the
+                    # states, so 'distance' works just fine.
+                    interp_val = process_guess_var(val, 'distance', phase)
+                    try:
+                        target_prob.set_val(
+                            parent_prefix + f'traj.{phase_name}.rhs_all.{guess_key}',
+                            interp_val,
+                            units=units,
+                        )
+                    except:
+                        # raise error if the guess key is not recognized
+                        raise ValueError(
+                            f'Initial guess key {guess_key} in {phase_name} is not recognized.'
                     )
 
         # We need some special logic for these following variables because GASP computes

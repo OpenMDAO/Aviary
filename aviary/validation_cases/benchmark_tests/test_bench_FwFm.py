@@ -131,6 +131,7 @@ class ProblemPhaseTestCase(unittest.TestCase):
                     'time': ([0, 40.0], 'min'),
                     'altitude': ([35, 35000.0], 'ft'),
                     'mach': ([0.3, 0.79], 'unitless'),
+                    'throttle': ([1.0, 0.9], 'unitless'),
                 },
             },
             'cruise': {
@@ -155,6 +156,7 @@ class ProblemPhaseTestCase(unittest.TestCase):
                     'time': ([40, 200], 'min'),
                     'altitude': ([35000, 35000.0], 'ft'),
                     'mach': ([0.79, 0.79], 'unitless'),
+                    'throttle': ([0.8, 0.8], 'unitless'),
                 },
             },
             'descent': {
@@ -179,6 +181,7 @@ class ProblemPhaseTestCase(unittest.TestCase):
                 },
                 'initial_guesses': {
                     'time': ([240, 30], 'min'),
+                    'throttle': ([0.2, 0.1], 'unitless'),
                 },
             },
             'post_mission': {
@@ -213,7 +216,7 @@ class TestBenchFwFmSerial(ProblemPhaseTestCase):
         prob = run_aviary(
             'validation_cases/validation_data/test_models/aircraft_for_bench_FwFm.csv',
             self.phase_info,
-            verbosity=0,
+            verbosity=2,
             max_iter=50,
             optimizer='SNOPT',
         )
