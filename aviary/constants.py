@@ -57,4 +57,13 @@ FUEL_DENSITIES = {
         0.657,
         'kg/m**3',
     ),  # 25 degC at 1 atm, a more definitive source is desired
+    FuelType.HYDROGEN_GASEOUS: (
+        39.75,
+        'kg/m**3',
+    ),  # 700 bar @ 20 deg C (source: data from cryogenics company)
+    FuelType.HYDROGEN_LIQUID: (
+        71.245,
+        'kg/m**3',
+    ),  # 20.017 K (-235 C), along saturation curve (source: NIST). Note: this isn't a useful condition for fuel storage, so a more real-world condition at this temperature is desired
+    FuelType.AVGAS: (715, 'kg/m**3'),  # 700-730 kg/m**3 (source: MSDS from major oil producer)
 }

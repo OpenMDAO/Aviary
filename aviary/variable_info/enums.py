@@ -164,11 +164,13 @@ class FlapType(Enum):
 
 
 class FuelType(Enum):
+    AVGAS = 'avgas'
     HYDROGEN_GASEOUS = 'gaseous hydrogen'
     HYDROGEN_LIQUID = 'liquid hydrogen'
     JET_A = 'Jet-A'
-    METHANE_GASEOUS = 'gaseous methane'
+    METHANE_GASEOUS = 'gaseous methane'  # natural gas
     METHANE_LIQUID = 'liquid methane'  # LNG
+    CUSTOM = 'custom'
 
 
 class LegacyCode(Enum):
