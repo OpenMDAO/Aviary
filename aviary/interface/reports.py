@@ -199,23 +199,23 @@ def mission_report(prob: AviaryProblem, **kwargs):
                 var_name = f'{name}.'
             else:
                 var_name = ''
-
+            # TODO update mission report to have human readable per-fuel type tables
             totals.set_val(
                 'Total Fuel Burn',
-                prob.get_val(f'{var_name}mission:fuel_mass', units='lbm')[0],
+                sum(prob.get_val(f'{var_name}mission:fuel_mass', units='lbm')),
                 units='lbm',
             )
 
             totals.set_val(
                 'Total Fuel Capacity',
-                prob.get_val(f'{var_name}aircraft:fuel:max_capacity_mass', units='lbm')[0],
+                sum(prob.get_val(f'{var_name}aircraft:fuel:max_capacity_mass', units='lbm')),
                 units='lbm',
             )
             totals.set_val(
                 'Excess Fuel Capacity',
                 prob.get_val(
                     f'{var_name}mission:constraints:excess_fuel_mass_capacity', units='lbm'
-                )[0],
+                ),
                 units='lbm',
             )
             totals.set_val('Total Time', final_time - initial_time, 'min')

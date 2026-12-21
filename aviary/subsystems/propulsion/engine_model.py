@@ -49,7 +49,12 @@ class EngineModel(SubsystemBuilder):
     fuel_type = FuelType.JET_A
 
     def __init__(
-        self, name: str = None, meta_data: dict = None, options: AviaryValues = None, **kwargs
+        self,
+        name: str | None = None,
+        meta_data: dict | None = None,
+        options: AviaryValues | None = None,
+        fuel_type: FuelType | None = None,
+        **kwargs,
     ):
         super().__init__(name, meta_data=meta_data)
         if options is not None:
@@ -60,6 +65,9 @@ class EngineModel(SubsystemBuilder):
         # Hybrid throttle is currently the only optional independent variable, requiring
         # this flag so Aviary knows how to handle EngineModels during mission
         self.use_hybrid_throttle = False
+
+        if fuel_type is not None:
+            self.fuel_type = fuel_type
 
         self._preprocess_inputs()
 

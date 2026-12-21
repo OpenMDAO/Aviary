@@ -120,6 +120,28 @@ class CoreEnergyBuilder(EnergyBuilder):
     def mission_outputs(self, aviary_inputs=None, user_options=None, subsystem_options=None):
         return [Dynamic.Vehicle.FUEL_TANK_FILL_FRACTION]
 
+    def get_parameters(
+        self,
+        aviary_inputs: AviaryValues | None = None,
+        user_options: dict | None = None,
+        subsystem_options: dict | None = None,
+    ) -> dict:
+        return {
+            Aircraft.Fuel.MAX_CAPACITY_MASS: {
+                'val': 1.0,
+                'units': 'lbm',
+                'static_target': True,
+            },
+        }
+
+    def get_timeseries(
+        self,
+        aviary_inputs: AviaryValues | None = None,
+        user_options: dict | None = None,
+        subsystem_options: dict | None = None,
+    ) -> list:
+        return [Dynamic.Vehicle.FUEL_TANK_FILL_FRACTION]
+
     def build_post_mission(
         self,
         aviary_inputs: AviaryValues | None = None,

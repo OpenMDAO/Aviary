@@ -49,24 +49,3 @@ class FuelTankModel(SubsystemBuilder):
             name = f'{self.fuel_type.name.lower()}_fuel_tank'
 
         super().__init__(name, meta_data=meta_data)
-
-    # def build_pre_mission(
-    #     self, aviary_inputs: AviaryValues | None = None, subsystem_options: dict | None = None
-    # ) -> None | System:
-    #     if aviary_inputs.get_val(Settings.MASS_METHOD) is LegacyCode.FLOPS:
-    #         pre_mission = om.Group()
-    #         return pre_mission
-    #     elif aviary_inputs.get_val(Settings.MASS_METHOD) is LegacyCode.GASP:
-    #         pre_mission = om.Group()
-    #         return pre_mission
-    #     else:
-    #         return None
-
-    def build_mission(
-        self,
-        num_nodes: int,
-        aviary_inputs: AviaryValues | None = None,
-        user_options: dict | None = None,
-        subsystem_options: dict | None = None,
-    ) -> None | System:
-        return super().build_mission(num_nodes, aviary_inputs, user_options, subsystem_options)

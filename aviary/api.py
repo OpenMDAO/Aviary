@@ -186,6 +186,7 @@ from aviary.subsystems.mass.mass_builder import MassBuilder, CoreMassBuilder
 
 # Energy
 from aviary.subsystems.energy.energy_builder import EnergyBuilder, CoreEnergyBuilder
+from aviary.subsystems.energy.fuel_tank_model import FuelTankModel
 
 # Performance
 from aviary.subsystems.performance.performance_builder import (
