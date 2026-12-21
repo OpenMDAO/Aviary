@@ -155,7 +155,7 @@ class CorePropulsionBuilder(PropulsionBuilder):
                 'fix_initial': True,
                 'fix_final': False,
                 'lower': 0.0,
-                'ref': 1e2,
+                'ref': 1e1,
                 'units': 'kg',
                 'rate_source': Dynamic.Vehicle.Propulsion.NOX_RATE_TOTAL,
                 'val': 0.0,
