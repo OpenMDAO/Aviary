@@ -468,13 +468,16 @@ class TwoDOFProblemConfigurator(ProblemConfiguratorBase):
                     target_prob.set_val(parent_prefix + guess_key, val, units=units)
 
                 else:
-                    # Initial guesses for any dynamic implicit variable.
-                    # We want to interpolate the guess using the same discretization as any of the
-                    # states, so 'distance' works just fine.
-                    interp_val = process_guess_var(val, 'distance', phase)
+                    if ':' in guess_key:
+                        # Initial guesses for static implicit variable.
+                        target = parent_prefix + f'traj.{phase_name}.{guess_key}'
+                    else:
+                        # Initial guesses for dynamic implicit variable.
+                        target = parent_prefix + f'traj.phases.{phase_name}.rhs_all.{guess_key}'
+
                     try:
                         target_prob.set_val(
-                            parent_prefix + f'traj.{phase_name}.rhs_all.{guess_key}',
+                            target,
                             interp_val,
                             units=units,
                         )
