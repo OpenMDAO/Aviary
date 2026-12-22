@@ -18,7 +18,7 @@ from aviary.utils.develop_metadata import add_meta_data
 from aviary.variable_info.variable_meta_data import CoreMetaData
 
 
-# @use_tempdirs
+@use_tempdirs
 class TestReports(unittest.TestCase):
     def setUp(self):
         om.clear_reports()
