@@ -33,7 +33,7 @@ class TestRangeComp(unittest.TestCase):
         self.prob.set_val('TAS_cruise', 458.8, units='kn')
         self.prob.set_val('mass', np.linspace(171481, 171481 - 10000, nn), units='lbm')
         self.prob.set_val(
-            Dynamic.Vehicle.Propulsion.FUEL_MASS_FLOW_RATE_NEGATIVE_TOTAL,
+            'fuel_flow_rate_negative_total_combined',
             -5870 * np.ones(nn),
             units='lbm/h',
         )
@@ -68,9 +68,7 @@ class TestRangeComp(unittest.TestCase):
         V = self.prob.get_val('TAS_cruise', units='m/s')
         r = self.prob.get_val('cruise_range', units='m')
         t = self.prob.get_val('cruise_time', units='s')
-        fuel_flow = -self.prob.get_val(
-            Dynamic.Vehicle.Propulsion.FUEL_MASS_FLOW_RATE_NEGATIVE_TOTAL, units='kg/s'
-        )
+        fuel_flow = -self.prob.get_val('fuel_flow_rate_negative_total_combined', units='kg/s')
 
         v_avg = (V[:-1] + V[1:]) / 2
         fuel_flow_avg = (fuel_flow[:-1] + fuel_flow[1:]) / 2

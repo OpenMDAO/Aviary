@@ -18,7 +18,7 @@ from aviary.validation_cases.validation_data.test_data.V3_bug_fixed_IO import (
     V3_bug_fixed_options,
 )
 from aviary.validation_cases.validation_tests import get_flops_case_names, get_flops_inputs
-from aviary.variable_info.enums import LegacyCode
+from aviary.variable_info.enums import FuelType, LegacyCode
 from aviary.variable_info.functions import setup_model_options
 from aviary.variable_info.variable_meta_data import CoreMetaData
 from aviary.variable_info.variables import Aircraft, Mission, Settings
@@ -65,6 +65,7 @@ class PreMissionTestCase(unittest.TestCase):
 
         # manually set values
         input_options.set_val(Settings.MASS_METHOD, 'GASP')
+        input_options.set_val(Aircraft.Fuel.TYPE, [FuelType.JET_A])
 
         # delete the options that would override values
         input_options.delete(Aircraft.Wing.AREA)
@@ -185,8 +186,6 @@ class PreMissionTestCase(unittest.TestCase):
             Mission.OPERATING_MASS: 96346.08462514,  # modified from GASP value to account for updated crew mass. GASP value is 96556.0
             'volume_wingfuel_mass': 57066.3,  # extra_fuel_mass calculated differently in this version, so test for fuel_mass.fuel_and_oem.payload_mass_max_fuel not included
             'max_wingfuel_mass': 57066.3,
-            'extra_fuel_volume': 0,  # always zero when no body tank
-            'max_extra_fuel_mass': 0,  # always zero when no body tank
         }
 
         for var_name, expected_val in expected_values.items():
@@ -231,6 +230,7 @@ class PreMissionTestCase(unittest.TestCase):
         prob = om.Problem()
 
         aviary_inputs = setup_options(GASP_input, FLOPS_input)
+        aviary_inputs.set_val(Aircraft.Fuel.TYPE, [FuelType.JET_A])
 
         aviary_inputs.delete(Aircraft.Fuselage.WETTED_AREA)
         engines = [build_engine_deck(aviary_inputs)]

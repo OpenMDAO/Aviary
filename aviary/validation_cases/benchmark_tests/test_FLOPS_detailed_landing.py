@@ -8,6 +8,7 @@ from openmdao.core.driver import Driver
 from openmdao.utils.assert_utils import assert_near_equal
 from openmdao.utils.testing_utils import require_pyoptsparse, use_tempdirs
 
+from aviary.subsystems.energy.flops_based.flops_tank import FuelTankFLOPS
 from aviary.subsystems.premission import CorePreMission
 from aviary.subsystems.propulsion.utils import build_engine_deck
 from aviary.utils.functions import set_aviary_initial_values, set_aviary_input_defaults
@@ -75,7 +76,9 @@ class TestFLOPSDetailedLanding(unittest.TestCase):
         driver.recording_options['record_derivatives'] = False
 
         engines = [build_engine_deck(aviary_options)]
-        preprocess_options(aviary_options, engine_models=engines)
+        preprocess_options(
+            aviary_options, engine_models=engines, fuel_tank_models=[FuelTankFLOPS()]
+        )
 
         # test encounters issues needing set_input_defaults() if any other subsystems are loaded here
         default_mission_subsystems = [

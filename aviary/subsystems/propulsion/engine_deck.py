@@ -151,6 +151,7 @@ class EngineDeck(EngineModel):
         options: AviaryValues = None,
         data: NamedValues = None,
         required_variables: set = default_required_variables,
+        **kwargs,
     ):
         if data is not None:
             self.read_from_file = False
@@ -159,7 +160,7 @@ class EngineDeck(EngineModel):
             # TODO update default name to be based on filename
 
         # also calls _preprocess_inputs() as part of EngineModel __init__
-        super().__init__(name, options=options, meta_data=meta_data)
+        super().__init__(name, options=options, meta_data=meta_data, **kwargs)
 
         # custom error messages depending on data type
         if self.read_from_file:
