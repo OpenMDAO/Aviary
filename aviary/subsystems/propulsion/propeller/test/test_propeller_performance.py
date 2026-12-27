@@ -522,6 +522,48 @@ class PropellerPerformanceTest(unittest.TestCase):
         )
         assert_check_partials(partial_data, atol=1e-12, rtol=1e-12)
 
+    def test_stopped_propeller(self):
+        # The second propeller is stopped, and the other two are not affected by that.
+        prob = self.prob
+        prob.set_val(Dynamic.Mission.ALTITUDE, 0.0, units='ft')
+        prob.set_val(Dynamic.Mission.VELOCITY, [0.0, 125.0, 125.0], units='knot')
+        prob.set_val(Dynamic.Vehicle.Propulsion.SHAFT_POWER, [1850.0, 0.0, 1850.0], units='hp')
+        prob.set_val(Aircraft.Engine.Propeller.TIP_MACH_MAX, 1.0, units='unitless')
+        prob.set_val(Aircraft.Engine.Propeller.TIP_SPEED_MAX, 800.0, units='ft/s')
+
+        thrust = Dynamic.Vehicle.Propulsion.THRUST
+        rpm = Dynamic.Vehicle.Propulsion.RPM
+        wrt = [
+            rpm,
+            Dynamic.Vehicle.Propulsion.SHAFT_POWER,
+            Dynamic.Mission.VELOCITY,
+            Aircraft.Engine.Propeller.DIAMETER,
+        ]
+
+        prob.set_val(rpm, 1455.13090827, units='rpm')
+        prob.run_model()
+        expected_thrust = prob.get_val(thrust, units='lbf').copy()
+        expected_thrust[1] = 0.0
+        expected_totals = prob.compute_totals(of=[thrust], wrt=wrt)
+
+        prob.set_val(rpm, [1455.13090827, 0.0, 1455.13090827], units='rpm')
+        prob.run_model()
+        assert_near_equal(prob.get_val(thrust, units='lbf'), expected_thrust, 1e-12)
+        self.assertEqual(prob.get_val('propeller_efficiency')[1], 0.0)
+        self.assertEqual(prob.get_val('install_efficiency')[1], 0.0)
+
+        totals = prob.compute_totals(of=[thrust], wrt=wrt)
+        for name in wrt:
+            with self.subTest(wrt=name):
+                expected = expected_totals[thrust, name].copy()
+                expected[1] = 0.0
+                assert_near_equal(totals[thrust, name], expected, 1e-12)
+
+        # all propellers stopped
+        prob.set_val(rpm, 0.0, units='rpm')
+        prob.run_model()
+        assert_near_equal(prob.get_val(thrust, units='lbf'), np.zeros(3), 1e-12)
+
 
 class TipSpeedLimitTest(unittest.TestCase):
     """Test computation of tip speed limit in TipSpeedLimit class."""

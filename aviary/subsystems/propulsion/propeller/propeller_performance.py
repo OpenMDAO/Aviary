@@ -5,6 +5,7 @@ import openmdao.api as om
 from openmdao.components.ks_comp import KSfunction
 
 from aviary.subsystems.propulsion.propeller.hamilton_standard import (
+    MIN_TIP_SPEED,
     HamiltonStandard,
     PostHamiltonStandard,
     PreHamiltonStandard,
@@ -244,6 +245,9 @@ class AdvanceRatio(om.ExplicitComponent):
         vtas = inputs['vtas']
         tipspd = inputs['tipspd']
         sqa_array = inputs['sqa_array']
+
+        stopped = tipspd <= MIN_TIP_SPEED
+        tipspd = np.where(stopped, 1.0, tipspd)
         equiv_adv_ratio = (1.0 - 0.254 * sqa_array) * math.pi * vtas / tipspd
 
         smooth = self.options['smooth_zje']
@@ -252,13 +256,17 @@ class AdvanceRatio(om.ExplicitComponent):
             jze = smooth_min(equiv_adv_ratio, np.ones(nn) * 5.0, mu)
         else:
             jze = np.minimum(equiv_adv_ratio, np.ones(nn) * 5.0)
-        outputs['equiv_adv_ratio'] = jze
+        # a stopped propeller is at the upper limit
+        outputs['equiv_adv_ratio'] = np.where(stopped, 5.0, jze)
 
     def compute_partials(self, inputs, partials):
         nn = self.options['num_nodes']
         vtas = inputs['vtas']
         tipspd = inputs['tipspd']
         sqa_array = inputs['sqa_array']
+
+        stopped = tipspd <= MIN_TIP_SPEED
+        tipspd = np.where(stopped, 1.0, tipspd)
         jze = (1.0 - 0.254 * sqa_array) * math.pi * vtas / tipspd
 
         djze_dsqa = -0.254 * math.pi * vtas / tipspd
@@ -275,9 +283,9 @@ class AdvanceRatio(om.ExplicitComponent):
             djze_dsqa = np.piecewise(jze, [jze < 5, jze >= 5], [1, 0]) * djze_dsqa
             djze_dvtas = np.piecewise(jze, [jze < 5, jze >= 5], [1, 0]) * djze_dvtas
             djze_dtipspd = np.piecewise(jze, [jze < 5, jze >= 5], [1, 0]) * djze_dtipspd
-        partials['equiv_adv_ratio', 'sqa_array'] = djze_dsqa
-        partials['equiv_adv_ratio', 'vtas'] = djze_dvtas
-        partials['equiv_adv_ratio', 'tipspd'] = djze_dtipspd
+        partials['equiv_adv_ratio', 'sqa_array'] = np.where(stopped, 0.0, djze_dsqa)
+        partials['equiv_adv_ratio', 'vtas'] = np.where(stopped, 0.0, djze_dvtas)
+        partials['equiv_adv_ratio', 'tipspd'] = np.where(stopped, 0.0, djze_dtipspd)
 
 
 class InstallLoss(om.Group):
