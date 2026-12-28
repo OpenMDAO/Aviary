@@ -523,7 +523,7 @@ class PropellerPerformanceTest(unittest.TestCase):
         assert_check_partials(partial_data, atol=1e-12, rtol=1e-12)
 
     def test_stopped_propeller(self):
-        # The second propeller is stopped, and the other two are not affected by that.
+        # The propeller is stopped at the second timestep, and runs at full power at the other two points
         prob = self.prob
         prob.set_val(Dynamic.Mission.ALTITUDE, 0.0, units='ft')
         prob.set_val(Dynamic.Mission.VELOCITY, [0.0, 125.0, 125.0], units='knot')
