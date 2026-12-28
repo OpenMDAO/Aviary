@@ -3,16 +3,18 @@ import warnings
 import numpy as np
 import openmdao.api as om
 
-from aviary.constants import SEA_LEVEL_SOS_KN
 from aviary.utils.math_utils import dSigmoidXdx, sigmoidX
 from aviary.variable_info.enums import Verbosity
 from aviary.variable_info.functions import add_aviary_input, add_aviary_option, add_aviary_output
 from aviary.variable_info.variables import Aircraft, Mission, Settings
 
 
-# ISA temperature–density relationship: T/T_0 = simga^{1/4.2559}
-# ISA density ratio: simga = (V_EAS/Mach/661.7)^{2/(1 + 1/4.2559)}
+# ISA temperature–density relationship: T/T_0 = sigma^{1/4.2559}
+# ISA density ratio: sigma = (V_EAS/Mach/661.7)^{2/(1 + 1/4.2559)}
 SEA_LEVEL_DEN_RATIO_POWER = (1.61949, 'unitless')
+
+# NASA ISA sea-level speed of sound, knots
+SEA_LEVEL_SOS_KN = (661.7, 'kn')
 
 
 def dquotient(u, v, du, dv):
