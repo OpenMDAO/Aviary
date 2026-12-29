@@ -3,6 +3,7 @@ import warnings
 import numpy as np
 import openmdao.api as om
 
+from aviary.constants import KTS_TO_MPH, KTS_TO_FTPS, SEA_LEVEL_SOS_KN, SEA_LEVEL_DEN_RATIO_POWER
 from aviary.utils.math_utils import dSigmoidXdx, sigmoidX
 from aviary.variable_info.enums import Verbosity
 from aviary.variable_info.functions import add_aviary_input, add_aviary_option, add_aviary_output
@@ -58,7 +59,7 @@ class LoadSpeeds(om.ExplicitComponent):
         smooth = self.options[Aircraft.Design.SMOOTH_MASS_DISCONTINUITIES]
         WGS_greater_than_20_flag = self.options[Aircraft.Wing.LOADING_ABOVE_20]
 
-        max_struct_speed_kts = max_struct_speed_mph / 1.15
+        max_struct_speed_kts = max_struct_speed_mph / KTS_TO_MPH[0]
 
         if CATD < 3:
             wing_loading = inputs[Aircraft.Design.WING_LOADING]
@@ -138,8 +139,8 @@ class LoadSpeeds(om.ExplicitComponent):
         smooth = self.options[Aircraft.Design.SMOOTH_MASS_DISCONTINUITIES]
         WGS_greater_than_20_flag = self.options[Aircraft.Wing.LOADING_ABOVE_20]
 
-        max_struct_speed_kts = max_struct_speed_mph / 1.15
-        dmax_struct_speed_kts_dmax_struct_speed_mph = 1 / 1.15
+        max_struct_speed_kts = max_struct_speed_mph / KTS_TO_MPH[0]
+        dmax_struct_speed_kts_dmax_struct_speed_mph = 1 / KTS_TO_MPH[0]
         dmax_struct_speed_kts_dwing_loading = 0.0
 
         if CATD < 3:
@@ -147,7 +148,7 @@ class LoadSpeeds(om.ExplicitComponent):
             VCMAX = 0.9 * max_struct_speed_kts
             VCCOF = 33.0
             dVCCOF_dwing_loading = 0.0
-            dVCMAX_dmax_struct_speed_mph = 0.9 / 1.15
+            dVCMAX_dmax_struct_speed_mph = 0.9 / KTS_TO_MPH[0]
 
             if WGS_greater_than_20_flag:
                 VCCOF = 33.0 - (0.0550 * (wing_loading - 20.0))
@@ -206,7 +207,7 @@ class LoadSpeeds(om.ExplicitComponent):
             # why this block?
             if CATD == 1:
                 dVCMIN_dwing_loading = 0.0
-                dVCMIN_dmax_struct_speed_mph = 0.9 / 1.15
+                dVCMIN_dmax_struct_speed_mph = 0.9 / KTS_TO_MPH[0]
 
             VDCOF = 1.4
             dVDCOF_dwing_loading = 0.0
@@ -413,14 +414,14 @@ class LoadParameters(om.ExplicitComponent):
                     )
                 max_mach = 0.90
 
-        # Note: 1.61949 = 2/(1 + 1/4.2559) is based on the ISA tropospheric
-        # temperature lapse-rate relationship.
-        density_ratio = (max_airspeed / (661.7 * max_mach)) ** 1.61949
+        sos = SEA_LEVEL_SOS_KN[0]
+        pow = SEA_LEVEL_DEN_RATIO_POWER[0]
+        density_ratio = (max_airspeed / (sos * max_mach)) ** pow
 
         if smooth:
             SigE = sigmoidX(density_ratio, 1, -0.01)
             SigF = sigmoidX(density_ratio, 1, 0.01)
-            V9 = vel_c * SigE + 661.7 * max_mach * SigF
+            V9 = vel_c * SigE + sos * max_mach * SigF
 
             if CATD < 3:
                 # this line creates a smooth bounded density_ratio such that .6820<=density_ratio<=1
@@ -442,7 +443,7 @@ class LoadParameters(om.ExplicitComponent):
             if density_ratio >= 0.53281:  # note: this creates a discontinuity
                 V9 = vel_c
                 if density_ratio > 1:  # note: this creates a discontinuity
-                    V9 = 661.7 * max_mach
+                    V9 = sos * max_mach
                     density_ratio = 1.0
 
             else:  # note: this creates a discontinuity
@@ -493,11 +494,13 @@ class LoadParameters(om.ExplicitComponent):
                 max_mach = 0.90
                 dmax_mach_dmax_airspeed = 0.0
 
-        density_ratio = (max_airspeed / (661.7 * max_mach)) ** 1.61949
+        sos = SEA_LEVEL_SOS_KN[0]
+        pow = SEA_LEVEL_DEN_RATIO_POWER[0]
+        density_ratio = (max_airspeed / (sos * max_mach)) ** pow
         ddensity_ratio_dmax_airspeed = (
-            1.61949
-            * (max_airspeed / (661.7 * max_mach)) ** 0.61949
-            * dquotient(max_airspeed, (661.7 * max_mach), 1, 661.7 * dmax_mach_dmax_airspeed)
+            pow
+            * (max_airspeed / (sos * max_mach)) ** (pow - 1)
+            * dquotient(max_airspeed, (sos * max_mach), 1, sos * dmax_mach_dmax_airspeed)
         )
 
         if smooth:
@@ -506,10 +509,10 @@ class LoadParameters(om.ExplicitComponent):
             DSigF = dSigmoidXdx(density_ratio, 1, 0.01)
             dV9_dmax_airspeed = (
                 vel_c * DSigF * (-ddensity_ratio_dmax_airspeed)
-                + 661.7
+                + sos
                 * dmax_mach_dmax_airspeed
                 * SigF
-                * 661.7
+                * sos
                 * max_mach
                 * DSigF
                 * ddensity_ratio_dmax_airspeed
@@ -582,7 +585,7 @@ class LoadParameters(om.ExplicitComponent):
                     density_ratio = 1.0
 
                     dV9_dvel_c = 0.0
-                    dV9_dmax_airspeed = 661.7 * dmax_mach_dmax_airspeed
+                    dV9_dmax_airspeed = sos * dmax_mach_dmax_airspeed
                     ddensity_ratio_dmax_airspeed = 0.0
 
             else:  # note: this creates a discontinuity
@@ -718,13 +721,13 @@ class LoadFactors(om.ExplicitComponent):
             2.0 * wing_loading / (density_ratio * rho_sea_level * avg_chord * Cl_alpha * 32.2)
         )
         k_load_factor = 0.88 * mass_ratio / (5.3 + mass_ratio)
-        # Note:
-        # 498.: the conversion factor incorporating sea-level air density and knots-to-ft/s conversion
-        # 2/(0.00237*1.68781) = 498.53 where 1.68781 is the conversion from knots to ft/s.
+        # Note about 498.: the conversion factor incorporating sea-level air density and knots-to-ft/s conversion
+        # c_fac = 2/(0.0023769*1.68781) = 498.5349 where 1.68781 is the conversion from knots to ft/s.
+        c_fac = 2 / (rho_sea_level * KTS_TO_FTPS[0])
         # 50.0 is the assumed gust velocity, ft/s
-        cruise_load_factor = 1.0 + ((k_load_factor * 50.0 * V9 * Cl_alpha) / (498.0 * wing_loading))
+        cruise_load_factor = 1.0 + ((k_load_factor * 50.0 * V9 * Cl_alpha) / (c_fac * wing_loading))
         dive_load_factor = 1.0 + (
-            (k_load_factor * 25.0 * min_dive_vel * Cl_alpha) / (498.0 * wing_loading)
+            (k_load_factor * 25.0 * min_dive_vel * Cl_alpha) / (c_fac * wing_loading)
         )
         gust_load_factor = dive_load_factor
 
@@ -771,9 +774,10 @@ class LoadFactors(om.ExplicitComponent):
             2.0 * wing_loading / (density_ratio * rho_sea_level * avg_chord * Cl_alpha * 32.2)
         )
         k_load_factor = 0.88 * mass_ratio / (5.3 + mass_ratio)
-        cruise_load_factor = 1.0 + ((k_load_factor * 50.0 * V9 * Cl_alpha) / (498.0 * wing_loading))
+        c_fac = 2 / (rho_sea_level * KTS_TO_FTPS[0])
+        cruise_load_factor = 1.0 + ((k_load_factor * 50.0 * V9 * Cl_alpha) / (c_fac * wing_loading))
         dive_load_factor = 1.0 + (
-            (k_load_factor * 25.0 * min_dive_vel * Cl_alpha) / (498.0 * wing_loading)
+            (k_load_factor * 25.0 * min_dive_vel * Cl_alpha) / (c_fac * wing_loading)
         )
         gust_load_factor = dive_load_factor
 
@@ -817,57 +821,57 @@ class LoadFactors(om.ExplicitComponent):
 
         dcruise_load_factor_dwing_loading = dquotient(
             (k_load_factor * 50.0 * V9 * Cl_alpha),
-            (498.0 * wing_loading),
+            (c_fac * wing_loading),
             (dk_load_factor_dwing_loading * 50.0 * V9 * Cl_alpha),
-            498,
+            c_fac,
         )
         dcruise_load_factor_ddensity_ratio = (
             dk_load_factor_ddensity_ratio * 50.0 * V9 * Cl_alpha
-        ) / (498.0 * wing_loading)
+        ) / (c_fac * wing_loading)
         dcruise_load_factor_davg_chord = (dk_load_factor_davg_chord * 50.0 * V9 * Cl_alpha) / (
-            498.0 * wing_loading
+            c_fac * wing_loading
         )
         dcruise_load_factor_dCl_alpha = (
             dk_load_factor_dCl_alpha * 50.0 * V9 * Cl_alpha + k_load_factor * 50 * V9
-        ) / (498.0 * wing_loading)
-        dcruise_load_factor_dV9 = (k_load_factor * 50.0 * Cl_alpha) / (498.0 * wing_loading)
+        ) / (c_fac * wing_loading)
+        dcruise_load_factor_dV9 = (k_load_factor * 50.0 * Cl_alpha) / (c_fac * wing_loading)
 
         ddive_load_factor_dwing_loading = dquotient(
             (k_load_factor * 25.0 * min_dive_vel * Cl_alpha),
-            (498.0 * wing_loading),
+            (c_fac * wing_loading),
             (dk_load_factor_dwing_loading * 25.0 * min_dive_vel * Cl_alpha),
-            498,
+            c_fac,
         )
         ddive_load_factor_ddensity_ratio = (
             dk_load_factor_ddensity_ratio * 25 * min_dive_vel * Cl_alpha
-        ) / (498.0 * wing_loading)
+        ) / (c_fac * wing_loading)
         ddive_load_factor_davg_chord = (
             dk_load_factor_davg_chord * 25 * min_dive_vel * Cl_alpha
-        ) / (498.0 * wing_loading)
+        ) / (c_fac * wing_loading)
         ddive_load_factor_dCl_alpha = (
             dk_load_factor_dCl_alpha * 25 * min_dive_vel * Cl_alpha
             + k_load_factor * 50 * min_dive_vel
-        ) / (498.0 * wing_loading)
-        (k_load_factor * 25 * Cl_alpha) / (498.0 * wing_loading)
+        ) / (c_fac * wing_loading)
+        (k_load_factor * 25 * Cl_alpha) / (c_fac * wing_loading)
         ddive_load_factor_dV9 = 0.0
 
         dgust_load_factor_dwing_loading = dquotient(
             (k_load_factor * 25.0 * min_dive_vel * Cl_alpha),
-            (498.0 * wing_loading),
+            (c_fac * wing_loading),
             (dk_load_factor_dwing_loading * 25.0 * min_dive_vel * Cl_alpha),
-            498,
+            c_fac,
         )
         dgust_load_factor_ddensity_ratio = (
             dk_load_factor_ddensity_ratio * 25 * min_dive_vel * Cl_alpha
-        ) / (498.0 * wing_loading)
+        ) / (c_fac * wing_loading)
         dgust_load_factor_davg_chord = (
             dk_load_factor_davg_chord * 25 * min_dive_vel * Cl_alpha
-        ) / (498.0 * wing_loading)
+        ) / (c_fac * wing_loading)
         dgust_load_factor_dCl_alpha = (
             dk_load_factor_dCl_alpha * 25 * min_dive_vel * Cl_alpha
             + k_load_factor * 25 * min_dive_vel
-        ) / (498.0 * wing_loading)
-        dgust_load_factor_dmin_dive_vel = (k_load_factor * 25 * Cl_alpha) / (498.0 * wing_loading)
+        ) / (c_fac * wing_loading)
+        dgust_load_factor_dmin_dive_vel = (k_load_factor * 25 * Cl_alpha) / (c_fac * wing_loading)
         dgust_load_factor_dV9 = 0.0
 
         if smooth:
@@ -1191,7 +1195,7 @@ class BWBLoadSpeeds(om.ExplicitComponent):
     """
     Computation of load speeds (such as maximum operating equivalent airspeed,
     velocity used in Gust Load Factor calculation at cruise conditions, maximum
-    maneuver load factor, and minimum dive velocity).
+    maneuver load factor, and minimum dive velocity) for BWB.
     """
 
     def initialize(self):
@@ -1236,7 +1240,7 @@ class BWBLoadSpeeds(om.ExplicitComponent):
         smooth = self.options[Aircraft.Design.SMOOTH_MASS_DISCONTINUITIES]
         WGS_greater_than_20_flag = self.options[Aircraft.Wing.LOADING_ABOVE_20]
 
-        max_struct_speed_kts = max_struct_speed_mph / 1.15
+        max_struct_speed_kts = max_struct_speed_mph / KTS_TO_MPH[0]
 
         if CATD < 3:
             gross_mass = inputs[Aircraft.Design.GROSS_MASS]
@@ -1328,8 +1332,8 @@ class BWBLoadSpeeds(om.ExplicitComponent):
         smooth = self.options[Aircraft.Design.SMOOTH_MASS_DISCONTINUITIES]
         WGS_greater_than_20_flag = self.options[Aircraft.Wing.LOADING_ABOVE_20]
 
-        max_struct_speed_kts = max_struct_speed_mph / 1.15
-        dmax_struct_speed_kts_dmax_struct_speed_mph = 1 / 1.15
+        max_struct_speed_kts = max_struct_speed_mph / KTS_TO_MPH[0]
+        dmax_struct_speed_kts_dmax_struct_speed_mph = 1 / KTS_TO_MPH[0]
         dmax_struct_speed_kts_dgross_mass = 0.0
         dmax_struct_speed_kts_dexp_wing_area = 0.0
 
@@ -1341,7 +1345,7 @@ class BWBLoadSpeeds(om.ExplicitComponent):
             dwing_loading_dexp_wing_area = -gross_mass / exp_wing_area**2
 
             VCMAX = 0.9 * max_struct_speed_kts
-            dVCMAX_dmax_struct_speed_mph = 0.9 / 1.15
+            dVCMAX_dmax_struct_speed_mph = 0.9 / KTS_TO_MPH[0]
 
             if CATD <= 1:
                 if WGS_greater_than_20_flag:
@@ -1583,7 +1587,7 @@ class BWBLoadSpeeds(om.ExplicitComponent):
 
 
 class BWBLoadFactors(om.ExplicitComponent):
-    """Computation of structural ultimate load factor."""
+    """Computation of structural ultimate load factor for BWB."""
 
     def initialize(self):
         add_aviary_option(self, Aircraft.Design.SMOOTH_MASS_DISCONTINUITIES)
@@ -1648,11 +1652,12 @@ class BWBLoadFactors(om.ExplicitComponent):
                 2.0 * wing_loading / (density_ratio * rho_sea_level * avg_chord * Cl_alpha * 32.2)
             )
             k_load_factor = 0.88 * mass_ratio / (5.3 + mass_ratio)
+            c_fac = 2 / (rho_sea_level * KTS_TO_FTPS[0])
             cruise_load_factor = 1.0 + (
-                (k_load_factor * 50.0 * V9 * Cl_alpha) / (498.0 * wing_loading)
+                (k_load_factor * 50.0 * V9 * Cl_alpha) / (c_fac * wing_loading)
             )
             dive_load_factor = 1.0 + (
-                (k_load_factor * 25.0 * min_dive_vel * Cl_alpha) / (498.0 * wing_loading)
+                (k_load_factor * 25.0 * min_dive_vel * Cl_alpha) / (c_fac * wing_loading)
             )
 
             # set gust_load_factor between cruise_load_factor and dive_load_factor
@@ -1715,11 +1720,12 @@ class BWBLoadFactors(om.ExplicitComponent):
                 2.0 * wing_loading / (density_ratio * rho_sea_level * avg_chord * Cl_alpha * 32.2)
             )
             k_load_factor = 0.88 * mass_ratio / (5.3 + mass_ratio)
+            c_fac = 2 / (rho_sea_level * KTS_TO_FTPS[0])
             cruise_load_factor = 1.0 + (
-                (k_load_factor * 50.0 * V9 * Cl_alpha) / (498.0 * wing_loading)
+                (k_load_factor * 50.0 * V9 * Cl_alpha) / (c_fac * wing_loading)
             )
             dive_load_factor = 1.0 + (
-                (k_load_factor * 25.0 * min_dive_vel * Cl_alpha) / (498.0 * wing_loading)
+                (k_load_factor * 25.0 * min_dive_vel * Cl_alpha) / (c_fac * wing_loading)
             )
 
             dmass_ratio_dgross_mass = (
@@ -1781,52 +1787,52 @@ class BWBLoadFactors(om.ExplicitComponent):
 
             dcruise_load_factor_dgross_mass = dquotient(
                 (k_load_factor * 50.0 * V9 * Cl_alpha),
-                (498.0 * wing_loading),
+                (c_fac * wing_loading),
                 (dk_load_factor_dgross_mass * 50.0 * V9 * Cl_alpha),
-                498 * dwing_loading_dgross_mass,
+                c_fac * dwing_loading_dgross_mass,
             )
             dcruise_load_factor_dexp_wing_areas = dquotient(
                 (k_load_factor * 50.0 * V9 * Cl_alpha),
-                (498.0 * wing_loading),
+                (c_fac * wing_loading),
                 (dk_load_factor_dexp_wing_areas * 50.0 * V9 * Cl_alpha),
-                498 * dwing_loading_dexp_wing_area,
+                c_fac * dwing_loading_dexp_wing_area,
             )
             dcruise_load_factor_ddensity_ratio = (
                 dk_load_factor_ddensity_ratio * 50.0 * V9 * Cl_alpha
-            ) / (498.0 * wing_loading)
+            ) / (c_fac * wing_loading)
             dcruise_load_factor_davg_chord = (dk_load_factor_davg_chord * 50.0 * V9 * Cl_alpha) / (
-                498.0 * wing_loading
+                c_fac * wing_loading
             )
             dcruise_load_factor_dCl_alpha = (
                 dk_load_factor_dCl_alpha * 50.0 * V9 * Cl_alpha + k_load_factor * 50 * V9
-            ) / (498.0 * wing_loading)
-            dcruise_load_factor_dV9 = (k_load_factor * 50.0 * Cl_alpha) / (498.0 * wing_loading)
+            ) / (c_fac * wing_loading)
+            dcruise_load_factor_dV9 = (k_load_factor * 50.0 * Cl_alpha) / (c_fac * wing_loading)
             dcruise_load_factor_dmin_dive_vel = 0.0
 
             ddive_load_factor_dgross_mass = dquotient(
                 (k_load_factor * 25.0 * min_dive_vel * Cl_alpha),
-                (498.0 * wing_loading),
+                (c_fac * wing_loading),
                 (dk_load_factor_dgross_mass * 25.0 * min_dive_vel * Cl_alpha),
-                498 * dwing_loading_dgross_mass,
+                c_fac * dwing_loading_dgross_mass,
             )
             ddive_load_factor_dexp_wing_areas = dquotient(
                 (k_load_factor * 25.0 * min_dive_vel * Cl_alpha),
-                (498.0 * wing_loading),
+                (c_fac * wing_loading),
                 (dk_load_factor_dexp_wing_areas * 25.0 * min_dive_vel * Cl_alpha),
-                498 * dwing_loading_dexp_wing_area,
+                c_fac * dwing_loading_dexp_wing_area,
             )
             ddive_load_factor_ddensity_ratio = (
                 dk_load_factor_ddensity_ratio * 25 * min_dive_vel * Cl_alpha
-            ) / (498.0 * wing_loading)
+            ) / (c_fac * wing_loading)
             ddive_load_factor_davg_chord = (
                 dk_load_factor_davg_chord * 25 * min_dive_vel * Cl_alpha
-            ) / (498.0 * wing_loading)
+            ) / (c_fac * wing_loading)
             ddive_load_factor_dCl_alpha = (
                 dk_load_factor_dCl_alpha * 25 * min_dive_vel * Cl_alpha
                 + k_load_factor * 50 * min_dive_vel
-            ) / (498.0 * wing_loading)
+            ) / (c_fac * wing_loading)
             ddive_load_factor_dmin_dive_vel = (k_load_factor * 25 * Cl_alpha) / (
-                498.0 * wing_loading
+                c_fac * wing_loading
             )
             ddive_load_factor_dV9 = 0.0
 
@@ -1989,28 +1995,28 @@ class BWBLoadFactors(om.ExplicitComponent):
                     gust_load_factor = dive_load_factor
                     dgust_load_factor_dgross_mass = dquotient(
                         (k_load_factor * 25.0 * min_dive_vel * Cl_alpha),
-                        (498.0 * wing_loading),
+                        (c_fac * wing_loading),
                         (dk_load_factor_dgross_mass * 25.0 * min_dive_vel * Cl_alpha),
-                        498 * dwing_loading_dgross_mass,
+                        c_fac * dwing_loading_dgross_mass,
                     )
                     dgust_load_factor_dexp_wing_areas = dquotient(
                         (k_load_factor * 25.0 * min_dive_vel * Cl_alpha),
-                        (498.0 * wing_loading),
+                        (c_fac * wing_loading),
                         (dk_load_factor_dexp_wing_areas * 25.0 * min_dive_vel * Cl_alpha),
-                        498 * dwing_loading_dexp_wing_area,
+                        c_fac * dwing_loading_dexp_wing_area,
                     )
                     dgust_load_factor_ddensity_ratio = (
                         dk_load_factor_ddensity_ratio * 25 * min_dive_vel * Cl_alpha
-                    ) / (498.0 * wing_loading)
+                    ) / (c_fac * wing_loading)
                     dgust_load_factor_davg_chord = (
                         dk_load_factor_davg_chord * 25 * min_dive_vel * Cl_alpha
-                    ) / (498.0 * wing_loading)
+                    ) / (c_fac * wing_loading)
                     dgust_load_factor_dCl_alpha = (
                         dk_load_factor_dCl_alpha * 25 * min_dive_vel * Cl_alpha
                         + k_load_factor * 25 * min_dive_vel
-                    ) / (498.0 * wing_loading)
+                    ) / (c_fac * wing_loading)
                     dgust_load_factor_dmin_dive_vel = (k_load_factor * 25 * Cl_alpha) / (
-                        498.0 * wing_loading
+                        c_fac * wing_loading
                     )
                     dgust_load_factor_dV9 = 0.0
 
