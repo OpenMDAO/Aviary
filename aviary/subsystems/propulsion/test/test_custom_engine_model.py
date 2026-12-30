@@ -3,6 +3,7 @@ from copy import deepcopy
 
 import dymos as dm
 import openmdao.api as om
+from openmdao.core.system import System
 from openmdao.utils.assert_utils import assert_near_equal
 from openmdao.utils.testing_utils import use_tempdirs
 
@@ -29,6 +30,21 @@ class PreMissionEngine(om.Group):
                 y={'units': 'm**2'},
                 n={'val': num_engines, 'units': 'unitless'},
             ),
+        )
+
+
+class PostMissionEngine(om.Group):
+    def initialize(self):
+        # non-hierarchy variables are globally promoted, so to avoid conflicts with multiengine,
+        # the dummy variable "z" is dynamically named based on the engine
+        self.options.declare('z_name', types=str, default='z')
+
+    def setup(self):
+        z_name = self.options['z_name']
+        self.add_subsystem(
+            'dummy_comp',
+            om.ExecComp(f'{z_name}=3*a', a={'val': 6.0, 'units': 'm**2'}),
+            promotes=['*'],
         )
 
 
@@ -85,6 +101,7 @@ class SimpleEngine(om.ExplicitComponent):
             shape=nn,
             units='W',
             desc='Current electric energy rate (scaled)',
+            val=0.0,
         )
         self.add_output(
             Dynamic.Vehicle.Propulsion.NOX_RATE,
@@ -107,8 +124,9 @@ class SimpleEngine(om.ExplicitComponent):
         )
 
         # calculate outputs
-        outputs[Dynamic.Vehicle.Propulsion.THRUST] = 10000.0 * combined_throttle
-        outputs[Dynamic.Vehicle.Propulsion.FUEL_MASS_FLOW_RATE] = 10.0 * combined_throttle
+        outputs[Dynamic.Vehicle.Propulsion.THRUST] = 28000.0 * combined_throttle
+        outputs[Dynamic.Vehicle.Propulsion.FUEL_MASS_FLOW_RATE] = 8.0 * combined_throttle
+        outputs[Dynamic.Vehicle.Propulsion.NOX_RATE] = 0.08 * combined_throttle  # 1% of fuel flow
         outputs[Dynamic.Vehicle.Propulsion.TEMPERATURE_T4] = 2800.0
 
 
@@ -117,8 +135,13 @@ class SimpleTestEngine(EngineModel):
         aviary_inputs = AviaryValues()
         super().__init__(name, options=aviary_inputs)
 
-    def build_pre_mission(self, aviary_inputs=AviaryValues(), subsystem_options=None):
+    def build_pre_mission(self, aviary_inputs, subsystem_options=None):
         return PreMissionEngine()
+
+    def build_post_mission(
+        self, aviary_inputs, mission_info, subsystem_options, phase_mission_bus_lengths
+    ):
+        return PostMissionEngine(z_name=f'{self.name}_z')
 
     def build_mission(self, num_nodes, aviary_inputs, user_options, subsystem_options):
         return SimpleEngine(num_nodes=num_nodes, y_name=f'{self.name}_y')
@@ -239,6 +262,7 @@ class CustomEngineTest(unittest.TestCase):
         tol = 1.0e-4
 
         assert_near_equal(prob.get_val('traj.cruise.rhs_all.engine_y'), 8.0, tol)
+        assert_near_equal(prob.get_val('propulsion.engine_z'), 18, tol)
 
     def test_custom_multiengine(self):
         # this test exists because we need a test using engines with options in pre and/or
@@ -283,6 +307,10 @@ class CustomEngineTest(unittest.TestCase):
         # single value for NUM_ENGINES instead of the whole length 2 vector)
         assert_near_equal(prob.get_val('traj.cruise.rhs_all.engine1_y'), 8.0, tol)
         assert_near_equal(prob.get_val('traj.cruise.rhs_all.engine2_y'), 8.0, tol)
+
+        # same check as above, but for the post-mission "z" dummy variable
+        assert_near_equal(prob.get_val('propulsion.engine1_z'), 18, tol)
+        assert_near_equal(prob.get_val('propulsion.engine2_z'), 18, tol)
 
     def test_no_solver_loop(self):
         local_phase_info = deepcopy(phase_info)

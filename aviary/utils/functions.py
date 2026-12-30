@@ -1,6 +1,6 @@
 import atexit
 from contextlib import ExitStack
-import importlib
+import importlib.resources
 from pathlib import Path
 
 from aviary.utils.aviary_values import AviaryValues
