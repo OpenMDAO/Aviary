@@ -15,6 +15,7 @@ from aviary.mission.energy_state.phases.simplified_takeoff import (
     StallSpeed,
     TakeoffGroup,
 )
+from aviary.variable_info.enums import FuelType
 from aviary.variable_info.variables import Aircraft, Dynamic, Mission
 
 
@@ -73,6 +74,9 @@ class FinalConditionsTest(unittest.TestCase):
         self.prob = om.Problem()
         opts = {
             Mission.SEA_LEVEL_DENSITY: (0.0023769, 'slug/ft**3'),
+            Aircraft.Fuel.TYPE: [
+                FuelType.JET_A
+            ],  # fuel type is only used to check number of fuel types
         }
         self.prob.model.add_subsystem(
             'comp',
@@ -82,7 +86,9 @@ class FinalConditionsTest(unittest.TestCase):
 
         self.prob.model.set_input_defaults('v_stall', val=100, units='m/s')  # not actual value
         self.prob.model.set_input_defaults('mass', val=181200.0, units='lbm')  # check
-        self.prob.model.set_input_defaults(Mission.Takeoff.FUEL_MASS, val=577, units='lbm')  # check
+        self.prob.model.set_input_defaults(
+            Mission.Takeoff.FUEL_MASS, val=[577], units='lbm'
+        )  # check
         self.prob.model.set_input_defaults(
             Dynamic.Atmosphere.DENSITY,
             val=0.0023769,
@@ -122,6 +128,65 @@ class FinalConditionsTest(unittest.TestCase):
                 actual = self.prob.get_val(var_name, units=units)
                 assert_near_equal(actual, expected, tol)
 
+    def test_case_multi_fuel(self):
+        """Replicate test_case1 but with fuel mass vectorized across multiple fuel types."""
+        prob = om.Problem()
+        opts = {
+            Mission.SEA_LEVEL_DENSITY: (0.0023769, 'slug/ft**3'),
+            Aircraft.Fuel.TYPE: [FuelType.JET_A, FuelType.HYDROGEN_LIQUID],
+        }
+        prob.model.add_subsystem(
+            'comp',
+            FinalTakeoffConditions(**opts),
+            promotes=['*'],
+        )
+
+        prob.model.set_input_defaults('v_stall', val=100, units='m/s')  # not actual value
+        prob.model.set_input_defaults('mass', val=181200.0, units='lbm')  # check
+        prob.model.set_input_defaults(
+            Mission.Takeoff.FUEL_MASS, val=[377, 200], units='lbm'
+        )  # check, sums to 577 lbm as in test_case1
+        prob.model.set_input_defaults(
+            Dynamic.Atmosphere.DENSITY,
+            val=0.0023769,
+            units='slug/ft**3',
+        )  # check
+        prob.model.set_input_defaults(Aircraft.Wing.AREA, val=1370.0, units='ft**2')  # check
+        prob.model.set_input_defaults(
+            Mission.Takeoff.LIFT_COEFFICIENT_MAX, val=2.0000, units='unitless'
+        )  # check
+        prob.model.set_input_defaults(
+            Aircraft.Propulsion.TOTAL_SCALED_SLS_THRUST, val=28928.0 * 2, units='lbf'
+        )  # check
+        prob.model.set_input_defaults(
+            Mission.Takeoff.CLIMBOUT_THRUST_FRACTION, val=1, units='unitless'
+        )
+        prob.model.set_input_defaults(
+            Mission.Takeoff.LIFT_OVER_DRAG, val=17.354, units='unitless'
+        )  # check
+
+        prob.setup(check=False, force_alloc_complex=True)
+        prob.run_model()
+
+        tol = 1e-5
+
+        expected_values = {
+            # values not actual
+            Mission.Takeoff.GROUND_DISTANCE: (6637.65417226, 'ft'),
+            Mission.Takeoff.FINAL_VELOCITY: (123.09, 'm/s'),
+            Mission.Takeoff.FINAL_MASS: (180623.0, 'lbm'),
+            Mission.Takeoff.FINAL_ALTITUDE: (35, 'ft'),
+        }
+
+        for var_name, (expected, units) in expected_values.items():
+            with self.subTest(var=var_name):
+                actual = prob.get_val(var_name, units=units)
+                assert_near_equal(actual, expected, tol)
+
+        with self.subTest(check='partials'):
+            partial_data = prob.check_partials(out_stream=None, method='cs')
+            assert_check_partials(partial_data, atol=1e-12, rtol=1e-12)
+
     def test_case_alt_gravity(self):
         self.prob.model_options['*'] = {Mission.GRAVITY: (10, 'm/s**2')}
 
@@ -151,6 +216,7 @@ class TakeoffGroupTest(unittest.TestCase):
 
     def setUp(self):
         self.prob = om.Problem()
+
         self.prob.model.add_subsystem('group_example', TakeoffGroup(), promotes=['*'])
 
         self.prob.model.set_input_defaults(Mission.GROSS_MASS, val=181300.0, units='lbm')  # check
@@ -171,6 +237,8 @@ class TakeoffGroupTest(unittest.TestCase):
         )
         self.prob.model.set_input_defaults(Dynamic.Mission.ALTITUDE, val=0, units='ft')  # check
         self.prob.model.set_input_defaults(Dynamic.Mission.VELOCITY, 100, 'ft/s')
+
+        self.prob.model_options['*'] = {Aircraft.Fuel.TYPE: [FuelType.JET_A]}
 
         self.prob.setup(check=False, force_alloc_complex=True)
 
@@ -203,3 +271,6 @@ class TakeoffGroupTest(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+    # test = FinalConditionsTest()
+    # test.setUp()
+    # test.test_case1()

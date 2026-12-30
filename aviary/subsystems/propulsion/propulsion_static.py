@@ -70,7 +70,7 @@ class PropulsionStatic(om.Group):
         # index in vectorized inputs/outputs for each component here. Vectorized aircraft:engine:*/
         # aircraft:nacelle:* options are sliced to each engine's own value by setup_model_options().
         # Promotions are handled in configure()
-        for idx, engine in enumerate(engine_models):
+        for engine in engine_models:
             options = {}
             if engine.name in engine_options:
                 options = engine_options[engine.name]
@@ -100,7 +100,9 @@ class PropulsionStatic(om.Group):
         if num_engine_type > 1:
             # Add an empty mux comp, which will be customized to handle all required outputs in
             # configure()
-            self.add_subsystem('variable_mux', subsys=om.MuxComp(), promotes_outputs=['*'])
+            self.add_subsystem(
+                'variable_mux', subsys=om.MuxComp(vec_size=num_engine_type), promotes_outputs=['*']
+            )
 
         if mode == 'premission':
             # Must be added here, after the engine models, so it runs last and sees the
@@ -148,7 +150,7 @@ class PropulsionStatic(om.Group):
             engine = self._get_subsystem(engine_model.name)
 
             if engine is None:
-                # this engine did not provide a pre-mission subsystem
+                # this engine did not provide a subsystem
                 continue
 
             # pull out all inputs (in dict format) in component

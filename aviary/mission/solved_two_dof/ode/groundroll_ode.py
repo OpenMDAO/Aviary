@@ -85,7 +85,7 @@ class GroundrollODE(TwoDOFODE):
             ),
             promotes_outputs=['dmass_dv', 'dfuelburn_dv', 'dnox_dv'],
             promotes_inputs=[
-                ('mass_rate', Dynamic.Vehicle.Propulsion.FUEL_MASS_FLOW_RATE_NEGATIVE_TOTAL),
+                ('mass_rate', 'fuel_flow_rate_negative_total_combined'),
                 ('fuelburn_rate', Dynamic.Vehicle.Propulsion.FUEL_MASS_FLOW_RATE_TOTAL),
                 ('nox_rate', Dynamic.Vehicle.Propulsion.NOX_RATE_TOTAL),
                 'dt_dv',

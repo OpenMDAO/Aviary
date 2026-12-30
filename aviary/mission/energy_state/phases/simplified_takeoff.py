@@ -73,6 +73,7 @@ class FinalTakeoffConditions(om.ExplicitComponent):
     def initialize(self):
         add_aviary_option(self, Mission.SEA_LEVEL_DENSITY, units='kg/m**3')
         add_aviary_option(self, Mission.GRAVITY)
+        add_aviary_option(self, Aircraft.Fuel.TYPE)
 
     def setup(self):
         self.add_input(
@@ -89,7 +90,8 @@ class FinalTakeoffConditions(om.ExplicitComponent):
             desc='mass of the aircraft',
         )
 
-        add_aviary_input(self, Mission.Takeoff.FUEL_MASS)
+        num_fuel_types = len(self.options[Aircraft.Fuel.TYPE])
+        add_aviary_input(self, Mission.Takeoff.FUEL_MASS, shape=num_fuel_types)
 
         add_aviary_input(
             self,
@@ -179,7 +181,7 @@ class FinalTakeoffConditions(om.ExplicitComponent):
             rolling_distance + rotation_distance + climbout_distance
         )
         outputs[Mission.Takeoff.FINAL_VELOCITY] = V2
-        outputs[Mission.Takeoff.FINAL_MASS] = gross_mass - inputs[Mission.Takeoff.FUEL_MASS]
+        outputs[Mission.Takeoff.FINAL_MASS] = gross_mass - sum(inputs[Mission.Takeoff.FUEL_MASS])
         outputs[Mission.Takeoff.FINAL_ALTITUDE] = 35
 
     def compute_partials(self, inputs, J):

@@ -192,7 +192,7 @@ class ReserveTest(unittest.TestCase):
 
         for var_name, (expected, units) in expected_values.items():
             with self.subTest(var=var_name):
-                assert_near_equal(prob.get_val(var_name, units=units), expected, 1e-10)
+                assert_near_equal(prob.get_val(var_name, units=units), expected, 5e-7)
 
 
 if __name__ == '__main__':

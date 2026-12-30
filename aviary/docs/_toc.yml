@@ -72,9 +72,10 @@ parts:
     - file: examples_unreviewed/more_advanced_example
     - file: examples/off_design_missions
     - file: examples_unreviewed/detailed_takeoff_landing
-    - file: examples_unreviewed/multi_mission
     - file: examples/external_subsystems
     - file: examples_unreviewed/OAS_subsystem
+    - file: examples/multiple_fuels
+    - file: examples_unreviewed/multi_mission
     - file: examples_unreviewed/deconstructed_example
 
 - caption: Theory Guide
