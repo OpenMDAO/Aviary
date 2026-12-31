@@ -76,7 +76,7 @@ class LargeTurbopropFreighterBenchmark(unittest.TestCase):
 
 
 if __name__ == '__main__':
-    # unittest.main()
+    unittest.main()
     test = LargeTurbopropFreighterBenchmark()
-    test.build_and_run_problem('2DOF')
+    # test.build_and_run_problem('2DOF')
     # test.build_and_run_problem('energy')
