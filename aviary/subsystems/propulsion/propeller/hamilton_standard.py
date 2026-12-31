@@ -456,6 +456,10 @@ comp_mach_CT_arr = np.array([
 # fmt: on
 
 
+# Tip speed (ft/s) at or below which the propeller is treated as stopped
+MIN_TIP_SPEED = 1e-6
+
+
 class PreHamiltonStandard(om.ExplicitComponent):
     """Pre-process parameters needed by HamiltonStandard component."""
 
@@ -535,9 +539,9 @@ class PreHamiltonStandard(om.ExplicitComponent):
 
         if diam_prop <= 0.0:
             raise om.AnalysisError('Aircraft.Engine.Propeller.DIAMETER must be positive.')
-        if any(tipspd) <= 0.0:
+        if any(tipspd < 0.0):
             raise om.AnalysisError(
-                'Dynamic.Vehicle.Propulsion.PROPELLER_TIP_SPEED must be positive.'
+                'Dynamic.Vehicle.Propulsion.PROPELLER_TIP_SPEED must be non-negative.'
             )
         if any(sos) <= 0.0:
             raise om.AnalysisError('Dynamic.Atmosphere.SPEED_OF_SOUND must be positive.')
@@ -549,11 +553,19 @@ class PreHamiltonStandard(om.ExplicitComponent):
         # outputs['density_ratio'] = density_ratio
         # TODO tip mach was already calculated, revisit this
         outputs['tip_mach'] = tipspd / sos
-        outputs['advance_ratio'] = math.pi * vtas / tipspd
+
+        # The advance ratio and power coefficient are not defined for a stopped propeller. Set them to
+        # zero: the thrust is proportional to the square of the tip speed, so it is zero in any case.
+        stopped = tipspd <= MIN_TIP_SPEED
+        tipspd = np.where(stopped, 1.0, tipspd)
+
+        outputs['advance_ratio'] = np.where(stopped, 0.0, math.pi * vtas / tipspd)
         # TODO back out what is going on with unit conversion factor 10e10/(2*6966)
 
-        outputs['power_coefficient'] = (
-            shp * 10.0e10 / (2 * 6966.0) / density_ratio / (tipspd**3 * diam_prop**2)
+        outputs['power_coefficient'] = np.where(
+            stopped,
+            0.0,
+            shp * 10.0e10 / (2 * 6966.0) / density_ratio / (tipspd**3 * diam_prop**2),
         )
 
     def compute_partials(self, inputs, partials):
@@ -571,21 +583,40 @@ class PreHamiltonStandard(om.ExplicitComponent):
         # partials["density_ratio", Dynamic.Atmosphere.DENSITY] = 1 / rho_sea_level
         partials['tip_mach', Dynamic.Vehicle.Propulsion.PROPELLER_TIP_SPEED] = 1 / sos
         partials['tip_mach', Dynamic.Atmosphere.SPEED_OF_SOUND] = -tipspd / sos**2
-        partials['advance_ratio', Dynamic.Mission.VELOCITY] = math.pi / tipspd
+
+        # 0 for a stopped propeller, 1 otherwise
+        turning = np.where(tipspd <= MIN_TIP_SPEED, 0.0, 1.0)
+        tipspd = np.where(tipspd <= MIN_TIP_SPEED, 1.0, tipspd)
+
+        partials['advance_ratio', Dynamic.Mission.VELOCITY] = turning * math.pi / tipspd
         partials['advance_ratio', Dynamic.Vehicle.Propulsion.PROPELLER_TIP_SPEED] = (
-            -math.pi * vtas / (tipspd * tipspd)
+            -turning * math.pi * vtas / (tipspd * tipspd)
         )
         partials['power_coefficient', Dynamic.Vehicle.Propulsion.SHAFT_POWER] = (
-            unit_conversion_const * rho_sea_level / (rho * tipspd**3 * diam_prop**2)
+            turning * unit_conversion_const * rho_sea_level / (rho * tipspd**3 * diam_prop**2)
         )
         partials['power_coefficient', Dynamic.Atmosphere.DENSITY] = (
-            -unit_conversion_const * shp * rho_sea_level / (rho * rho * tipspd**3 * diam_prop**2)
+            -turning
+            * unit_conversion_const
+            * shp
+            * rho_sea_level
+            / (rho * rho * tipspd**3 * diam_prop**2)
         )
         partials['power_coefficient', Dynamic.Vehicle.Propulsion.PROPELLER_TIP_SPEED] = (
-            -3 * unit_conversion_const * shp * rho_sea_level / (rho * tipspd**4 * diam_prop**2)
+            -3
+            * turning
+            * unit_conversion_const
+            * shp
+            * rho_sea_level
+            / (rho * tipspd**4 * diam_prop**2)
         )
         partials['power_coefficient', Aircraft.Engine.Propeller.DIAMETER] = (
-            -2 * unit_conversion_const * shp * rho_sea_level / (rho * tipspd**3 * diam_prop**3)
+            -2
+            * turning
+            * unit_conversion_const
+            * shp
+            * rho_sea_level
+            / (rho * tipspd**3 * diam_prop**3)
         )
 
 
