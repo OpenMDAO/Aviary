@@ -22,7 +22,7 @@ phase_info = {
         },
         'initial_guesses': {
             'altitude': ([100.0, 10_000.0], 'ft'),
-            'mach': ([0.17, 0.28], 'unitless'),
+            'mach': ([0.17, 0.3], 'unitless'),
         },
     },
     'cruise': {
@@ -43,7 +43,6 @@ phase_info = {
         },
         'initial_guesses': {
             'altitude': ([10_000, 10_000.0], 'ft'),
-            'mach': ([0.28, 0.28], 'unitless'),
             'time': ([10.0, 15.0], 'min'),
         },
     },
@@ -67,7 +66,7 @@ phase_info = {
         },
         'initial_guesses': {
             'altitude': ([10_000.0, 500.0], 'ft'),
-            'mach': ([0.28, 0.2], 'unitless'),
+            'mach': ([0.3, 0.2], 'unitless'),
             'time': ([10.0, 16.0], 'min'),
             'throttle': ([0.1, 0.1], 'unitless'),
         },
