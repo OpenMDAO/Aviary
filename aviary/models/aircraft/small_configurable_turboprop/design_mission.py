@@ -69,6 +69,7 @@ phase_info = {
             'altitude': ([10_000.0, 500.0], 'ft'),
             'mach': ([0.28, 0.2], 'unitless'),
             'time': ([10.0, 16.0], 'min'),
+            'throttle': ([0.1, 0.1], 'unitless'),
         },
     },
     'reserve_climb': {
@@ -144,6 +145,7 @@ phase_info = {
         'initial_guesses': {
             'altitude': ([10_000.0, 500.0], 'ft'),
             'mach': ([0.3, 0.2], 'unitless'),
+            'throttle': ([0.1, 0.1], 'unitless'),
         },
     },
     'post_mission': {
